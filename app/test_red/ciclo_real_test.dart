@@ -1,0 +1,105 @@
+// Prueba completa con datos reales de Yahoo Finance y Google Noticias.
+// No forma parte de las pruebas normales: se lanza a mano en GitHub
+// (Actions > Compilar APK > Run workflow) o con "[prueba]" en el commit.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:simulador_ibex/analisis/noticias.dart';
+import 'package:simulador_ibex/datos/almacen.dart';
+import 'package:simulador_ibex/datos/horario.dart';
+import 'package:simulador_ibex/datos/valores.dart';
+import 'package:simulador_ibex/datos/yahoo.dart';
+import 'package:simulador_ibex/simulador/backtest.dart';
+import 'package:simulador_ibex/simulador/motor.dart';
+
+void main() {
+  test('descargas sueltas', () async {
+    for (final s in ['SAN.MC', '^IBEX', 'NVDA', '^NDX', 'EURUSD=X']) {
+      final serie = await descargarSerie(s, dias: 20);
+      final u = serie.ultima!;
+      print('$s: ${serie.velas.length} velas, última ${u.fecha} '
+          'a=${u.apertura} c=${u.cierre} v=${u.volumen} dividendos=${serie.dividendos.length}');
+    }
+    final es = await buscarNoticias('Iberdrola');
+    print('Noticias Iberdrola: ${es.noticias.length}, tono ${es.tono}');
+    for (final n in es.noticias.take(3)) {
+      print('   [${n.tono}] ${n.titulo} (${n.fuente}, ${n.fecha})');
+    }
+    final en = await buscarNoticias('Nvidia', ingles: true);
+    print('Noticias Nvidia: ${en.noticias.length}, tono ${en.tono}');
+    for (final n in en.noticias.take(3)) {
+      print('   [${n.tono}] ${n.titulo} (${n.fuente}, ${n.fecha})');
+    }
+    final ahora = DateTime.now();
+    print('Hora Madrid ${horaMadrid(ahora)} · Nueva York ${horaNuevaYork(ahora)} · '
+        'apertura Nasdaq en España ${aperturaEnEspana(Mercado.eeuu, ahora)}');
+  });
+
+  test('ciclo completo y entrenamiento', () async {
+    final dir = Directory.systemTemp.createTempSync('simulador');
+    final al = Almacen(dir.path);
+    final motor = Motor(al);
+    final c0 = motor.cargarCartera();
+    expect(c0.configurar(capital: 10000, importe: 2000, maxOps: 5), isNull);
+    motor.guardarCartera(c0);
+
+    var t = DateTime.now();
+    var ultimo = '';
+    final avisos = await motor.ciclo(manual: true, progreso: (m) => ultimo = m);
+    print('PRIMER CICLO: ${DateTime.now().difference(t).inSeconds} s (último paso: $ultimo)');
+    final c = motor.cargarCartera();
+    print('AVISOS (${avisos.length}):');
+    for (final a in avisos) {
+      print('  - ${a.titulo}: ${a.texto.split('\n').first}');
+    }
+    final errores = (al.leerJson('estado')?['errores'] as List?) ?? [];
+    print('SIN DATOS (${errores.length}): ${errores.map((s) => '$s ${nombreDe(s as String)}').join(', ')}');
+    for (final r in ['ranking', 'ranking_eeuu']) {
+      final j = al.leerJson(r);
+      final f = j?['fecha'] == null ? null : DateTime.fromMillisecondsSinceEpoch(j!['fecha'] as int);
+      print('$r: ${j?['analizados']} analizados, sesión $f');
+      for (final e in ((j?['lista'] as List?) ?? []).take(8)) {
+        print('   ${e['empresa']}: ${(e['punt'] as num).toStringAsFixed(1)} '
+            'cierre ${e['cierre']} rsi ${(e['rsi'] as num).toStringAsFixed(0)} tono ${e['tono']}');
+      }
+    }
+    print('ÓRDENES: ${c.ordenes.map((o) => '${o.empresa} ${o.precioReferencia}').toList()}');
+    print('Cambio \$/€: ${c.cambioUsd} · caja ${c.caja} · capital ${c.capitalInicial}');
+    print('Señal España ${c.ultimaSenal} · Señal EE. UU. ${c.ultimaSenalEeuu}');
+
+    t = DateTime.now();
+    final avisos2 = await motor.ciclo();
+    print('SEGUNDO CICLO (como en segundo plano): ${DateTime.now().difference(t).inSeconds} s, '
+        '${avisos2.length} avisos');
+
+    for (final m in ['espana', 'eeuu']) {
+      for (final desde in [1995, 2010]) {
+        t = DateTime.now();
+        final r = entrenarConHistorico({
+          'ruta': dir.path,
+          'anioDesde': desde,
+          'mercado': m,
+          'capital': 10000.0,
+          'importe': 2000.0,
+          'maxOps': 5,
+        });
+        final seg = DateTime.now().difference(t).inSeconds;
+        if (r['error'] != null) {
+          print('ENTRENAMIENTO $m desde $desde: ERROR ${r['error']}');
+          continue;
+        }
+        String n(String k) => (r[k] as num?)?.toStringAsFixed(2) ?? '-';
+        print('ENTRENAMIENTO $m desde $desde ($seg s, ${r['valores']} valores): '
+            'anual ${n('rentabilidadAnualPct')} % · índice ${n('ibexAnualPct')} % · '
+            'caída máx ${n('caidaMaxPct')} % · ${r['operaciones']} ops · '
+            'aciertos ${n('aciertosPct')} % · factor ${n('factorBeneficio')} · '
+            'mensual media ${n('mensualMediaPct')} % · meses>=10%: ${r['mesesSobre10']} de ${r['meses']} · '
+            'umbral final ${n('umbral')}');
+        print('   pesos: ${(r['pesos'] as Map).map((k, v) => MapEntry(k, (v as num).toStringAsFixed(2)))}');
+        print('   por año: ${(r['porAnio'] as List).map((a) => '${a['anio']}:${(a['pct'] as num).toStringAsFixed(1)}').join(' ')}');
+        print('   condiciones: ${(r['porCondicion'] as Map).map((k, v) => MapEntry(k, '${v['veces']}x ${(v['aciertosPct'] as num).toStringAsFixed(0)}% ${(v['mediaR'] as num).toStringAsFixed(2)}R'))}');
+      }
+    }
+    expect(c.ultimaSenal, isNotNull);
+  }, timeout: const Timeout(Duration(minutes: 40)));
+}

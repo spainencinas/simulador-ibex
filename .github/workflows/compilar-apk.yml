@@ -44,12 +44,21 @@ jobs:
           } 2>&1 | tee ../build.log || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
+      - name: Prueba real con datos de Yahoo y noticias
+        if: steps.compilar.outputs.status == '0' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[prueba]'))
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd app
+          timeout 45m flutter test test_red/ciclo_real_test.dart --reporter expanded 2>&1 | tee ../prueba_real.log
+
       - name: Publicar resultado en la rama build-output
         if: always()
         shell: bash
         run: |
           mkdir salida
           cp build.log salida/ || true
+          cp prueba_real.log salida/ 2>/dev/null || true
           APK=app/build/app/outputs/flutter-apk/app-release.apk
           if [ -f "$APK" ]; then cp "$APK" salida/simulador-ibex.apk; fi
           printf "estado=%s\ncommit=%s\n" "${{ steps.compilar.outputs.status }}" "$GITHUB_SHA" > salida/estado.txt
