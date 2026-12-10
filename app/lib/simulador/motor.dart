@@ -45,16 +45,18 @@ class Motor {
     for (var i = 0; i < simbolos.length; i++) {
       final s = simbolos[i];
       progreso?.call('Descargando ${nombreDe(s)} (${i + 1}/${simbolos.length})');
-      var serie = al.leerSerie(s);
-      final completa = serie == null ||
-          serie.ultimaDescargaCompleta == null ||
-          DateTime.now().difference(serie.ultimaDescargaCompleta!).inDays >= 7;
+      final previa = al.leerSerie(s);
+      final completa = previa == null ||
+          previa.ultimaDescargaCompleta == null ||
+          DateTime.now().difference(previa.ultimaDescargaCompleta!).inDays >= 7;
       try {
         final nueva = await descargarSerie(s, completo: completa);
-        if (completa || serie == null) {
+        final Serie serie;
+        if (previa == null || completa) {
           serie = nueva;
         } else {
-          serie.fusionar(nueva);
+          previa.fusionar(nueva);
+          serie = previa;
         }
         if (serie.velas.isNotEmpty) al.guardarSerie(serie);
       } catch (_) {

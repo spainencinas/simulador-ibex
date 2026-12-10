@@ -271,7 +271,7 @@ class _FilaPeso extends StatelessWidget {
       subtitle: ClipRRect(
         borderRadius: BorderRadius.circular(3),
         child: LinearProgressIndicator(
-          value: (actual.abs() / 5).clamp(0.0, 1.0),
+          value: (actual.abs() / 5).clamp(0.0, 1.0).toDouble(),
           minHeight: 4,
           backgroundColor: Colors.white10,
           color: actual >= 0 ? verde : rojo,

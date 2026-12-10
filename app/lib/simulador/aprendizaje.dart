@@ -23,11 +23,11 @@ class Aprendizaje {
     required double multiploR,
     required double mediaR,
   }) {
-    final r = multiploR.clamp(-1.5, 3.0);
+    final r = multiploR.clamp(-1.5, 3.0).toDouble();
     final sorpresa = r - mediaR; // mejor o peor de lo habitual
     condiciones.forEach((c, presente) {
       if (!presente || !pesos.containsKey(c)) return;
-      pesos[c] = (pesos[c]! + tasa * sorpresa).clamp(pesoMin, pesoMax);
+      pesos[c] = (pesos[c]! + tasa * sorpresa).clamp(pesoMin, pesoMax).toDouble();
     });
     return mediaR * 0.95 + r * 0.05;
   }
@@ -36,8 +36,8 @@ class Aprendizaje {
   static double ajustarUmbral(double umbral, List<double> ultimasR) {
     if (ultimasR.length < 10) return umbral;
     final m = ultimasR.reduce((a, b) => a + b) / ultimasR.length;
-    if (m < 0) return (umbral + 0.1).clamp(umbralMin, umbralMax);
-    if (m > 0.4) return (umbral - 0.05).clamp(umbralMin, umbralMax);
+    if (m < 0) return (umbral + 0.1).clamp(umbralMin, umbralMax).toDouble();
+    if (m > 0.4) return (umbral - 0.05).clamp(umbralMin, umbralMax).toDouble();
     return umbral;
   }
 

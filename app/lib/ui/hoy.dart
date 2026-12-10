@@ -79,7 +79,7 @@ class PantallaHoy extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            value: (mes / 10).clamp(0.0, 1.0),
+            value: (mes / 10).clamp(0.0, 1.0).toDouble(),
             minHeight: 6,
             backgroundColor: Colors.white10,
             color: mes >= 10 ? verde : ambar,
@@ -175,7 +175,7 @@ class _TarjetaPosicion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rango = p.objetivo - p.stop;
-    final avance = rango > 0 ? ((p.ultimoPrecio - p.stop) / rango).clamp(0.0, 1.0) : 0.0;
+    final avance = rango > 0 ? ((p.ultimoPrecio - p.stop) / rango).clamp(0.0, 1.0).toDouble() : 0.0;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
