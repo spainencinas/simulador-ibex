@@ -57,3 +57,13 @@ elif kts.exists():
     kts.write_text(g)
     print(g)
 print(s)
+
+# --- Icono de la app -----------------------------------------------------------
+import shutil
+iconos = Path(__file__).resolve().parent / "icono"
+res = app / "android/app/src/main/res"
+for carpeta in iconos.iterdir():
+    destino = res / carpeta.name
+    destino.mkdir(parents=True, exist_ok=True)
+    shutil.copy(carpeta / "ic_launcher.png", destino / "ic_launcher.png")
+print("Icono copiado")
