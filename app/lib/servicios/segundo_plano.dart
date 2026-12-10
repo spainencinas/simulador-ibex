@@ -2,8 +2,8 @@
 ///
 /// Android lanza el ciclo del simulador cada 20 minutos (como mínimo; si el
 /// móvil está en ahorro de batería puede retrasarlo). Cada ciclo descarga
-/// precios, vigila stops, objetivos y noticias, y tras el cierre analiza todo
-/// el mercado continuo y prepara las compras del día siguiente.
+/// precios, vigila stops, objetivos y noticias, y tras el cierre de cada bolsa
+/// (Madrid y Nueva York) la analiza entera y prepara las compras siguientes.
 library;
 
 import 'dart:ui';
@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../datos/almacen.dart';
+import '../datos/horario.dart';
 import '../simulador/motor.dart';
 import 'notificaciones.dart';
 
@@ -24,11 +25,13 @@ void despachador() {
     WidgetsFlutterBinding.ensureInitialized();
     DartPluginRegistrant.ensureInitialized();
     final ahora = DateTime.now();
-    final minutos = ahora.hour * 60 + ahora.minute;
-    final laborable = ahora.weekday <= 5;
-    // Laborables de 8:00 a 22:00; fines de semana de 9:00 a 21:00 (solo noticias)
+    final madrid = horaMadrid(ahora);
+    final minutos = madrid.hour * 60 + madrid.minute;
+    final laborable = madrid.weekday <= 5;
+    // Laborables de 8:00 a 23:30 (Madrid y luego Nueva York, que cierra a las 22:00);
+    // fines de semana de 9:00 a 21:00 (solo noticias de lo que tengo).
     final dentro = laborable
-        ? minutos >= 8 * 60 && minutos <= 22 * 60
+        ? minutos >= 8 * 60 && minutos <= 23 * 60 + 30
         : minutos >= 9 * 60 && minutos <= 21 * 60;
     if (!dentro) return true;
 

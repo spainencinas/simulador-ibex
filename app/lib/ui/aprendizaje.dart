@@ -36,6 +36,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
   bool _entrenando = false;
   Map<String, dynamic>? _resultado;
   int _anioDesde = 1995;
+  String _mercado = 'espana';
 
   @override
   void initState() {
@@ -48,6 +49,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     final args = <String, dynamic>{
       'ruta': widget.almacen.ruta,
       'anioDesde': _anioDesde,
+      'mercado': _mercado,
       'capital': widget.cartera.capitalInicial,
       'importe': widget.cartera.importePorOperacion,
       'maxOps': widget.cartera.maxOperaciones,
@@ -168,6 +170,17 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             ),
             const SizedBox(height: 10),
             Row(children: [
+              const Text('Bolsa: '),
+              DropdownButton<String>(
+                value: _mercado,
+                items: const [
+                  DropdownMenuItem(value: 'espana', child: Text('Española')),
+                  DropdownMenuItem(value: 'eeuu', child: Text('Nasdaq')),
+                ],
+                onChanged: _entrenando ? null : (v) => setState(() => _mercado = v ?? 'espana'),
+              ),
+            ]),
+            Row(children: [
               const Text('Desde el año '),
               DropdownButton<int>(
                 value: _anioDesde,
@@ -254,9 +267,10 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             ],
             const SizedBox(height: 10),
             const Text(
-              'Con la app cerrada, Android lanza el análisis cada 20 minutos aproximadamente: '
-              'en horario de bolsa vigila stops, objetivos y noticias, y tras el cierre analiza '
-              'todo el mercado y prepara las compras del día siguiente.',
+              'Con la app cerrada, Android lanza el análisis cada 20 minutos aproximadamente '
+              '(de 8:00 a 23:30 los laborables): vigila stops, objetivos y noticias, y tras el '
+              'cierre de cada bolsa (17:35 Madrid, 22:00 Nueva York) la analiza entera y prepara '
+              'las compras de la sesión siguiente.',
               style: TextStyle(fontSize: 12, color: gris),
             ),
           ]),
@@ -276,14 +290,14 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     final porAnio = ((r['porAnio'] as List?) ?? const []).cast<Map>();
     final porCond = (r['porCondicion'] as Map?) ?? const {};
     return [
-      Seccion('Resultado $desde - $hasta'),
+      Seccion('${r['mercado'] == 'eeuu' ? 'Nasdaq' : 'Bolsa española'}: $desde - $hasta'),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(children: [
             Row(children: [
               Expanded(child: Dato('Rentab. anual', pct(d('rentabilidadAnualPct')), color: colorDe(d('rentabilidadAnualPct')))),
-              Expanded(child: Dato('IBEX anual', r['ibexAnualPct'] == null ? '—' : pct(d('ibexAnualPct')))),
+              Expanded(child: Dato('${r['indice'] ?? 'IBEX 35'} anual', r['ibexAnualPct'] == null ? '—' : pct(d('ibexAnualPct')))),
               Expanded(child: Dato('Caída máxima', pct(d('caidaMaxPct')), color: rojo)),
             ]),
             const SizedBox(height: 12),

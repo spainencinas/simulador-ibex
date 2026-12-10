@@ -1,5 +1,5 @@
-/// Valores que vigila el simulador: todo el mercado continuo español
-/// (símbolos de Yahoo Finance, Bolsa de Madrid).
+/// Valores que vigila el simulador: todo el mercado continuo español y las
+/// mayores empresas del Nasdaq (símbolos de Yahoo Finance).
 ///
 /// La pertenencia al IBEX 35 es la vigente tras la revisión de junio de 2026.
 /// Si algún símbolo deja de cotizar o Yahoo no lo tiene, la app lo salta sola
@@ -136,6 +136,70 @@ const Map<String, String> mercadoContinuo = {
   'VOC.MC': 'Vocento',
 };
 
+/// Las 40 mayores empresas del Nasdaq 100 por peso (diciembre de 2026).
+/// Cotizan en dólares, de 15:30 a 22:00 hora española.
+const Map<String, String> nasdaq = {
+  'AAPL': 'Apple',
+  'MSFT': 'Microsoft',
+  'NVDA': 'Nvidia',
+  'AMZN': 'Amazon',
+  'SPCX': 'SpaceX',
+  'GOOGL': 'Alphabet (Google)',
+  'META': 'Meta Platforms',
+  'AVGO': 'Broadcom',
+  'TSLA': 'Tesla',
+  'WMT': 'Walmart',
+  'MU': 'Micron',
+  'AMD': 'AMD',
+  'ASML': 'ASML',
+  'COST': 'Costco',
+  'CSCO': 'Cisco',
+  'PLTR': 'Palantir',
+  'PANW': 'Palo Alto Networks',
+  'INTC': 'Intel',
+  'AMGN': 'Amgen',
+  'TXN': 'Texas Instruments',
+  'NFLX': 'Netflix',
+  'CRWD': 'CrowdStrike',
+  'AMAT': 'Applied Materials',
+  'LIN': 'Linde',
+  'LRCX': 'Lam Research',
+  'GILD': 'Gilead Sciences',
+  'SHOP': 'Shopify',
+  'PEP': 'PepsiCo',
+  'KLAC': 'KLA',
+  'TMUS': 'T-Mobile US',
+  'QCOM': 'Qualcomm',
+  'ARM': 'Arm Holdings',
+  'ADI': 'Analog Devices',
+  'APP': 'AppLovin',
+  'ISRG': 'Intuitive Surgical',
+  'VRTX': 'Vertex Pharmaceuticals',
+  'MRVL': 'Marvell Technology',
+  'FTNT': 'Fortinet',
+  'PDD': 'PDD Holdings',
+};
+
+const String simboloIndiceEeuu = '^NDX';
+const String simboloCambio = 'EURUSD=X'; // dólares por euro
+
+enum Mercado { espana, eeuu }
+
+Mercado mercadoDeSimbolo(String s) =>
+    s.endsWith('.MC') || s == simboloIndice ? Mercado.espana : Mercado.eeuu;
+
+bool esEeuu(String s) => mercadoDeSimbolo(s) == Mercado.eeuu;
+
+/// Moneda en la que cotiza un valor.
+String monedaDe(String s) => esEeuu(s) ? r'$' : '€';
+
+String indiceDe(Mercado m) => m == Mercado.espana ? simboloIndice : simboloIndiceEeuu;
+
+Map<String, String> valoresDe(Mercado m) =>
+    m == Mercado.espana ? {...ibex35, ...mercadoContinuo} : nasdaq;
+
+String nombreMercado(Mercado m) => m == Mercado.espana ? 'Bolsa española' : 'Nasdaq';
+
 /// Nombre con el que se buscan noticias cuando el nombre corto es ambiguo.
 const Map<String, String> _nombreNoticias = {
   'CAF.MC': 'CAF Construcciones y Auxiliar de Ferrocarriles',
@@ -153,14 +217,19 @@ const Map<String, String> _nombreNoticias = {
   'R4.MC': 'Renta 4 Banco',
 };
 
-/// Todos los valores que se pueden comprar (sin el índice).
-Map<String, String> get valoresOperables => {...ibex35, ...mercadoContinuo};
+/// Todos los valores que se pueden comprar (sin los índices).
+Map<String, String> get valoresOperables => {...ibex35, ...mercadoContinuo, ...nasdaq};
 
-String nombreDe(String simbolo) =>
-    simbolo == simboloIndice ? 'IBEX 35' : (valoresOperables[simbolo] ?? simbolo);
+String nombreDe(String simbolo) => switch (simbolo) {
+      simboloIndice => 'IBEX 35',
+      simboloIndiceEeuu => 'Nasdaq 100',
+      simboloCambio => 'Euro/dólar',
+      _ => valoresOperables[simbolo] ?? simbolo,
+    };
 
 String nombreNoticias(String simbolo) => _nombreNoticias[simbolo] ?? nombreDe(simbolo);
 
 bool esIbex(String simbolo) => ibex35.containsKey(simbolo);
 
-String mercadoDe(String simbolo) => esIbex(simbolo) ? 'IBEX 35' : 'Continuo';
+String mercadoDe(String simbolo) =>
+    esIbex(simbolo) ? 'IBEX 35' : (esEeuu(simbolo) ? 'Nasdaq' : 'Continuo');

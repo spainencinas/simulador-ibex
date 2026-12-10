@@ -60,16 +60,33 @@ const _negativas = [
   'riesgo', 'retrasa', 'suspende', 'dimite', 'opa hostil', 'ampliación de capital',
 ];
 
-int tonoDe(String texto) {
+const _positivasEn = [
+  'surge', 'surges', 'soar', 'soars', 'jump', 'jumps', 'rally', 'rallies', 'beat',
+  'beats', 'record', 'upgrade', 'upgraded', 'upgrades', 'raises', 'raised', 'growth',
+  'strong', 'profit', 'gain', 'gains', 'outperform', 'bullish', 'partnership', 'deal',
+  'wins', 'approval', 'approved', 'expands', 'boost', 'boosts', 'buyback', 'top pick',
+  'all-time high', 'higher', 'climbs', 'rises', 'tops estimates',
+];
+
+const _negativasEn = [
+  'fall', 'falls', 'drop', 'drops', 'plunge', 'plunges', 'slump', 'slumps', 'tumble',
+  'tumbles', 'miss', 'misses', 'downgrade', 'downgraded', 'cut', 'cuts', 'loss',
+  'losses', 'lawsuit', 'sued', 'probe', 'investigation', 'fined', 'recall', 'layoffs',
+  'weak', 'warning', 'warns', 'underperform', 'bearish', 'decline', 'declines',
+  'sinks', 'crash', 'antitrust', 'ban', 'lower', 'slides', 'selloff', 'sell-off',
+  'bubble', 'fraud', 'delay', 'delays',
+];
+
+int tonoDe(String texto, {bool ingles = false}) {
   final t = ' ${texto.toLowerCase()} ';
   int p = 0, n = 0;
   bool contiene(String palabra) =>
       RegExp('(^|[^a-záéíóúñü])${RegExp.escape(palabra)}([^a-záéíóúñü]|\$)')
           .hasMatch(t);
-  for (final w in _positivas) {
+  for (final w in ingles ? _positivasEn : _positivas) {
     if (contiene(w)) p++;
   }
-  for (final w in _negativas) {
+  for (final w in ingles ? _negativasEn : _negativas) {
     if (contiene(w)) n++;
   }
   if (p > n) return 1;
@@ -77,10 +94,14 @@ int tonoDe(String texto) {
   return 0;
 }
 
-Future<ResumenNoticias> buscarNoticias(String empresa) async {
-  final consulta = Uri.encodeQueryComponent('$empresa bolsa OR acciones when:14d');
-  final url = Uri.parse(
-      'https://news.google.com/rss/search?q=$consulta&hl=es&gl=ES&ceid=ES:es');
+/// Noticias de los últimos días. Para empresas de EE. UU. ([ingles]) busca en
+/// la prensa financiera en inglés, que es donde salen antes.
+Future<ResumenNoticias> buscarNoticias(String empresa, {bool ingles = false}) async {
+  final consulta = Uri.encodeQueryComponent(
+      ingles ? '$empresa stock when:7d' : '$empresa bolsa OR acciones when:14d');
+  final url = Uri.parse(ingles
+      ? 'https://news.google.com/rss/search?q=$consulta&hl=en-US&gl=US&ceid=US:en'
+      : 'https://news.google.com/rss/search?q=$consulta&hl=es&gl=ES&ceid=ES:es');
   final r = await http.get(url, headers: {
     'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/124.0 Mobile',
   }).timeout(const Duration(seconds: 20));
@@ -100,7 +121,7 @@ Future<ResumenNoticias> buscarNoticias(String empresa) async {
       titulo = titulo.substring(0, titulo.length - fuente.length - 3);
     }
     lista.add(Noticia(titulo, txt('link'), fuente, _fechaRss(txt('pubDate')),
-        tonoDe(titulo)));
+        tonoDe(titulo, ingles: ingles)));
   }
   return ResumenNoticias(lista);
 }

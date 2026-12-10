@@ -1,4 +1,6 @@
-/// Entrenamiento con el histórico (30-40 años) de todo el mercado continuo.
+/// Entrenamiento con el histórico (30-40 años) de la bolsa española o del Nasdaq.
+/// (En el Nasdaq se simula en dólares como si fueran euros: lo que importa
+/// para aprender son los porcentajes.)
 ///
 /// Recorre el pasado día a día como si operase en tiempo real: decide con el
 /// cierre de cada día, compra a la apertura del siguiente, vigila stop y
@@ -63,10 +65,14 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   double umbral = umbralInicial;
   double mediaR = 0;
 
+  final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
   final almacen = Almacen(ruta);
-  final ibex = almacen.leerSerieCompleta(simboloIndice);
+  final ibex = almacen.leerSerieCompleta(indiceDe(mercado));
   if (ibex == null || ibex.velas.length < 300) {
-    return {'error': 'Falta el histórico del IBEX 35. Pulsa actualizar en "Hoy" y espera a que termine.'};
+    return {
+      'error': 'Falta el histórico del ${nombreDe(indiceDe(mercado))}. '
+          'Pulsa actualizar en "Hoy" y espera a que termine.'
+    };
   }
   // Calendario de sesiones = días con cotización del IBEX
   final calendario = [for (final v in ibex.velas) v.fecha];
@@ -80,7 +86,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   }
 
   final datos = <_Datos>[];
-  for (final s in valoresOperables.keys) {
+  for (final s in valoresDe(mercado).keys) {
     final serie = almacen.leerSerieCompleta(s);
     if (serie == null || serie.velas.length < 260) continue;
     final ind = Indicadores.de(serie);
@@ -285,6 +291,8 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
 
   final total = valorFinal / capitalInicial - 1;
   return {
+    'mercado': mercado == Mercado.eeuu ? 'eeuu' : 'espana',
+    'indice': nombreDe(indiceDe(mercado)),
     'desde': calendario[gInicio].millisecondsSinceEpoch,
     'hasta': calendario.last.millisecondsSinceEpoch,
     'valores': datos.length,

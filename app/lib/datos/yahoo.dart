@@ -5,7 +5,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'horario.dart';
 import 'serie.dart';
+import 'valores.dart';
 
 const _cabeceras = {
   'User-Agent':
@@ -44,6 +46,11 @@ Future<Serie> descargarSerie(String simbolo, {bool completo = false, int dias = 
     return v == null ? null : (v as num).toDouble();
   }
 
+  // Fecha de cada sesión según el reloj del propio mercado
+  final mercado = simbolo == simboloCambio ? Mercado.espana : mercadoDeSimbolo(simbolo);
+  DateTime fechaDe(num segundos) => fechaSesion(
+      mercado, DateTime.fromMillisecondsSinceEpoch(segundos.toInt() * 1000, isUtc: true));
+
   final velas = <Vela>[];
   for (var i = 0; i < tiempos.length; i++) {
     final o = n(quote['open'] as List?, i);
@@ -55,8 +62,7 @@ Future<Serie> descargarSerie(String simbolo, {bool completo = false, int dias = 
     // Ajuste por dividendos y splits para que el histórico sea comparable
     final ac = n(adj, i);
     final f = (ac != null && ac > 0) ? ac / c : 1.0;
-    final fecha = soloDia(DateTime.fromMillisecondsSinceEpoch(
-        (tiempos[i] as num).toInt() * 1000));
+    final fecha = fechaDe(tiempos[i] as num);
     velas.add(Vela(fecha, o * f, h * f, l * f, c * f, v));
   }
 
@@ -65,9 +71,7 @@ Future<Serie> descargarSerie(String simbolo, {bool completo = false, int dias = 
   if (divs != null) {
     for (final d in divs.values) {
       final m = d as Map<String, dynamic>;
-      dividendos.add(Dividendo(
-          soloDia(DateTime.fromMillisecondsSinceEpoch((m['date'] as num).toInt() * 1000)),
-          (m['amount'] as num).toDouble()));
+      dividendos.add(Dividendo(fechaDe(m['date'] as num), (m['amount'] as num).toDouble()));
     }
     dividendos.sort((a, b) => a.fecha.compareTo(b.fecha));
   }
@@ -77,8 +81,7 @@ Future<Serie> descargarSerie(String simbolo, {bool completo = false, int dias = 
   if (spl != null) {
     for (final d in spl.values) {
       final m = d as Map<String, dynamic>;
-      splits.add(soloDia(
-          DateTime.fromMillisecondsSinceEpoch((m['date'] as num).toInt() * 1000)));
+      splits.add(fechaDe(m['date'] as num));
     }
     splits.sort();
   }

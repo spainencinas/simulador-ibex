@@ -69,6 +69,9 @@ class Posicion {
   double ultimoPrecio;
   int sesiones;
   DateTime? ultimaRevisada; // última vela completa ya procesada
+  final String moneda; // 'EUR' o 'USD'
+  final double cambioEntrada; // dólares por euro al comprar (1 si es en euros)
+  double ultimoCambio; // dólares por euro ahora
 
   Posicion({
     required this.simbolo,
@@ -87,11 +90,18 @@ class Posicion {
     required this.ultimoPrecio,
     this.sesiones = 0,
     this.ultimaRevisada,
+    this.moneda = 'EUR',
+    this.cambioEntrada = 1,
+    this.ultimoCambio = 1,
   });
 
-  double get valorActual => acciones * ultimoPrecio;
+  bool get enDolares => moneda == 'USD';
+  double get _comisionVenta => Riesgo.comision + (enDolares ? Riesgo.comisionCambio : 0);
+
+  /// Valor actual en euros
+  double get valorActual => acciones * ultimoPrecio / ultimoCambio;
   double get resultadoEur =>
-      acciones * ultimoPrecio * (1 - Riesgo.comision) - coste;
+      acciones * ultimoPrecio * (1 - _comisionVenta) / ultimoCambio - coste;
   double get resultadoPct => resultadoEur / coste * 100;
 
   Map<String, dynamic> toJson() => {
@@ -111,6 +121,9 @@ class Posicion {
         'ultimoPrecio': ultimoPrecio,
         'sesiones': sesiones,
         'ultimaRevisada': ultimaRevisada?.millisecondsSinceEpoch,
+        'moneda': moneda,
+        'cambioEntrada': cambioEntrada,
+        'ultimoCambio': ultimoCambio,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) => Posicion(
@@ -130,6 +143,9 @@ class Posicion {
         ultimoPrecio: _d(j['ultimoPrecio']),
         sesiones: (j['sesiones'] as num).toInt(),
         ultimaRevisada: _fn(j['ultimaRevisada']),
+        moneda: (j['moneda'] as String?) ?? 'EUR',
+        cambioEntrada: _d(j['cambioEntrada'] ?? 1),
+        ultimoCambio: _d(j['ultimoCambio'] ?? 1),
       );
 }
 
@@ -143,6 +159,7 @@ class Operacion {
   final String motivoSalida;
   final String leccion;
   final Map<String, bool> condiciones;
+  final String moneda;
 
   Operacion({
     required this.simbolo,
@@ -162,6 +179,7 @@ class Operacion {
     required this.motivoSalida,
     required this.leccion,
     required this.condiciones,
+    this.moneda = 'EUR',
   });
 
   bool get acierto => resultadoEur > 0;
@@ -188,6 +206,7 @@ class Operacion {
         'motivoSalida': motivoSalida,
         'leccion': leccion,
         'condiciones': condiciones,
+        'moneda': moneda,
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -208,6 +227,7 @@ class Operacion {
         motivoSalida: j['motivoSalida'] as String,
         leccion: j['leccion'] as String,
         condiciones: _cond(j['condiciones']),
+        moneda: (j['moneda'] as String?) ?? 'EUR',
       );
 }
 
@@ -236,7 +256,9 @@ class Cartera {
   Map<String, double> pesos;
   double umbral;
   double mediaR; // media móvil del resultado en R (para el aprendizaje)
-  DateTime? ultimaSenal; // fecha de la vela con la que se generaron señales
+  DateTime? ultimaSenal; // sesión española con la que se generaron señales
+  DateTime? ultimaSenalEeuu; // sesión de Nueva York con la que se generaron señales
+  double cambioUsd; // dólares por euro (último conocido)
   DateTime? ultimaActualizacion;
   List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
 
@@ -253,6 +275,8 @@ class Cartera {
     this.umbral = umbralInicial,
     this.mediaR = 0,
     this.ultimaSenal,
+    this.ultimaSenalEeuu,
+    this.cambioUsd = 0,
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
   })  : caja = caja ?? capitalInicial,
@@ -320,6 +344,8 @@ class Cartera {
         'umbral': umbral,
         'mediaR': mediaR,
         'ultimaSenal': ultimaSenal?.millisecondsSinceEpoch,
+        'ultimaSenalEeuu': ultimaSenalEeuu?.millisecondsSinceEpoch,
+        'cambioUsd': cambioUsd,
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
       };
@@ -344,6 +370,8 @@ class Cartera {
       umbral: _d(j['umbral'] ?? umbralInicial),
       mediaR: _d(j['mediaR'] ?? 0),
       ultimaSenal: _fn(j['ultimaSenal']),
+      ultimaSenalEeuu: _fn(j['ultimaSenalEeuu']),
+      cambioUsd: _d(j['cambioUsd'] ?? 0),
       ultimaActualizacion: _fn(j['ultimaActualizacion']),
       evolucion: ((j['evolucion'] as List?) ?? const [])
           .map((e) => Map<String, dynamic>.from(e as Map))

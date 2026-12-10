@@ -43,6 +43,7 @@ class PantallaDetalle extends StatelessWidget {
           appBar: AppBar(title: Text(empresa)),
           body: const Vacio('Todavía no hay datos de este valor.'));
     }
+    final mon = monedaDe(simbolo);
     final ind = Indicadores.de(serie);
     final n = serie.velas.length;
     final i = n - 1;
@@ -62,7 +63,7 @@ class PantallaDetalle extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(fmtPrecio(ult.cierre),
+            Text(fmtPrecio(ult.cierre, mon),
                 style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
             const SizedBox(width: 10),
             Text('${signo(varDia)}${pct(varDia)}',
@@ -89,14 +90,14 @@ class PantallaDetalle extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Column(children: [
               Row(children: [
-                Expanded(child: Dato('Media 14', fmtPrecio(ind.mm14[i] ?? 0))),
-                Expanded(child: Dato('Media 50', fmtPrecio(ind.mm50[i] ?? 0))),
-                Expanded(child: Dato('Media 200', fmtPrecio(ind.mm200[i] ?? 0))),
+                Expanded(child: Dato('Media 14', fmtPrecio(ind.mm14[i] ?? 0, mon))),
+                Expanded(child: Dato('Media 50', fmtPrecio(ind.mm50[i] ?? 0, mon))),
+                Expanded(child: Dato('Media 200', fmtPrecio(ind.mm200[i] ?? 0, mon))),
               ]),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(child: Dato('RSI 14', numero(ind.rsi14[i] ?? 0, 1))),
-                Expanded(child: Dato('ATR 14', fmtPrecio(atr ?? 0))),
+                Expanded(child: Dato('ATR 14', fmtPrecio(atr ?? 0, mon))),
                 Expanded(child: Dato('Volumen relativo', numero(ind.volRel[i] ?? 0, 2))),
               ]),
             ]),
@@ -126,12 +127,12 @@ class PantallaDetalle extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Expanded(child: Dato('Entrada', fmtPrecio(plan.entrada))),
+                Expanded(child: Dato('Entrada', fmtPrecio(plan.entrada, mon))),
                 Expanded(
-                    child: Dato('Stop loss', '${fmtPrecio(plan.stop)}\n−${pct(plan.riesgoPct)}',
+                    child: Dato('Stop loss', '${fmtPrecio(plan.stop, mon)}\n−${pct(plan.riesgoPct)}',
                         color: rojo)),
                 Expanded(
-                    child: Dato('Objetivo', '${fmtPrecio(plan.objetivo)}\n+${pct(plan.beneficioPct)}',
+                    child: Dato('Objetivo', '${fmtPrecio(plan.objetivo, mon)}\n+${pct(plan.beneficioPct)}',
                         color: verde)),
               ]),
             ),
@@ -142,14 +143,14 @@ class PantallaDetalle extends StatelessWidget {
           for (final m in posicion!.motivos) Vacio(m),
         ],
         const Seccion('Dividendos'),
-        _dividendos(serie.dividendos, div),
+        _dividendos(serie.dividendos, div, mon),
         const Seccion('Noticias'),
-        _Noticias(empresa),
+        _Noticias(nombreNoticias(simbolo), ingles: esEeuu(simbolo)),
       ]),
     );
   }
 
-  Widget _dividendos(List<Dividendo> divs, InfoDividendo div) {
+  Widget _dividendos(List<Dividendo> divs, InfoDividendo div, String mon) {
     if (divs.isEmpty) return const Vacio('No consta ningún dividendo.');
     final ultimos = divs.reversed.take(6).toList();
     String consejo;
@@ -158,7 +159,7 @@ class PantallaDetalle extends StatelessWidget {
     } else {
       final dias = div.diasHastaProximo ?? 0;
       consejo = 'Próximo pago estimado hacia el ${fmtFecha(div.proximaFecha!)} '
-          '(dentro de $dias días, ~${fmtPrecio(div.proximoImporte ?? 0)} por acción). ';
+          '(dentro de $dias días, ~${fmtPrecio(div.proximoImporte ?? 0, mon)} por acción). ';
       if (div.atractivoProximo) {
         consejo += 'Buen momento para tenerlo en cuenta: hay que comprar antes de la fecha ex-dividendo. '
             'Ese día la cotización suele bajar lo mismo que el dividendo.';
@@ -172,7 +173,7 @@ class PantallaDetalle extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Dato('Rentabilidad 12 meses', pct(div.rentabilidadPct), color: verde)),
-            Expanded(child: Dato('Pagado 12 meses', '${fmtPrecio(div.importe12m)}/acción')),
+            Expanded(child: Dato('Pagado 12 meses', '${fmtPrecio(div.importe12m, mon)}/acción')),
           ]),
           const SizedBox(height: 10),
           Text(consejo, style: const TextStyle(fontSize: 13)),
@@ -183,7 +184,7 @@ class PantallaDetalle extends StatelessWidget {
               child: Row(children: [
                 Text(fmtFecha(d.fecha), style: const TextStyle(color: gris, fontSize: 12)),
                 const Spacer(),
-                Text(fmtPrecio(d.importe), style: const TextStyle(fontSize: 12)),
+                Text(fmtPrecio(d.importe, mon), style: const TextStyle(fontSize: 12)),
               ]),
             ),
         ]),
@@ -194,14 +195,16 @@ class PantallaDetalle extends StatelessWidget {
 
 class _Noticias extends StatefulWidget {
   final String empresa;
-  const _Noticias(this.empresa);
+  final bool ingles;
+  const _Noticias(this.empresa, {this.ingles = false});
 
   @override
   State<_Noticias> createState() => _NoticiasState();
 }
 
 class _NoticiasState extends State<_Noticias> {
-  late final Future<ResumenNoticias> _futuro = buscarNoticias(widget.empresa);
+  late final Future<ResumenNoticias> _futuro =
+      buscarNoticias(widget.empresa, ingles: widget.ingles);
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ResumenNoticias>(

@@ -6,8 +6,9 @@
 /// 2. Ejecuta a la apertura las compras previstas.
 /// 3. Vigila las operaciones abiertas: stop loss, objetivo, tiempo máximo.
 /// 4. Vigila las noticias de lo que tiene o va a comprar.
-/// 5. Tras el cierre, analiza todo el mercado continuo (técnico + noticias +
-///    dividendos) y prepara las compras de la próxima sesión.
+/// 5. Tras el cierre de cada bolsa (Madrid 17:35, Nueva York 22:00 hora
+///    española) analiza todos sus valores (técnico + noticias + dividendos) y
+///    prepara las compras de la próxima sesión.
 /// 6. Aprende de cada operación cerrada.
 library;
 
@@ -18,6 +19,7 @@ import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../analisis/noticias.dart';
 import '../datos/almacen.dart';
+import '../datos/horario.dart';
 import '../datos/serie.dart';
 import '../datos/valores.dart';
 import '../datos/yahoo.dart';
@@ -37,22 +39,17 @@ class Motor {
 
   void guardarCartera(Cartera c) => al.guardarJson('cartera', c.toJson());
 
+  static String _claveDescarga(Mercado m) =>
+      m == Mercado.espana ? 'descargaTotal' : 'descargaTotalEeuu';
+
+  static String archivoRanking(Mercado m) => m == Mercado.espana ? 'ranking' : 'ranking_eeuu';
+
+  static DateTime? ultimaSenalDe(Cartera c, Mercado m) =>
+      m == Mercado.espana ? c.ultimaSenal : c.ultimaSenalEeuu;
+
   // -------------------------------------------------------------------------
   // Datos
   // -------------------------------------------------------------------------
-
-  /// Fecha de la última sesión que ya debería estar cerrada según el reloj
-  /// (no tiene en cuenta los festivos).
-  static DateTime ultimaSesionEsperada(DateTime ahora) {
-    var d = soloDia(ahora);
-    final cerrada =
-        ahora.weekday <= 5 && ahora.hour * 60 + ahora.minute >= 17 * 60 + 45;
-    if (!cerrada) d = d.subtract(const Duration(days: 1));
-    while (d.weekday > 5) {
-      d = d.subtract(const Duration(days: 1));
-    }
-    return d;
-  }
 
   /// Descarga o actualiza los valores indicados. Devuelve los que fallaron.
   Future<List<String>> actualizarDatos(Iterable<String> simbolos,
@@ -68,7 +65,7 @@ class Motor {
       if (i % 10 == 0) al.renovarBloqueo();
       var rec = al.leerReciente(s);
       if (rec == null && al.existeCompleta(s)) {
-        // Datos de la versión anterior: se crea el archivo de sesiones recientes
+        // Datos de una versión anterior: se crea el archivo de sesiones recientes
         final anterior = al.leerSerieCompleta(s);
         if (anterior != null && anterior.velas.isNotEmpty) {
           al.guardarReciente(anterior);
@@ -98,7 +95,7 @@ class Motor {
           final eventoNuevo =
               nueva.dividendos.any((d) => !divsConocidos.contains(d.fecha)) ||
                   nueva.splits.any((f) => !splitsConocidos.contains(f));
-          if (eventoNuevo) {
+          if (eventoNuevo && s != simboloCambio) {
             completa = true;
           } else {
             rec.fusionar(nueva);
@@ -128,50 +125,62 @@ class Motor {
   // -------------------------------------------------------------------------
 
   /// Un ciclo del simulador. [manual] = el usuario ha pulsado actualizar
-  /// (se descarga todo el mercado). En segundo plano solo se descarga todo el
-  /// mercado tras el cierre; durante la sesión, solo lo que tengo o voy a comprar.
+  /// (se descargan todos los valores). En segundo plano, cada bolsa se
+  /// descarga entera solo tras su cierre; durante la sesión solo se descarga
+  /// lo que tengo o voy a comprar.
   Future<List<Aviso>> ciclo({Progreso? progreso, bool manual = false}) async {
     if (!al.cogerBloqueo()) return [];
     try {
       final ahora = DateTime.now();
       var c = cargarCartera();
       final estado = al.leerJson('estado') ?? <String, dynamic>{};
-      final esperada = ultimaSesionEsperada(ahora);
-      final cierreEsperado =
-          DateTime(esperada.year, esperada.month, esperada.day, 17, 45);
-      final ultTotal = estado['descargaTotal'] == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch((estado['descargaTotal'] as num).toInt());
-      final faltaAnalisis = c.ultimaSenal == null || c.ultimaSenal!.isBefore(esperada);
-      final todo = manual ||
-          (faltaAnalisis &&
-              (ultTotal == null ||
-                  ultTotal.isBefore(cierreEsperado) ||
-                  ahora.difference(ultTotal).inHours >= 3));
 
-      if (todo) {
-        final errores = await actualizarDatos(
-            [simboloIndice, ...valoresOperables.keys],
-            progreso: progreso,
-            maxCompletas: manual ? 1000 : 30,
-            reintentarFallidos: manual);
-        estado['descargaTotal'] = ahora.millisecondsSinceEpoch;
-        estado['errores'] = errores;
-      } else {
-        await actualizarDatos({
-          simboloIndice,
-          ...c.ordenes.map((o) => o.simbolo),
-          ...c.posiciones.map((p) => p.simbolo),
-        }, progreso: progreso);
+      // ¿Qué bolsas hay que descargar enteras?
+      final enteras = <Mercado>[];
+      for (final m in Mercado.values) {
+        final esperada = ultimaSesionEsperada(m, ahora);
+        final ultSenal = ultimaSenalDe(c, m);
+        final faltaAnalisis = ultSenal == null || ultSenal.isBefore(esperada);
+        final ms = estado[_claveDescarga(m)] as num?;
+        final ultTotal = ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+        if (manual ||
+            (faltaAnalisis &&
+                (ultTotal == null ||
+                    antesDelCierre(m, ultTotal, esperada) ||
+                    ahora.difference(ultTotal).inHours >= 3))) {
+          enteras.add(m);
+        }
       }
+
+      final aDescargar = <String>{
+        simboloIndice,
+        simboloIndiceEeuu,
+        simboloCambio,
+        ...c.ordenes.map((o) => o.simbolo),
+        ...c.posiciones.map((p) => p.simbolo),
+        for (final m in enteras) ...valoresDe(m).keys,
+      };
+      final errores = await actualizarDatos(aDescargar,
+          progreso: progreso,
+          maxCompletas: manual ? 1000 : 30,
+          reintentarFallidos: manual);
+      for (final m in enteras) {
+        estado[_claveDescarga(m)] = ahora.millisecondsSinceEpoch;
+      }
+      if (enteras.isNotEmpty) estado['errores'] = errores;
       al.guardarJson('estado', estado);
 
       progreso?.call('Analizando...');
       c = cargarCartera(); // por si algo ha cambiado durante la descarga
+      final cambio = al.leerReciente(simboloCambio)?.ultima?.cierre;
+      if (cambio != null && cambio > 0) c.cambioUsd = cambio;
+
       final nuevos = <Aviso>[];
       final series = <String, Serie>{};
       for (final s in {
         simboloIndice,
+        simboloIndiceEeuu,
+        simboloCambio,
         ...c.ordenes.map((o) => o.simbolo),
         ...c.posiciones.map((p) => p.simbolo),
       }) {
@@ -183,8 +192,9 @@ class Motor {
       _ejecutarOrdenes(c, series, ahora, nuevos);
       _gestionarPosiciones(c, series, ahora, nuevos);
       await _vigilarNoticias(c, ahora, nuevos, vistas, progreso);
-      await _generarSenales(c, series[simboloIndice] ?? al.leerReciente('SAN.MC'),
-          ahora, nuevos, vistas, progreso);
+      for (final m in Mercado.values) {
+        await _generarSenales(m, c, series[indiceDe(m)], ahora, nuevos, vistas, progreso);
+      }
       _registrarEvolucion(c, ahora);
       c.ultimaActualizacion = ahora;
       guardarCartera(c);
@@ -198,6 +208,20 @@ class Motor {
   void _avisar(Cartera c, List<Aviso> nuevos, String tipo, String titulo, String texto) {
     c.avisar(tipo, titulo, texto);
     nuevos.add(c.avisos.first);
+  }
+
+  /// Dólares por euro en una fecha (o el último conocido).
+  double _cambioEn(Map<String, Serie> series, DateTime fecha, Cartera c) {
+    final s = series[simboloCambio];
+    if (s != null) {
+      double? valor;
+      for (final v in s.velas) {
+        if (v.fecha.isAfter(fecha)) break;
+        valor = v.cierre;
+      }
+      if (valor != null && valor > 0) return valor;
+    }
+    return c.cambioUsd;
   }
 
   // -------------------------------------------------------------------------
@@ -221,17 +245,25 @@ class Motor {
         if (ahora.difference(o.fechaSenal).inDays <= 5) quedan.add(o);
         continue;
       }
-      final entrada = vela.apertura * (1 + Riesgo.deslizamiento);
-      final disponible = math.min(c.importePorOperacion, c.caja);
-      final acciones = (disponible / (entrada * (1 + Riesgo.comision))).floor();
-      if (acciones <= 0) {
-        _avisar(c, nuevos, 'info', 'No compro ${o.empresa}',
-            'No queda liquidez suficiente en la cartera simulada.');
+      final usd = esEeuu(o.simbolo);
+      final cambio = usd ? _cambioEn(series, vela.fecha, c) : 1.0;
+      if (cambio <= 0) {
+        quedan.add(o); // sin tipo de cambio todavía: se intenta en el próximo ciclo
         continue;
       }
-      final coste = acciones * entrada * (1 + Riesgo.comision);
+      final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
+      final entrada = vela.apertura * (1 + Riesgo.deslizamiento);
+      final disponible = math.min(c.importePorOperacion, c.caja); // euros
+      final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
+      if (acciones <= 0) {
+        _avisar(c, nuevos, 'info', 'No compro ${o.empresa}',
+            'No queda liquidez suficiente en la cartera simulada para comprar ni una acción.');
+        continue;
+      }
+      final coste = acciones * entrada * (1 + comisionCompra) / cambio; // euros
       c.caja -= coste;
       final plan = planDesde(entrada, o.atr);
+      final moneda = monedaDe(o.simbolo);
       c.posiciones.add(Posicion(
         simbolo: o.simbolo,
         empresa: o.empresa,
@@ -247,15 +279,19 @@ class Motor {
         motivos: o.motivos,
         stop: plan.stop,
         ultimoPrecio: vela.cierre,
+        moneda: usd ? 'USD' : 'EUR',
+        cambioEntrada: cambio,
+        ultimoCambio: usd ? (c.cambioUsd > 0 ? c.cambioUsd : cambio) : 1,
       ));
       _avisar(
           c,
           nuevos,
           'compra',
           'Comprado: ${o.empresa}',
-          'He comprado $acciones acciones a ${fmtPrecio(entrada)} '
-              '(${euros(coste)} en total). '
-              'Stop loss en ${fmtPrecio(plan.stop)} y objetivo de venta en ${fmtPrecio(plan.objetivo)}.');
+          'He comprado $acciones acciones a ${fmtPrecio(entrada, moneda)} '
+              '(${euros(coste)} en total${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
+              'Stop loss en ${fmtPrecio(plan.stop, moneda)} y objetivo de venta en '
+              '${fmtPrecio(plan.objetivo, moneda)}.');
     }
     c.ordenes = quedan;
   }
@@ -267,17 +303,20 @@ class Motor {
       List<Aviso> nuevos) {
     final siguen = <Posicion>[];
     for (final p in c.posiciones) {
+      if (p.enDolares && c.cambioUsd > 0) p.ultimoCambio = c.cambioUsd;
       final s = series[p.simbolo];
       if (s == null) {
         siguen.add(p);
         continue;
       }
+      final mercado = mercadoDeSimbolo(p.simbolo);
+      final moneda = monedaDe(p.simbolo);
       var cerrada = false;
       for (final v in s.velas) {
         if (v.fecha.isBefore(p.fechaEntrada)) continue;
         if (p.ultimaRevisada != null && !v.fecha.isAfter(p.ultimaRevisada!)) continue;
         final nueva = v.fecha == p.fechaEntrada;
-        final completa = velaCompleta(v.fecha, ahora);
+        final completa = velaCompletaEn(mercado, v.fecha, ahora);
         p.ultimoPrecio = v.cierre;
 
         String? motivo;
@@ -306,7 +345,7 @@ class Motor {
               p.stop = p.entrada;
               _avisar(c, nuevos, 'info', 'Subo el stop de ${p.empresa}',
                   'Ya gana más de lo que arriesgaba. Muevo el stop loss al precio de entrada '
-                      '(${fmtPrecio(p.entrada)}): esta operación ya no puede perder.');
+                      '(${fmtPrecio(p.entrada, moneda)}): esta operación ya no puede perder.');
             }
           }
         }
@@ -323,29 +362,32 @@ class Motor {
 
   void _cerrar(Cartera c, Posicion p, double precio, DateTime fecha, String motivo,
       Map<String, Serie> series, List<Aviso> nuevos) {
+    final usd = p.enDolares;
+    final cambio = usd ? _cambioEn(series, fecha, c) : 1.0;
+    final comisionVenta = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
     final venta = precio * (1 - Riesgo.deslizamiento);
-    final ingreso = p.acciones * venta * (1 - Riesgo.comision);
+    final ingreso = p.acciones * venta * (1 - comisionVenta) / (cambio > 0 ? cambio : 1);
     final res = ingreso - p.coste;
     c.caja += ingreso;
 
-    // ¿Qué hizo el mercado mientras tanto?
-    double varIbex = 0;
-    final ibex = series[simboloIndice];
-    if (ibex != null) {
+    // ¿Qué hizo el mercado (su índice) mientras tanto?
+    double varIndice = 0;
+    final indice = series[indiceDe(mercadoDeSimbolo(p.simbolo))];
+    if (indice != null) {
       double? ini, fin;
-      for (final v in ibex.velas) {
+      for (final v in indice.velas) {
         if (v.fecha.isBefore(p.fechaEntrada)) continue;
         if (v.fecha.isAfter(fecha)) break;
         ini ??= v.apertura;
         fin = v.cierre;
       }
-      if (ini != null && fin != null) varIbex = (fin / ini - 1) * 100;
+      if (ini != null && fin != null) varIndice = (fin / ini - 1) * 100;
     }
 
     final leccion = Aprendizaje.leccion(
       acierto: res > 0,
       motivoSalida: motivo,
-      variacionIbexPct: varIbex,
+      variacionIbexPct: varIndice,
       condiciones: p.condiciones,
       pesos: c.pesos,
     );
@@ -367,12 +409,13 @@ class Motor {
       motivoSalida: motivo,
       leccion: leccion,
       condiciones: p.condiciones,
+      moneda: p.moneda,
     );
     c.operaciones.insert(0, op);
 
     // Aprendizaje. Si el mercado entero cayó, el valor no tiene toda la culpa:
     // se aprende la mitad.
-    final r = varIbex <= -2 && res < 0 ? op.multiploR * 0.5 : op.multiploR;
+    final r = varIndice <= -2 && res < 0 ? op.multiploR * 0.5 : op.multiploR;
     c.mediaR = Aprendizaje.aprender(
         pesos: c.pesos, condiciones: p.condiciones, multiploR: r, mediaR: c.mediaR);
     final ultimas = c.operaciones.take(30).map((o) => o.multiploR).toList();
@@ -383,7 +426,7 @@ class Motor {
         nuevos,
         res > 0 ? 'venta' : 'stop',
         '${res > 0 ? 'Vendido con ganancia' : 'Vendido con pérdida'}: ${p.empresa}',
-        'Motivo: $motivo. Vendo ${p.acciones} acciones a ${fmtPrecio(venta)}. '
+        'Motivo: $motivo. Vendo ${p.acciones} acciones a ${fmtPrecio(venta, monedaDe(p.simbolo))}. '
             'Resultado: ${res >= 0 ? '+' : ''}${euros(res)} '
             '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}). $leccion');
   }
@@ -401,7 +444,7 @@ class Motor {
       progreso?.call('Revisando noticias de ${nombreDe(s)}...');
       ResumenNoticias r;
       try {
-        r = await buscarNoticias(nombreNoticias(s));
+        r = await buscarNoticias(nombreNoticias(s), ingles: esEeuu(s));
       } catch (_) {
         continue;
       }
@@ -434,7 +477,7 @@ class Motor {
       if (pos != null) {
         _avisar(c, nuevos, 'info', 'Noticia negativa: ${pos.empresa}',
             '"${titular.titulo}" (${titular.fuente}). Mantengo el stop loss en '
-                '${fmtPrecio(pos.stop)}: si el precio lo toca, vendo automáticamente.');
+                '${fmtPrecio(pos.stop, monedaDe(s))}: si el precio lo toca, vendo automáticamente.');
       }
     }
   }
@@ -448,23 +491,28 @@ class Motor {
   }
 
   // -------------------------------------------------------------------------
-  // 4) Análisis de todo el mercado y plan para la próxima sesión
+  // 4) Análisis de una bolsa entera y plan para su próxima sesión
   // -------------------------------------------------------------------------
-  Future<void> _generarSenales(Cartera c, Serie? ref, DateTime ahora,
+  Future<void> _generarSenales(Mercado mercado, Cartera c, Serie? ref, DateTime ahora,
       List<Aviso> nuevos, Map<String, dynamic> vistas, Progreso? progreso) async {
     if (ref == null || ref.velas.isEmpty) return;
     var iRef = ref.velas.length - 1;
-    if (!velaCompleta(ref.velas[iRef].fecha, ahora)) iRef--;
+    if (!velaCompletaEn(mercado, ref.velas[iRef].fecha, ahora)) iRef--;
     if (iRef < 0) return;
     final fechaRef = ref.velas[iRef].fecha;
-    if (c.ultimaSenal == fechaRef) return;
+    if (ultimaSenalDe(c, mercado) == fechaRef) return;
+
+    final usd = mercado == Mercado.eeuu;
+    final etiqueta = nombreMercado(mercado);
 
     // Análisis técnico de todos los valores, de uno en uno (poca memoria)
     final analisis = <Map<String, dynamic>>[];
-    final simbolos = valoresOperables.keys.toList();
+    final simbolos = valoresDe(mercado).keys.toList();
     for (var k = 0; k < simbolos.length; k++) {
       final simbolo = simbolos[k];
-      if (k % 10 == 0) progreso?.call('Analizando ${k + 1} de ${simbolos.length} valores...');
+      if (k % 10 == 0) {
+        progreso?.call('$etiqueta: analizando ${k + 1} de ${simbolos.length} valores...');
+      }
       final s = al.leerReciente(simbolo);
       if (s == null) continue;
       final i = s.indiceDe(fechaRef);
@@ -503,18 +551,11 @@ class Motor {
       final s = a['simbolo'] as String;
       progreso?.call('Leyendo noticias de ${a['empresa']}...');
       try {
-        final n = await buscarNoticias(nombreNoticias(s));
+        final n = await buscarNoticias(nombreNoticias(s), ingles: usd);
         tonos[s] = n;
         _marcarVistas(vistas, s, n);
       } catch (_) {}
     }
-    al.guardarJson('noticias', {
-      'fecha': ahora.millisecondsSinceEpoch,
-      'datos': {
-        for (final e in tonos.entries)
-          e.key: e.value.noticias.map((x) => x.toJson()).toList()
-      },
-    });
 
     for (final a in analisis) {
       final s = a['simbolo'] as String;
@@ -530,7 +571,7 @@ class Motor {
     analisis.sort(porPuntos);
 
     // Ranking para la pantalla de oportunidades
-    al.guardarJson('ranking', {
+    al.guardarJson(archivoRanking(mercado), {
       'fecha': fechaRef.millisecondsSinceEpoch,
       'umbral': c.umbral,
       'analizados': analisis.length,
@@ -551,7 +592,7 @@ class Motor {
       ],
     });
 
-    // Selección de compras
+    // Selección de compras (los huecos son comunes a las dos bolsas)
     final enCartera = c.posiciones.map((p) => p.simbolo).toSet();
     final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
     final elegidos = analisis
@@ -562,6 +603,7 @@ class Motor {
         .take(math.max(0, huecos))
         .toList();
 
+    final hora = aperturaEnEspana(mercado, ahora);
     for (final a in elegidos) {
       final cond = a['cond'] as Map<String, bool>;
       final o = Orden(
@@ -577,7 +619,10 @@ class Motor {
       );
       c.ordenes.add(o);
       final plan = o.planPrevisto;
-      final acciones = (c.importePorOperacion / plan.entrada).floor();
+      final moneda = monedaDe(o.simbolo);
+      final cambio = usd ? (c.cambioUsd > 0 ? c.cambioUsd : 1.0) : 1.0;
+      final acciones = (c.importePorOperacion * cambio / plan.entrada).floor();
+      final importeEur = acciones * plan.entrada / cambio;
       final divFecha = a['divFecha'] as int?;
       final divRent = a['divRent'] as double;
       final textoDiv = divFecha != null && divRent > 0
@@ -589,11 +634,13 @@ class Motor {
           c,
           nuevos,
           'plan',
-          'Mañana compro ${o.empresa}',
-          'Invierto ${euros(acciones * plan.entrada)} ($acciones acciones) a la apertura. '
-              'Precio de referencia ${fmtPrecio(plan.entrada)}. '
-              'Stop loss ${fmtPrecio(plan.stop)} (−${pct(plan.riesgoPct)}). '
-              'Objetivo ${fmtPrecio(plan.objetivo)} (+${pct(plan.beneficioPct)}). '
+          'Mañana compro ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
+          'Invierto ${euros(importeEur)}'
+              '${usd ? ' (unos ${numero(acciones * plan.entrada, 0)} \$)' : ''} '
+              '($acciones acciones) a la apertura, a las $hora hora española. '
+              'Precio de referencia ${fmtPrecio(plan.entrada, moneda)}. '
+              'Stop loss ${fmtPrecio(plan.stop, moneda)} (−${pct(plan.riesgoPct)}). '
+              'Objetivo ${fmtPrecio(plan.objetivo, moneda)} (+${pct(plan.beneficioPct)}). '
               'Puntuación ${o.puntuacion.toStringAsFixed(1)}.$textoDiv\n'
               '${o.motivos.join('\n')}');
     }
@@ -603,13 +650,17 @@ class Motor {
           c,
           nuevos,
           'info',
-          'Mañana no compro nada',
+          '$etiqueta: mañana no compro nada',
           'He analizado ${analisis.length} valores y ninguno llega al umbral '
               '(${c.umbral.toStringAsFixed(1)}). El mejor es ${mejor['empresa']} con '
               '${(mejor['punt'] as double).toStringAsFixed(1)} puntos. '
               'No operar también es una decisión.');
     }
-    c.ultimaSenal = fechaRef;
+    if (mercado == Mercado.espana) {
+      c.ultimaSenal = fechaRef;
+    } else {
+      c.ultimaSenalEeuu = fechaRef;
+    }
   }
 
   void _registrarEvolucion(Cartera c, DateTime ahora) {
@@ -640,7 +691,10 @@ String numero(double x, [int dec = 2]) {
 }
 
 String euros(double x) => '${numero(x, 2)} €';
-String fmtPrecio(double x) => '${numero(x, x.abs() < 100 ? 3 : 2)} €';
+
+/// Precio de una acción, con su moneda (€ o $).
+String fmtPrecio(double x, [String moneda = '€']) =>
+    '${numero(x, x.abs() < 100 ? 3 : 2)} $moneda';
 String pct(double x) => '${numero(x, 2)} %';
 String fmtFecha(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';

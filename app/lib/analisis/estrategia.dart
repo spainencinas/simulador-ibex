@@ -14,6 +14,7 @@ class Riesgo {
   static const sesionesMaximas = 20; // si no se mueve, vende
   static const comision = 0.001; // 0,10 % por compra y por venta
   static const deslizamiento = 0.0005; // 0,05 %
+  static const comisionCambio = 0.0015; // 0,15 % al cambiar euros por dólares y al revés
 }
 
 const pesosIniciales = <String, double>{

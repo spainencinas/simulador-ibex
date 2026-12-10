@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../datos/almacen.dart';
+import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
 
-enum _Filtro { todos, senal, ibex, continuo, dividendo }
+enum _Filtro { todos, senal, ibex, continuo, nasdaq, dividendo }
 
 class PantallaOportunidades extends StatefulWidget {
   final Almacen almacen;
@@ -22,14 +23,17 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
 
   @override
   Widget build(BuildContext context) {
-    final r = widget.almacen.leerJson('ranking');
-    final todos = ((r?['lista'] as List?) ?? const [])
-        .map((e) => e as Map<String, dynamic>)
-        .toList();
+    final rEs = widget.almacen.leerJson('ranking');
+    final rUs = widget.almacen.leerJson('ranking_eeuu');
+    List<Map<String, dynamic>> lista0(Map<String, dynamic>? r) =>
+        ((r?['lista'] as List?) ?? const []).map((e) => e as Map<String, dynamic>).toList();
+    final todos = [...lista0(rEs), ...lista0(rUs)]
+      ..sort((a, b) => (b['punt'] as num).compareTo(a['punt'] as num));
     final umbral = widget.cartera.umbral;
-    final fecha = r?['fecha'] == null
+    DateTime? fechaDe(Map<String, dynamic>? r) => r?['fecha'] == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch((r!['fecha'] as num).toInt());
+    final fEs = fechaDe(rEs), fUs = fechaDe(rUs);
     final conSenal = todos.where((e) => (e['punt'] as num) >= umbral).length;
 
     final q = _busqueda.trim().toLowerCase();
@@ -43,7 +47,8 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
         _Filtro.todos => true,
         _Filtro.senal => (e['punt'] as num) >= umbral,
         _Filtro.ibex => e['mercado'] == 'IBEX 35',
-        _Filtro.continuo => e['mercado'] != 'IBEX 35',
+        _Filtro.continuo => e['mercado'] == 'Continuo',
+        _Filtro.nasdaq => e['mercado'] == 'Nasdaq',
         _Filtro.dividendo => ((e['divRent'] as num?) ?? 0) >= 3,
       };
     }).toList();
@@ -52,9 +57,12 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
     }
 
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      Seccion(fecha == null
-          ? 'Ranking del mercado'
-          : 'Cierre del ${fmtFecha(fecha)} · ${todos.length} valores'),
+      Seccion(todos.isEmpty ? 'Ranking del mercado' : 'Ranking · ${todos.length} valores'),
+      if (fEs != null || fUs != null)
+        Vacio([
+          if (fEs != null) 'Bolsa española: cierre del ${fmtFecha(fEs)}',
+          if (fUs != null) 'Nasdaq: cierre del ${fmtFecha(fUs)}',
+        ].join(' · ')),
       Vacio('Compro cuando la puntuación supera ${umbral.toStringAsFixed(1)}. '
           'Hoy lo superan $conSenal. Toca un valor para ver su gráfico, noticias y dividendos.'),
       Padding(
@@ -85,6 +93,7 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
                   _Filtro.senal => 'Señal de compra',
                   _Filtro.ibex => 'IBEX 35',
                   _Filtro.continuo => 'Continuo',
+                  _Filtro.nasdaq => 'Nasdaq',
                   _Filtro.dividendo => 'Dividendo ≥ 3 %',
                 }),
                 selected: _filtro == f,
@@ -94,7 +103,8 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
         ]),
       ),
       if (todos.isEmpty)
-        const Vacio('Todavía no hay análisis. Se hace tras el cierre (17:45) o al pulsar actualizar en "Hoy".'),
+        const Vacio('Todavía no hay análisis. Se hace tras el cierre de cada bolsa '
+            '(17:45 Madrid y 22:15 Nueva York, hora española) o al pulsar actualizar en "Hoy".'),
       if (todos.isNotEmpty && lista.isEmpty) const Vacio('Ningún valor cumple el filtro.'),
       for (final e in lista) _Fila(e, umbral, widget.almacen, widget.cartera),
     ]);
@@ -150,7 +160,7 @@ class _Fila extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(fmtPrecio((e['cierre'] as num).toDouble())),
+          Text(fmtPrecio((e['cierre'] as num).toDouble(), monedaDe(e['simbolo'] as String))),
           Text('${signo(varDia)}${pct(varDia)}',
               style: TextStyle(fontSize: 12, color: colorDe(varDia))),
         ],

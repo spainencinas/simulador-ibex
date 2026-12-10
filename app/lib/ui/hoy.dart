@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../datos/almacen.dart';
+import '../datos/horario.dart';
+import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
@@ -184,7 +186,11 @@ class _TarjetaOrden extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plan = o.planPrevisto;
-    final acciones = (c.importePorOperacion / plan.entrada).floor();
+    final mon = monedaDe(o.simbolo);
+    final usd = esEeuu(o.simbolo);
+    final cambio = usd && c.cambioUsd > 0 ? c.cambioUsd : 1.0;
+    final acciones = (c.importePorOperacion * cambio / plan.entrada).floor();
+    final mercado = mercadoDeSimbolo(o.simbolo);
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -203,16 +209,18 @@ class _TarjetaOrden extends StatelessWidget {
                   style: const TextStyle(color: verde, fontWeight: FontWeight.w700)),
             ]),
             const SizedBox(height: 6),
-            Text('${euros(acciones * plan.entrada)} · $acciones acciones a la apertura',
+            Text(
+                '${euros(acciones * plan.entrada / cambio)} · $acciones acciones · '
+                '${nombreMercado(mercado)}, apertura a las ${aperturaEnEspana(mercado, DateTime.now())}',
                 style: const TextStyle(color: gris)),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: Dato('Entrada aprox.', fmtPrecio(plan.entrada))),
+              Expanded(child: Dato('Entrada aprox.', fmtPrecio(plan.entrada, mon))),
               Expanded(
-                  child: Dato('Stop loss', '${fmtPrecio(plan.stop)}\n−${pct(plan.riesgoPct)}',
+                  child: Dato('Stop loss', '${fmtPrecio(plan.stop, mon)}\n−${pct(plan.riesgoPct)}',
                       color: rojo)),
               Expanded(
-                  child: Dato('Objetivo', '${fmtPrecio(plan.objetivo)}\n+${pct(plan.beneficioPct)}',
+                  child: Dato('Objetivo', '${fmtPrecio(plan.objetivo, mon)}\n+${pct(plan.beneficioPct)}',
                       color: verde)),
             ]),
             const SizedBox(height: 8),
@@ -232,6 +240,7 @@ class _TarjetaPosicion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mon = monedaDe(p.simbolo);
     final rango = p.objetivo - p.stop;
     final avance = rango > 0 ? ((p.ultimoPrecio - p.stop) / rango).clamp(0.0, 1.0).toDouble() : 0.0;
     return Card(
@@ -255,10 +264,10 @@ class _TarjetaPosicion extends StatelessWidget {
                 style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: Dato('Entrada', fmtPrecio(p.entrada))),
-              Expanded(child: Dato('Ahora', fmtPrecio(p.ultimoPrecio), color: colorDe(p.ultimoPrecio - p.entrada))),
-              Expanded(child: Dato('Stop', fmtPrecio(p.stop), color: rojo)),
-              Expanded(child: Dato('Objetivo', fmtPrecio(p.objetivo), color: verde)),
+              Expanded(child: Dato('Entrada', fmtPrecio(p.entrada, mon))),
+              Expanded(child: Dato('Ahora', fmtPrecio(p.ultimoPrecio, mon), color: colorDe(p.ultimoPrecio - p.entrada))),
+              Expanded(child: Dato('Stop', fmtPrecio(p.stop, mon), color: rojo)),
+              Expanded(child: Dato('Objetivo', fmtPrecio(p.objetivo, mon), color: verde)),
             ]),
             const SizedBox(height: 10),
             ClipRRect(

@@ -74,9 +74,9 @@ class PantallaHistorial extends StatelessWidget {
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                Expanded(child: Dato('Entrada', fmtPrecio(o.entrada))),
-                Expanded(child: Dato('Salida', fmtPrecio(o.salida))),
-                Expanded(child: Dato('Stop inicial', fmtPrecio(o.stopInicial))),
+                Expanded(child: Dato('Entrada', fmtPrecio(o.entrada, o.moneda == 'USD' ? r'$' : '€'))),
+                Expanded(child: Dato('Salida', fmtPrecio(o.salida, o.moneda == 'USD' ? r'$' : '€'))),
+                Expanded(child: Dato('Stop inicial', fmtPrecio(o.stopInicial, o.moneda == 'USD' ? r'$' : '€'))),
                 Expanded(child: Dato('Sesiones', '${o.sesiones}')),
               ]),
               const SizedBox(height: 10),

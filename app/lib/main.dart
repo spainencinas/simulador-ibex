@@ -113,9 +113,10 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         builder: (ctx) => AlertDialog(
           title: const Text('Primera descarga'),
           content: const Text(
-              'Voy a descargar el histórico de unas 120 empresas del mercado continuo '
-              '(unos 30 años de cotizaciones, alrededor de 50 MB). Tarda unos minutos: '
-              'mejor con WiFi. Después solo se descargan los datos nuevos de cada día.\n\n'
+              'Voy a descargar el histórico de unas 160 empresas: todo el mercado continuo '
+              'español y las 40 mayores del Nasdaq (unos 30 años de cotizaciones, alrededor '
+              'de 80 MB). Tarda unos minutos: mejor con WiFi. Después solo se descargan los '
+              'datos nuevos de cada día.\n\n'
               'La cartera simulada empieza con 100.000 €. Puedes poner tu propia cifra.'),
           actions: [
             TextButton(
