@@ -1,0 +1,59 @@
+"""Ajusta los archivos Android generados por `flutter create`."""
+import re
+from pathlib import Path
+
+app = Path(__file__).resolve().parent.parent / "app"
+
+# Quitar el test de ejemplo que genera flutter create
+ejemplo = app / "test" / "widget_test.dart"
+if ejemplo.exists():
+    ejemplo.unlink()
+
+# --- AndroidManifest ---------------------------------------------------------
+man = app / "android/app/src/main/AndroidManifest.xml"
+s = man.read_text()
+permisos = """
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+"""
+if "android.permission.INTERNET" not in s:
+    s = s.replace("<application", permisos + "    <application", 1)
+s = re.sub(r'android:label="[^"]*"', 'android:label="Simulador IBEX"', s, count=1)
+navegador = """        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+"""
+if "<queries>" in s and 'android:scheme="https"' not in s:
+    s = s.replace("<queries>\n", "<queries>\n" + navegador, 1)
+elif "<queries>" not in s:
+    s = s.replace("</manifest>", "    <queries>\n" + navegador + "    </queries>\n</manifest>")
+man.write_text(s)
+
+# --- build.gradle --------------------------------------------------------------
+groovy = app / "android/app/build.gradle"
+kts = app / "android/app/build.gradle.kts"
+if groovy.exists():
+    g = groovy.read_text()
+    if "coreLibraryDesugaringEnabled" not in g:
+        g = g.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
+    g = g.replace("signingConfig = signingConfigs.debug",
+                  "signingConfig = signingConfigs.debug\n            minifyEnabled false\n            shrinkResources false", 1)
+    if "desugar_jdk_libs" not in g:
+        g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'\n}\n"
+    groovy.write_text(g)
+    print(g)
+elif kts.exists():
+    g = kts.read_text()
+    if "isCoreLibraryDesugaringEnabled" not in g:
+        g = g.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+    g = g.replace("signingConfig = signingConfigs.getByName(\"debug\")",
+                  "signingConfig = signingConfigs.getByName(\"debug\")\n            isMinifyEnabled = false\n            isShrinkResources = false", 1)
+    if "desugar_jdk_libs" not in g:
+        g += "\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
+    kts.write_text(g)
+    print(g)
+print(s)

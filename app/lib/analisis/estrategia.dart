@@ -1,0 +1,142 @@
+/// Reglas de decisión: condiciones, pesos y plan de cada operación.
+///
+/// Cada condición suma o resta puntos según su peso. Los pesos NO son fijos:
+/// el módulo de aprendizaje los va ajustando con cada operación cerrada.
+library;
+
+import '../datos/serie.dart';
+import 'indicadores.dart';
+
+/// Parámetros de gestión del riesgo
+class Riesgo {
+  static const multiplicadorAtrStop = 2.0; // stop = entrada - 2 x ATR
+  static const ratioBeneficioRiesgo = 2.0; // objetivo = 2 veces lo arriesgado
+  static const sesionesMaximas = 20; // si no se mueve, vende
+  static const comision = 0.001; // 0,10 % por compra y por venta
+  static const deslizamiento = 0.0005; // 0,05 %
+}
+
+const pesosIniciales = <String, double>{
+  // Técnicas (se pueden comprobar en el histórico)
+  'tendencia_alcista': 2.0,
+  'sobre_mm14': 1.0,
+  'cruce_mm14_mm50': 1.5,
+  'rsi_sano': 1.0,
+  'macd_creciente': 1.0,
+  'volumen_alto': 1.0,
+  'rebote_mm50': 1.0,
+  'sobrecompra': -2.0,
+  'bajo_mm200': -3.0,
+  'demasiado_estirado': -1.5,
+  // Solo en tiempo real
+  'noticias_positivas': 1.0,
+  'noticias_negativas': -2.5,
+  'dividendo_proximo': 0.5,
+};
+
+const umbralInicial = 4.5;
+
+const condicionesTecnicas = [
+  'tendencia_alcista',
+  'sobre_mm14',
+  'cruce_mm14_mm50',
+  'rsi_sano',
+  'macd_creciente',
+  'volumen_alto',
+  'rebote_mm50',
+  'sobrecompra',
+  'bajo_mm200',
+  'demasiado_estirado',
+];
+
+const descripcion = <String, String>{
+  'tendencia_alcista': 'Tendencia de fondo alcista (sobre la media de 200 y subiendo)',
+  'sobre_mm14': 'Precio por encima de la media de 14 días',
+  'cruce_mm14_mm50': 'La media de 14 acaba de cruzar al alza la de 50',
+  'rsi_sano': 'RSI con fuerza y sin sobrecompra (45-70)',
+  'macd_creciente': 'MACD positivo y ganando impulso',
+  'volumen_alto': 'Volumen por encima de lo normal',
+  'rebote_mm50': 'Rebote sobre la media de 50 días',
+  'sobrecompra': 'RSI en sobrecompra (más de 75)',
+  'bajo_mm200': 'Precio por debajo de la media de 200 días',
+  'demasiado_estirado': 'Precio más de un 8 % sobre la media de 14',
+  'noticias_positivas': 'Noticias recientes positivas',
+  'noticias_negativas': 'Noticias recientes negativas',
+  'dividendo_proximo': 'Dividendo atractivo en los próximos 15 días',
+};
+
+const nombreCorto = <String, String>{
+  'tendencia_alcista': 'Tendencia alcista',
+  'sobre_mm14': 'Sobre media 14',
+  'cruce_mm14_mm50': 'Cruce 14/50',
+  'rsi_sano': 'RSI sano',
+  'macd_creciente': 'MACD creciente',
+  'volumen_alto': 'Volumen alto',
+  'rebote_mm50': 'Rebote media 50',
+  'sobrecompra': 'Sobrecompra',
+  'bajo_mm200': 'Bajo media 200',
+  'demasiado_estirado': 'Muy estirado',
+  'noticias_positivas': 'Noticias +',
+  'noticias_negativas': 'Noticias -',
+  'dividendo_proximo': 'Dividendo próximo',
+};
+
+/// Condiciones técnicas en la vela [i]. Devuelve null si no hay historia suficiente.
+Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i) {
+  if (i < 200 || ind.mm200[i] == null || ind.atr14[i] == null) return null;
+  final v = s.velas;
+  final c = v[i].cierre;
+  double val(List<double?> l, int k) => (k >= 0 ? l[k] : null) ?? double.nan;
+
+  final rsi = val(ind.rsi14, i);
+  final hist = val(ind.macdHist, i);
+  final histAnt = val(ind.macdHist, i - 1);
+  final mm50 = val(ind.mm50, i);
+
+  bool tocoMm50 = false;
+  for (var k = i - 2; k <= i; k++) {
+    final m = ind.mm50[k];
+    if (m != null && v[k].minimo <= m * 1.01) tocoMm50 = true;
+  }
+
+  return {
+    'tendencia_alcista': c > ind.mm200[i]! && (ind.pendMm200[i] ?? 0) > 0,
+    'sobre_mm14': c > val(ind.mm14, i),
+    'cruce_mm14_mm50':
+        ind.cruceAlcista[i] || ind.cruceAlcista[i - 1] || ind.cruceAlcista[i - 2],
+    'rsi_sano': rsi >= 45 && rsi <= 70,
+    'macd_creciente': hist > 0 && hist > histAnt,
+    'volumen_alto': (ind.volRel[i] ?? 0) > 1.2,
+    'rebote_mm50': tocoMm50 && c > mm50 && c > v[i - 1].cierre,
+    'sobrecompra': rsi > 75,
+    'bajo_mm200': c < ind.mm200[i]!,
+    'demasiado_estirado': (ind.distMm14[i] ?? 0) > 0.08,
+  };
+}
+
+double puntuar(Map<String, bool> cond, Map<String, double> pesos) {
+  double p = 0;
+  cond.forEach((k, v) {
+    if (v) p += pesos[k] ?? 0;
+  });
+  return p;
+}
+
+class Plan {
+  final double entrada, stop, objetivo;
+  Plan(this.entrada, this.stop, this.objetivo);
+  double get riesgoPct => (entrada - stop) / entrada * 100;
+  double get beneficioPct => (objetivo - entrada) / entrada * 100;
+}
+
+Plan planDesde(double entrada, double atr) {
+  final stop = entrada - Riesgo.multiplicadorAtrStop * atr;
+  final objetivo = entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop);
+  return Plan(entrada, stop, objetivo);
+}
+
+List<String> motivos(Map<String, bool> cond, Map<String, double> pesos) => [
+      for (final e in cond.entries)
+        if (e.value && (pesos[e.key] ?? 0) != 0)
+          '${(pesos[e.key] ?? 0) > 0 ? '+' : '−'} ${descripcion[e.key] ?? e.key}'
+    ];

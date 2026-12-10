@@ -1,0 +1,23 @@
+name: simulador_ibex
+description: Simulador de inversión IBEX 35 con aprendizaje autónomo.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  path_provider: ^2.1.4
+  flutter_local_notifications: ^17.2.4
+  workmanager: 0.5.2
+  url_launcher: ^6.3.0
+  xml: ^6.5.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

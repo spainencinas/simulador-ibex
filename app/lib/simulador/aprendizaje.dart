@@ -1,0 +1,87 @@
+/// Aprendizaje autónomo.
+///
+/// Cada vez que se cierra una operación:
+/// 1. Se diagnostica qué pasó (lección).
+/// 2. Se mide el resultado en "R" (veces el riesgo asumido).
+/// 3. Las condiciones que estaban presentes ganan peso si el resultado fue
+///    mejor que la media, y lo pierden si fue peor.
+/// 4. Si las últimas operaciones van mal, sube el umbral (es más exigente);
+///    si van bien, lo baja un poco.
+library;
+
+import '../analisis/estrategia.dart';
+
+class Aprendizaje {
+  static const tasa = 0.04; // cuánto cambia un peso en cada operación
+  static const pesoMin = -5.0, pesoMax = 5.0;
+  static const umbralMin = 3.0, umbralMax = 8.0;
+
+  /// Ajusta los pesos y devuelve la nueva media de R.
+  static double aprender({
+    required Map<String, double> pesos,
+    required Map<String, bool> condiciones,
+    required double multiploR,
+    required double mediaR,
+  }) {
+    final r = multiploR.clamp(-1.5, 3.0);
+    final sorpresa = r - mediaR; // mejor o peor de lo habitual
+    condiciones.forEach((c, presente) {
+      if (!presente || !pesos.containsKey(c)) return;
+      pesos[c] = (pesos[c]! + tasa * sorpresa).clamp(pesoMin, pesoMax);
+    });
+    return mediaR * 0.95 + r * 0.05;
+  }
+
+  /// Ajuste del umbral según las últimas operaciones (en R).
+  static double ajustarUmbral(double umbral, List<double> ultimasR) {
+    if (ultimasR.length < 10) return umbral;
+    final m = ultimasR.reduce((a, b) => a + b) / ultimasR.length;
+    if (m < 0) return (umbral + 0.1).clamp(umbralMin, umbralMax);
+    if (m > 0.4) return (umbral - 0.05).clamp(umbralMin, umbralMax);
+    return umbral;
+  }
+
+  /// Explicación de por qué salió mal (o bien) una operación.
+  static String leccion({
+    required bool acierto,
+    required String motivoSalida,
+    required double variacionIbexPct,
+    required Map<String, bool> condiciones,
+    required Map<String, double> pesos,
+  }) {
+    final presentes = condiciones.entries
+        .where((e) => e.value && (pesos[e.key] ?? 0) > 0)
+        .map((e) => nombreCorto[e.key] ?? e.key)
+        .join(', ');
+
+    if (acierto) {
+      if (motivoSalida == 'objetivo alcanzado' || motivoSalida == 'hueco sobre el objetivo') {
+        return 'Acierto completo: llegó al objetivo. Refuerzo las señales que lo anticiparon: $presentes.';
+      }
+      return 'Acierto parcial ($motivoSalida). Las señales $presentes ganan algo de peso.';
+    }
+
+    final causas = <String>[];
+    if (motivoSalida == 'hueco bajo el stop') {
+      causas.add('abrió por debajo del stop: hubo una noticia o un evento fuera de horario');
+    }
+    if (variacionIbexPct <= -2) {
+      causas.add('todo el mercado cayó un ${variacionIbexPct.abs().toStringAsFixed(1)} % mientras estaba dentro, '
+          'así que el fallo es más del mercado que del valor');
+    }
+    if (motivoSalida == 'tiempo máximo') {
+      causas.add('no tuvo impulso en ${Riesgo.sesionesMaximas} sesiones');
+    }
+    if (condiciones['noticias_negativas'] == true) {
+      causas.add('entré a pesar de noticias negativas');
+    }
+    if (condiciones['demasiado_estirado'] == true || condiciones['sobrecompra'] == true) {
+      causas.add('compré con el precio ya muy subido');
+    }
+    if (causas.isEmpty) {
+      causas.add('la señal técnica no se confirmó: el valor no siguió subiendo');
+    }
+    return 'Error: ${causas.join('; ')}. '
+        '${presentes.isEmpty ? '' : 'Bajo el peso de: $presentes.'}';
+  }
+}

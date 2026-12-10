@@ -1,0 +1,332 @@
+/// Datos del simulador: órdenes, posiciones, operaciones cerradas y cartera.
+library;
+
+import '../analisis/estrategia.dart';
+
+DateTime _f(dynamic ms) => DateTime.fromMillisecondsSinceEpoch((ms as num).toInt());
+DateTime? _fn(dynamic ms) => ms == null ? null : _f(ms);
+double _d(dynamic x) => (x as num).toDouble();
+Map<String, bool> _cond(dynamic j) =>
+    (j as Map).map((k, v) => MapEntry(k as String, v as bool));
+
+/// Compra prevista para la próxima sesión.
+class Orden {
+  final String simbolo, empresa;
+  final DateTime fechaSenal;
+  final double atr, puntuacion, precioReferencia;
+  final Map<String, bool> condiciones;
+  final List<String> motivos;
+  final double tonoNoticias;
+
+  Orden({
+    required this.simbolo,
+    required this.empresa,
+    required this.fechaSenal,
+    required this.atr,
+    required this.puntuacion,
+    required this.precioReferencia,
+    required this.condiciones,
+    required this.motivos,
+    this.tonoNoticias = 0,
+  });
+
+  Plan get planPrevisto => planDesde(precioReferencia, atr);
+
+  Map<String, dynamic> toJson() => {
+        'simbolo': simbolo,
+        'empresa': empresa,
+        'fechaSenal': fechaSenal.millisecondsSinceEpoch,
+        'atr': atr,
+        'puntuacion': puntuacion,
+        'precioRef': precioReferencia,
+        'condiciones': condiciones,
+        'motivos': motivos,
+        'tono': tonoNoticias,
+      };
+
+  static Orden fromJson(Map<String, dynamic> j) => Orden(
+        simbolo: j['simbolo'] as String,
+        empresa: j['empresa'] as String,
+        fechaSenal: _f(j['fechaSenal']),
+        atr: _d(j['atr']),
+        puntuacion: _d(j['puntuacion']),
+        precioReferencia: _d(j['precioRef']),
+        condiciones: _cond(j['condiciones']),
+        motivos: (j['motivos'] as List).cast<String>(),
+        tonoNoticias: _d(j['tono'] ?? 0),
+      );
+}
+
+/// Operación abierta.
+class Posicion {
+  final String simbolo, empresa;
+  final DateTime fechaSenal, fechaEntrada;
+  final double entrada, stopInicial, objetivo, coste, puntuacion;
+  final int acciones;
+  final Map<String, bool> condiciones;
+  final List<String> motivos;
+  double stop;
+  double ultimoPrecio;
+  int sesiones;
+  DateTime? ultimaRevisada; // última vela completa ya procesada
+
+  Posicion({
+    required this.simbolo,
+    required this.empresa,
+    required this.fechaSenal,
+    required this.fechaEntrada,
+    required this.entrada,
+    required this.stopInicial,
+    required this.objetivo,
+    required this.coste,
+    required this.puntuacion,
+    required this.acciones,
+    required this.condiciones,
+    required this.motivos,
+    required this.stop,
+    required this.ultimoPrecio,
+    this.sesiones = 0,
+    this.ultimaRevisada,
+  });
+
+  double get valorActual => acciones * ultimoPrecio;
+  double get resultadoEur =>
+      acciones * ultimoPrecio * (1 - Riesgo.comision) - coste;
+  double get resultadoPct => resultadoEur / coste * 100;
+
+  Map<String, dynamic> toJson() => {
+        'simbolo': simbolo,
+        'empresa': empresa,
+        'fechaSenal': fechaSenal.millisecondsSinceEpoch,
+        'fechaEntrada': fechaEntrada.millisecondsSinceEpoch,
+        'entrada': entrada,
+        'stopInicial': stopInicial,
+        'objetivo': objetivo,
+        'coste': coste,
+        'puntuacion': puntuacion,
+        'acciones': acciones,
+        'condiciones': condiciones,
+        'motivos': motivos,
+        'stop': stop,
+        'ultimoPrecio': ultimoPrecio,
+        'sesiones': sesiones,
+        'ultimaRevisada': ultimaRevisada?.millisecondsSinceEpoch,
+      };
+
+  static Posicion fromJson(Map<String, dynamic> j) => Posicion(
+        simbolo: j['simbolo'] as String,
+        empresa: j['empresa'] as String,
+        fechaSenal: _f(j['fechaSenal']),
+        fechaEntrada: _f(j['fechaEntrada']),
+        entrada: _d(j['entrada']),
+        stopInicial: _d(j['stopInicial']),
+        objetivo: _d(j['objetivo']),
+        coste: _d(j['coste']),
+        puntuacion: _d(j['puntuacion']),
+        acciones: (j['acciones'] as num).toInt(),
+        condiciones: _cond(j['condiciones']),
+        motivos: (j['motivos'] as List).cast<String>(),
+        stop: _d(j['stop']),
+        ultimoPrecio: _d(j['ultimoPrecio']),
+        sesiones: (j['sesiones'] as num).toInt(),
+        ultimaRevisada: _fn(j['ultimaRevisada']),
+      );
+}
+
+/// Operación cerrada, con su diagnóstico.
+class Operacion {
+  final String simbolo, empresa;
+  final DateTime fechaEntrada, fechaSalida;
+  final double entrada, stopInicial, objetivo, salida, coste, resultadoEur,
+      resultadoPct, puntuacion;
+  final int acciones, sesiones;
+  final String motivoSalida;
+  final String leccion;
+  final Map<String, bool> condiciones;
+
+  Operacion({
+    required this.simbolo,
+    required this.empresa,
+    required this.fechaEntrada,
+    required this.fechaSalida,
+    required this.entrada,
+    required this.stopInicial,
+    required this.objetivo,
+    required this.salida,
+    required this.coste,
+    required this.resultadoEur,
+    required this.resultadoPct,
+    required this.puntuacion,
+    required this.acciones,
+    required this.sesiones,
+    required this.motivoSalida,
+    required this.leccion,
+    required this.condiciones,
+  });
+
+  bool get acierto => resultadoEur > 0;
+  double get riesgoPct => (entrada - stopInicial) / entrada * 100;
+
+  /// Resultado medido en veces el riesgo asumido (R)
+  double get multiploR => riesgoPct > 0 ? resultadoPct / riesgoPct : 0;
+
+  Map<String, dynamic> toJson() => {
+        'simbolo': simbolo,
+        'empresa': empresa,
+        'fechaEntrada': fechaEntrada.millisecondsSinceEpoch,
+        'fechaSalida': fechaSalida.millisecondsSinceEpoch,
+        'entrada': entrada,
+        'stopInicial': stopInicial,
+        'objetivo': objetivo,
+        'salida': salida,
+        'coste': coste,
+        'resultadoEur': resultadoEur,
+        'resultadoPct': resultadoPct,
+        'puntuacion': puntuacion,
+        'acciones': acciones,
+        'sesiones': sesiones,
+        'motivoSalida': motivoSalida,
+        'leccion': leccion,
+        'condiciones': condiciones,
+      };
+
+  static Operacion fromJson(Map<String, dynamic> j) => Operacion(
+        simbolo: j['simbolo'] as String,
+        empresa: j['empresa'] as String,
+        fechaEntrada: _f(j['fechaEntrada']),
+        fechaSalida: _f(j['fechaSalida']),
+        entrada: _d(j['entrada']),
+        stopInicial: _d(j['stopInicial']),
+        objetivo: _d(j['objetivo']),
+        salida: _d(j['salida']),
+        coste: _d(j['coste']),
+        resultadoEur: _d(j['resultadoEur']),
+        resultadoPct: _d(j['resultadoPct']),
+        puntuacion: _d(j['puntuacion']),
+        acciones: (j['acciones'] as num).toInt(),
+        sesiones: (j['sesiones'] as num).toInt(),
+        motivoSalida: j['motivoSalida'] as String,
+        leccion: j['leccion'] as String,
+        condiciones: _cond(j['condiciones']),
+      );
+}
+
+/// Mensaje para el usuario ("qué tengo que hacer").
+class Aviso {
+  final DateTime fecha;
+  final String titulo, texto;
+  final String tipo; // compra, venta, stop, info, aprendizaje
+  Aviso(this.fecha, this.tipo, this.titulo, this.texto);
+
+  Map<String, dynamic> toJson() =>
+      {'f': fecha.millisecondsSinceEpoch, 'tipo': tipo, 't': titulo, 'x': texto};
+  static Aviso fromJson(Map<String, dynamic> j) =>
+      Aviso(_f(j['f']), j['tipo'] as String, j['t'] as String, j['x'] as String);
+}
+
+class Cartera {
+  double capitalInicial;
+  double importePorOperacion;
+  int maxOperaciones;
+  double caja;
+  List<Orden> ordenes;
+  List<Posicion> posiciones;
+  List<Operacion> operaciones;
+  List<Aviso> avisos;
+  Map<String, double> pesos;
+  double umbral;
+  double mediaR; // media móvil del resultado en R (para el aprendizaje)
+  DateTime? ultimaSenal; // fecha de la vela con la que se generaron señales
+  DateTime? ultimaActualizacion;
+  List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
+
+  Cartera({
+    this.capitalInicial = 100000,
+    this.importePorOperacion = 10000,
+    this.maxOperaciones = 5,
+    double? caja,
+    List<Orden>? ordenes,
+    List<Posicion>? posiciones,
+    List<Operacion>? operaciones,
+    List<Aviso>? avisos,
+    Map<String, double>? pesos,
+    this.umbral = umbralInicial,
+    this.mediaR = 0,
+    this.ultimaSenal,
+    this.ultimaActualizacion,
+    List<Map<String, dynamic>>? evolucion,
+  })  : caja = caja ?? capitalInicial,
+        ordenes = ordenes ?? [],
+        posiciones = posiciones ?? [],
+        operaciones = operaciones ?? [],
+        avisos = avisos ?? [],
+        pesos = pesos ?? Map.of(pesosIniciales),
+        evolucion = evolucion ?? [];
+
+  double get valorPosiciones =>
+      posiciones.fold(0.0, (a, p) => a + p.valorActual);
+  double get valorTotal => caja + valorPosiciones;
+  double get rentabilidadTotalPct => (valorTotal / capitalInicial - 1) * 100;
+
+  /// Rentabilidad desde el último día del mes anterior
+  double get rentabilidadMesPct {
+    final ahora = DateTime.now();
+    final inicioMes = DateTime(ahora.year, ahora.month, 1);
+    double? base;
+    for (final e in evolucion) {
+      final f = _f(e['f']);
+      if (f.isBefore(inicioMes)) base = _d(e['v']);
+    }
+    base ??= evolucion.isNotEmpty ? _d(evolucion.first['v']) : capitalInicial;
+    return (valorTotal / base - 1) * 100;
+  }
+
+  void avisar(String tipo, String titulo, String texto) {
+    avisos.insert(0, Aviso(DateTime.now(), tipo, titulo, texto));
+    if (avisos.length > 200) avisos.removeRange(200, avisos.length);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'capitalInicial': capitalInicial,
+        'importe': importePorOperacion,
+        'max': maxOperaciones,
+        'caja': caja,
+        'ordenes': ordenes.map((o) => o.toJson()).toList(),
+        'posiciones': posiciones.map((p) => p.toJson()).toList(),
+        'operaciones': operaciones.map((o) => o.toJson()).toList(),
+        'avisos': avisos.map((a) => a.toJson()).toList(),
+        'pesos': pesos,
+        'umbral': umbral,
+        'mediaR': mediaR,
+        'ultimaSenal': ultimaSenal?.millisecondsSinceEpoch,
+        'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
+        'evolucion': evolucion,
+      };
+
+  static Cartera fromJson(Map<String, dynamic> j) {
+    final pesos = Map.of(pesosIniciales);
+    (j['pesos'] as Map?)?.forEach((k, v) => pesos[k as String] = _d(v));
+    List<T> lista<T>(String k, T Function(Map<String, dynamic>) f) =>
+        ((j[k] as List?) ?? const [])
+            .map((e) => f(e as Map<String, dynamic>))
+            .toList();
+    return Cartera(
+      capitalInicial: _d(j['capitalInicial']),
+      importePorOperacion: _d(j['importe']),
+      maxOperaciones: (j['max'] as num).toInt(),
+      caja: _d(j['caja']),
+      ordenes: lista('ordenes', Orden.fromJson),
+      posiciones: lista('posiciones', Posicion.fromJson),
+      operaciones: lista('operaciones', Operacion.fromJson),
+      avisos: lista('avisos', Aviso.fromJson),
+      pesos: pesos,
+      umbral: _d(j['umbral'] ?? umbralInicial),
+      mediaR: _d(j['mediaR'] ?? 0),
+      ultimaSenal: _fn(j['ultimaSenal']),
+      ultimaActualizacion: _fn(j['ultimaActualizacion']),
+      evolucion: ((j['evolucion'] as List?) ?? const [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList(),
+    );
+  }
+}
