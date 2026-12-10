@@ -367,7 +367,7 @@ class Cartera {
       operaciones: lista('operaciones', Operacion.fromJson),
       avisos: lista('avisos', Aviso.fromJson),
       pesos: pesos,
-      umbral: _d(j['umbral'] ?? umbralInicial),
+      umbral: _d(j['umbral'] ?? umbralInicial).clamp(3.0, 6.5).toDouble(),
       mediaR: _d(j['mediaR'] ?? 0),
       ultimaSenal: _fn(j['ultimaSenal']),
       ultimaSenalEeuu: _fn(j['ultimaSenalEeuu']),

@@ -312,6 +312,13 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
               Expanded(child: Dato('Meses ≥ 10 %', '${r['mesesSobre10']} de ${r['meses']}')),
               Expanded(child: Dato('Capital final', euros(d('capitalFinal')))),
             ]),
+            if (((r['erroresDatos'] as num?) ?? 0) > 0) ...[
+              const SizedBox(height: 10),
+              Text(
+                  'He descartado ${r['erroresDatos']} operaciones por saltos de precio imposibles '
+                  '(errores en los datos de Yahoo): no cuentan para aprender.',
+                  style: const TextStyle(fontSize: 12, color: gris)),
+            ],
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,

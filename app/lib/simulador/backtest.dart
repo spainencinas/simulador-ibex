@@ -84,6 +84,10 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   for (var g = 0; g < nG; g++) {
     cierreIbex[g] = ibex.velas[g].cierre;
   }
+  // Mercado bajista: el índice por debajo de su media de 200 sesiones
+  final indIndice = Indicadores.de(ibex);
+  final bajista = List<bool>.generate(
+      nG, (g) => indIndice.mm200[g] != null && cierreIbex[g] < indIndice.mm200[g]!);
 
   final datos = <_Datos>[];
   for (final s in valoresDe(mercado).keys) {
@@ -101,7 +105,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       mn[g] = v.minimo;
       ci[g] = v.cierre;
       atr[g] = ind.atr14[i] ?? double.nan;
-      final c = condicionesEn(serie, ind, i);
+      final c = condicionesEn(serie, ind, i, mercadoBajista: bajista[g]);
       if (c == null) continue;
       var m = 0;
       for (var b = 0; b < condicionesTecnicas.length; b++) {
@@ -136,7 +140,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   final resultadosR = <double>[];
   final curvaMensual = <int, double>{}; // aaaamm -> valor
   final curvaAnual = <int, double>{};
-  int ops = 0, aciertos = 0;
+  int ops = 0, aciertos = 0, erroresDatos = 0;
   double sumaGan = 0, sumaPer = 0;
   double maxValor = capitalInicial, caidaMax = 0;
   final porCondicion = {
@@ -144,7 +148,11 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   };
   final porValor = <String, List<num>>{}; // simbolo -> [ops, aciertos, resultado €]
 
-  void cerrar(_Pos p, double precio) {
+  void cerrar(_Pos p, double precioSalida) {
+    // Un salto imposible es un error de datos: se cierra sin resultado y no se aprende
+    final sospechoso = Aprendizaje.resultadoSospechoso(p.entrada, precioSalida);
+    final precio = sospechoso ? p.entrada : precioSalida;
+    if (sospechoso) erroresDatos++;
     final venta = precio * (1 - Riesgo.deslizamiento);
     final ingreso = p.acciones * venta * (1 - Riesgo.comision);
     final res = ingreso - p.coste;
@@ -173,6 +181,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     if (res > 0) pv[1] = pv[1] + 1;
     pv[2] = pv[2] + res;
     // Aprendizaje
+    if (sospechoso) return;
     mediaR = Aprendizaje.aprender(
         pesos: pesos, condiciones: cond, multiploR: r, mediaR: mediaR);
     if (ops % 10 == 0) {
@@ -305,6 +314,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     'meses': mensual.length,
     'caidaMaxPct': caidaMax * 100,
     'operaciones': ops,
+    'erroresDatos': erroresDatos,
     'aciertosPct': ops == 0 ? 0.0 : aciertos / ops * 100,
     'factorBeneficio': sumaPer < 0 ? sumaGan / -sumaPer : null,
     'ibexPct': ibexPct,

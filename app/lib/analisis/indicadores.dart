@@ -8,12 +8,12 @@ import '../datos/serie.dart';
 class Indicadores {
   final int n;
   final List<double?> mm14, mm50, mm200, rsi14, macdHist, atr14, volRel,
-      pendMm200, distMm14;
+      pendMm200, distMm14, liquidez20;
   final List<bool> cruceAlcista;
 
   Indicadores._(this.n, this.mm14, this.mm50, this.mm200, this.rsi14,
       this.macdHist, this.atr14, this.volRel, this.pendMm200, this.distMm14,
-      this.cruceAlcista);
+      this.liquidez20, this.cruceAlcista);
 
   factory Indicadores.de(Serie s) {
     final v = s.velas;
@@ -70,8 +70,11 @@ class Indicadores {
       return mm14[i]! > mm50[i]! && mm14[i - 1]! <= mm50[i - 1]!;
     });
 
+    // Dinero negociado cada día (precio x volumen), media de 20 sesiones
+    final liquidez = media([for (final x in v) x.cierre * x.volumen], 20);
+
     return Indicadores._(
-        n, mm14, mm50, mm200, rsi, hist, atr, volRel, pend, dist, cruce);
+        n, mm14, mm50, mm200, rsi, hist, atr, volRel, pend, dist, liquidez, cruce);
   }
 }
 

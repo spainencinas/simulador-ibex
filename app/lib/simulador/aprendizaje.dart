@@ -14,7 +14,7 @@ import '../analisis/estrategia.dart';
 class Aprendizaje {
   static const tasa = 0.04; // cuánto cambia un peso en cada operación
   static const pesoMin = -5.0, pesoMax = 5.0;
-  static const umbralMin = 3.0, umbralMax = 8.0;
+  static const umbralMin = 3.0, umbralMax = 6.5;
 
   /// Ajusta los pesos y devuelve la nueva media de R.
   static double aprender({
@@ -32,13 +32,21 @@ class Aprendizaje {
     return mediaR * 0.95 + r * 0.05;
   }
 
-  /// Ajuste del umbral según las últimas operaciones (en R).
+  /// Ajuste del umbral según las últimas operaciones (en R): más exigente si
+  /// van mal, menos si van bien, y si van normal vuelve poco a poco al inicial.
   static double ajustarUmbral(double umbral, List<double> ultimasR) {
     if (ultimasR.length < 10) return umbral;
     final m = ultimasR.reduce((a, b) => a + b) / ultimasR.length;
-    if (m < 0) return (umbral + 0.1).clamp(umbralMin, umbralMax).toDouble();
-    if (m > 0.4) return (umbral - 0.05).clamp(umbralMin, umbralMax).toDouble();
-    return umbral;
+    if (m < -0.1) return (umbral + 0.1).clamp(umbralMin, umbralMax).toDouble();
+    if (m > 0.2) return (umbral - 0.1).clamp(umbralMin, umbralMax).toDouble();
+    return (umbral + (umbralInicial - umbral) * 0.05).clamp(umbralMin, umbralMax).toDouble();
+  }
+
+  /// Un resultado imposible (multiplicar o dividir el precio por 3 en pocos
+  /// días) es casi siempre un error de datos: no se aprende de él.
+  static bool resultadoSospechoso(double entrada, double salida) {
+    final r = salida / entrada;
+    return r > 3 || r < 1 / 3;
   }
 
   /// Explicación de por qué salió mal (o bien) una operación.
@@ -77,6 +85,9 @@ class Aprendizaje {
     }
     if (condiciones['demasiado_estirado'] == true || condiciones['sobrecompra'] == true) {
       causas.add('compré con el precio ya muy subido');
+    }
+    if (condiciones['mercado_bajista'] == true) {
+      causas.add('compré con el mercado en tendencia bajista');
     }
     if (causas.isEmpty) {
       causas.add('la señal técnica no se confirmó: el valor no siguió subiendo');

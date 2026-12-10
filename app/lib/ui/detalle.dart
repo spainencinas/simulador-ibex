@@ -51,7 +51,9 @@ class PantallaDetalle extends StatelessWidget {
     final varDia = (ult.cierre / serie.velas[i - 1].cierre - 1) * 100;
     final desde = n > 250 ? n - 250 : 0;
     final pesos = cartera?.pesos ?? pesosIniciales;
-    final cond = condicionesEn(serie, ind, i);
+    final indice = almacen.leerReciente(indiceDe(mercadoDeSimbolo(simbolo)));
+    final cond = condicionesEn(serie, ind, i,
+        mercadoBajista: indice != null && mercadoBajistaEn(indice, ult.fecha));
     final punt = cond == null ? null : puntuar(cond, pesos);
     final div = infoDividendo(serie);
     final atr = ind.atr14[i];

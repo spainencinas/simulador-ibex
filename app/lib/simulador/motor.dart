@@ -365,6 +365,12 @@ class Motor {
     final usd = p.enDolares;
     final cambio = usd ? _cambioEn(series, fecha, c) : 1.0;
     final comisionVenta = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
+    // Un salto imposible es un error de datos: se cierra sin resultado y no se aprende
+    final sospechoso = Aprendizaje.resultadoSospechoso(p.entrada, precio);
+    if (sospechoso) {
+      precio = p.entrada;
+      motivo = '$motivo (datos dudosos de Yahoo: cierro sin resultado)';
+    }
     final venta = precio * (1 - Riesgo.deslizamiento);
     final ingreso = p.acciones * venta * (1 - comisionVenta) / (cambio > 0 ? cambio : 1);
     final res = ingreso - p.coste;
@@ -415,11 +421,13 @@ class Motor {
 
     // Aprendizaje. Si el mercado entero cayó, el valor no tiene toda la culpa:
     // se aprende la mitad.
-    final r = varIndice <= -2 && res < 0 ? op.multiploR * 0.5 : op.multiploR;
-    c.mediaR = Aprendizaje.aprender(
-        pesos: c.pesos, condiciones: p.condiciones, multiploR: r, mediaR: c.mediaR);
-    final ultimas = c.operaciones.take(30).map((o) => o.multiploR).toList();
-    c.umbral = Aprendizaje.ajustarUmbral(c.umbral, ultimas);
+    if (!sospechoso) {
+      final r = varIndice <= -2 && res < 0 ? op.multiploR * 0.5 : op.multiploR;
+      c.mediaR = Aprendizaje.aprender(
+          pesos: c.pesos, condiciones: p.condiciones, multiploR: r, mediaR: c.mediaR);
+      final ultimas = c.operaciones.take(30).map((o) => o.multiploR).toList();
+      c.umbral = Aprendizaje.ajustarUmbral(c.umbral, ultimas);
+    }
 
     _avisar(
         c,
@@ -504,6 +512,7 @@ class Motor {
 
     final usd = mercado == Mercado.eeuu;
     final etiqueta = nombreMercado(mercado);
+    final bajista = mercadoBajistaEn(ref, fechaRef);
 
     // Análisis técnico de todos los valores, de uno en uno (poca memoria)
     final analisis = <Map<String, dynamic>>[];
@@ -518,7 +527,7 @@ class Motor {
       final i = s.indiceDe(fechaRef);
       if (i < 1) continue;
       final ind = Indicadores.de(s);
-      final cond = condicionesEn(s, ind, i);
+      final cond = condicionesEn(s, ind, i, mercadoBajista: bajista);
       if (cond == null) continue;
       final div = infoDividendo(s, referencia: ahora);
       analisis.add({

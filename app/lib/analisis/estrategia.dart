@@ -29,6 +29,7 @@ const pesosIniciales = <String, double>{
   'sobrecompra': -2.0,
   'bajo_mm200': -3.0,
   'demasiado_estirado': -1.5,
+  'mercado_bajista': -2.0,
   // Solo en tiempo real
   'noticias_positivas': 1.0,
   'noticias_negativas': -2.5,
@@ -48,7 +49,15 @@ const condicionesTecnicas = [
   'sobrecompra',
   'bajo_mm200',
   'demasiado_estirado',
+  'mercado_bajista',
 ];
+
+/// Filtros de calidad: un valor solo se puede comprar si cuesta al menos
+/// 0,20, se negocian al menos 50.000 (€ o $) al día de media y no ha tenido
+/// saltos de precio imposibles (más del 50 % en un día) en el último mes,
+/// que suelen ser errores de datos.
+const precioMinimo = 0.20;
+const liquidezMinima = 50000.0;
 
 const descripcion = <String, String>{
   'tendencia_alcista': 'Tendencia de fondo alcista (sobre la media de 200 y subiendo)',
@@ -61,6 +70,7 @@ const descripcion = <String, String>{
   'sobrecompra': 'RSI en sobrecompra (más de 75)',
   'bajo_mm200': 'Precio por debajo de la media de 200 días',
   'demasiado_estirado': 'Precio más de un 8 % sobre la media de 14',
+  'mercado_bajista': 'Mercado bajista (el índice está bajo su media de 200 días)',
   'noticias_positivas': 'Noticias recientes positivas',
   'noticias_negativas': 'Noticias recientes negativas',
   'dividendo_proximo': 'Dividendo atractivo en los próximos 15 días',
@@ -77,16 +87,29 @@ const nombreCorto = <String, String>{
   'sobrecompra': 'Sobrecompra',
   'bajo_mm200': 'Bajo media 200',
   'demasiado_estirado': 'Muy estirado',
+  'mercado_bajista': 'Mercado bajista',
   'noticias_positivas': 'Noticias +',
   'noticias_negativas': 'Noticias -',
   'dividendo_proximo': 'Dividendo próximo',
 };
 
-/// Condiciones técnicas en la vela [i]. Devuelve null si no hay historia suficiente.
-Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i) {
+/// Condiciones técnicas en la vela [i]. Devuelve null si no hay historia
+/// suficiente o si el valor no pasa los filtros de calidad.
+/// [mercadoBajista]: el índice de su bolsa está bajo su media de 200 días.
+Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i,
+    {bool mercadoBajista = false}) {
   if (i < 200 || ind.mm200[i] == null || ind.atr14[i] == null) return null;
   final v = s.velas;
   final c = v[i].cierre;
+  if (c < precioMinimo) return null;
+  final liquidez = ind.liquidez20[i];
+  if (liquidez == null || liquidez < liquidezMinima) return null;
+  for (var k = i - 29; k <= i; k++) {
+    final anterior = v[k - 1].cierre;
+    if (anterior <= 0) return null;
+    final r = v[k].cierre / anterior;
+    if (r > 1.5 || r < 0.5) return null;
+  }
   double val(List<double?> l, int k) => (k >= 0 ? l[k] : null) ?? double.nan;
 
   final rsi = val(ind.rsi14, i);
@@ -112,7 +135,24 @@ Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i) {
     'sobrecompra': rsi > 75,
     'bajo_mm200': c < ind.mm200[i]!,
     'demasiado_estirado': (ind.distMm14[i] ?? 0) > 0.08,
+    'mercado_bajista': mercadoBajista,
   };
+}
+
+/// ¿El índice está por debajo de su media de 200 sesiones en esa fecha
+/// (o en la última sesión anterior)?
+bool mercadoBajistaEn(Serie indice, DateTime fecha) {
+  if (indice.velas.length < 200) return false;
+  var i = indice.velas.length - 1;
+  while (i > 0 && indice.velas[i].fecha.isAfter(fecha)) {
+    i--;
+  }
+  if (i < 199) return false;
+  double suma = 0;
+  for (var k = i - 199; k <= i; k++) {
+    suma += indice.velas[k].cierre;
+  }
+  return indice.velas[i].cierre < suma / 200;
 }
 
 double puntuar(Map<String, bool> cond, Map<String, double> pesos) {

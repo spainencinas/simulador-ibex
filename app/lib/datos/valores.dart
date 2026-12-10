@@ -3,7 +3,8 @@
 ///
 /// La pertenencia al IBEX 35 es la vigente tras la revisión de junio de 2026.
 /// Si algún símbolo deja de cotizar o Yahoo no lo tiene, la app lo salta sola
-/// y lo muestra en "Aprendizaje > Datos".
+/// y lo muestra en "Aprendizaje > Funcionamiento". (Cox, Digi, GAM, Indexa e
+/// Innovative Solutions Ecosystem no están porque Yahoo no tiene sus datos.)
 library;
 
 const String simboloIndice = '^IBEX';
@@ -72,11 +73,9 @@ const Map<String, String> mercadoContinuo = {
   'CIRSA.MC': 'Cirsa',
   'CBAV.MC': 'Clínica Baviera',
   'CCEP.MC': 'Coca-Cola Europacific',
-  'COX.MC': 'Cox',
   'OLE.MC': 'Deoleo',
   'DESA.MC': 'DESA',
   'DIA.MC': 'DIA',
-  'DIGI.MC': 'Digi',
   'MDF.MC': 'Duro Felguera',
   'EBRO.MC': 'Ebro Foods',
   'ENER.MC': 'Ecoener',
@@ -85,7 +84,6 @@ const Map<String, String> mercadoContinuo = {
   'ENC.MC': 'Ence',
   'FAE.MC': 'Faes Farma',
   'FCC.MC': 'FCC',
-  'GALQ.MC': 'GAM',
   'GEST.MC': 'Gestamp',
   'DOM.MC': 'Global Dominion',
   'GRE.MC': 'Grenergy',
@@ -94,10 +92,8 @@ const Map<String, String> mercadoContinuo = {
   'EZE.MC': 'Ezentis',
   'HBX.MC': 'HBX Group',
   'IBG.MC': 'Iberpapel',
-  'IDX.MC': 'Indexa Capital',
   'IMC.MC': 'Inmocemento',
   'ISUR.MC': 'Insur',
-  'ISE.MC': 'Innovative Solutions Ecosystem',
   'IZER.MC': 'Izertis',
   'RJF.MC': 'Reig Jofré',
   'LIB.MC': 'Libertas 7',
@@ -205,10 +201,7 @@ const Map<String, String> _nombreNoticias = {
   'CAF.MC': 'CAF Construcciones y Auxiliar de Ferrocarriles',
   'DIA.MC': 'Supermercados DIA',
   'PRM.MC': 'Prim ortopedia',
-  'COX.MC': 'Cox ABG',
   'DESA.MC': 'Desa anclajes',
-  'DIGI.MC': 'Digi Communications',
-  'GALQ.MC': 'GAM General de Alquiler de Maquinaria',
   'IAG.MC': 'IAG Iberia',
   'ENC.MC': 'Ence celulosa',
   'GRF-P.MC': 'Grifols',
