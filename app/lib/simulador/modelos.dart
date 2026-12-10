@@ -281,6 +281,27 @@ class Cartera {
     return (valorTotal / base - 1) * 100;
   }
 
+  /// Cambia el capital y el reparto de la cartera simulada.
+  /// Devuelve un mensaje de error, o null si todo ha ido bien.
+  String? configurar({required double capital, required double importe, required int maxOps}) {
+    if (capital < 100) return 'El capital tiene que ser de al menos 100 €.';
+    if (importe < 10 || importe > capital) {
+      return 'El importe por operación tiene que estar entre 10 € y el capital.';
+    }
+    if (maxOps < 1 || maxOps > 20) return 'Pon entre 1 y 20 operaciones a la vez.';
+    final nuevaCaja = caja + (capital - capitalInicial);
+    if (nuevaCaja < 0) {
+      return 'Ahora mismo hay ${valorPosiciones.toStringAsFixed(0)} € invertidos: '
+          'el capital no puede ser menor que eso.';
+    }
+    if (capital != capitalInicial) evolucion.clear();
+    caja = nuevaCaja;
+    capitalInicial = capital;
+    importePorOperacion = importe;
+    maxOperaciones = maxOps;
+    return null;
+  }
+
   void avisar(String tipo, String titulo, String texto) {
     avisos.insert(0, Aviso(DateTime.now(), tipo, titulo, texto));
     if (avisos.length > 200) avisos.removeRange(200, avisos.length);

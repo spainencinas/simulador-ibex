@@ -87,7 +87,7 @@ class Motor {
       try {
         var completa =
             rec == null || rec.ultimaDescargaCompleta == null || !al.existeCompleta(s);
-        if (!completa && rec != null) {
+        if (rec != null && !completa) {
           final ultima = rec.ultima?.fecha ?? DateTime(2000);
           final dias = math.min(400, math.max(7, ahora.difference(ultima).inDays + 5));
           final nueva = await descargarSerie(s, dias: dias);

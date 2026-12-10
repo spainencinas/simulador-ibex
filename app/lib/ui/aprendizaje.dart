@@ -69,14 +69,23 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
   void _aplicar() {
     final r = _resultado;
     if (r == null) return;
-    final c = widget.motor.cargarCartera();
-    (r['pesos'] as Map).forEach((k, v) => c.pesos[k as String] = (v as num).toDouble());
-    c.umbral = (r['umbral'] as num).toDouble();
-    c.mediaR = (r['mediaR'] as num).toDouble();
-    c.ultimaSenal = null; // vuelve a analizar con los nuevos pesos
-    c.avisar('aprendizaje', 'Aplicado lo aprendido del histórico',
-        'Nuevos pesos y umbral ${c.umbral.toStringAsFixed(1)} tras ${r['operaciones']} operaciones simuladas.');
-    widget.motor.guardarCartera(c);
+    if (!widget.almacen.cogerBloqueo()) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('El simulador está analizando ahora mismo. Prueba en un minuto.')));
+      return;
+    }
+    try {
+      final c = widget.motor.cargarCartera();
+      (r['pesos'] as Map).forEach((k, v) => c.pesos[k as String] = (v as num).toDouble());
+      c.umbral = (r['umbral'] as num).toDouble();
+      c.mediaR = (r['mediaR'] as num).toDouble();
+      c.ultimaSenal = null; // vuelve a analizar con los nuevos pesos
+      c.avisar('aprendizaje', 'Aplicado lo aprendido del histórico',
+          'Nuevos pesos y umbral ${c.umbral.toStringAsFixed(1)} tras ${r['operaciones']} operaciones simuladas.');
+      widget.motor.guardarCartera(c);
+    } finally {
+      widget.almacen.soltarBloqueo();
+    }
     widget.alCambiar();
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Aplicado. Pulsa actualizar en "Hoy" para recalcular las señales.')));
@@ -87,9 +96,9 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Reiniciar la cartera'),
-        content: const Text(
-            'Se borran las operaciones simuladas y la cartera vuelve a 100.000 €. '
-            'Lo aprendido (los pesos) se conserva.'),
+        content: Text(
+            'Se borran las operaciones simuladas y la cartera vuelve a '
+            '${euros(widget.cartera.capitalInicial)}. Lo aprendido (los pesos) se conserva.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reiniciar')),
@@ -97,9 +106,27 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       ),
     );
     if (ok != true) return;
-    final vieja = widget.motor.cargarCartera();
-    final nueva = Cartera(pesos: vieja.pesos, umbral: vieja.umbral, mediaR: vieja.mediaR);
-    widget.motor.guardarCartera(nueva);
+    if (!widget.almacen.cogerBloqueo()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('El simulador está analizando ahora mismo. Prueba en un minuto.')));
+      }
+      return;
+    }
+    try {
+      final vieja = widget.motor.cargarCartera();
+      final nueva = Cartera(
+        capitalInicial: vieja.capitalInicial,
+        importePorOperacion: vieja.importePorOperacion,
+        maxOperaciones: vieja.maxOperaciones,
+        pesos: vieja.pesos,
+        umbral: vieja.umbral,
+        mediaR: vieja.mediaR,
+      );
+      widget.motor.guardarCartera(nueva);
+    } finally {
+      widget.almacen.soltarBloqueo();
+    }
     widget.alCambiar();
   }
 
@@ -169,7 +196,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
         child: OutlinedButton.icon(
           onPressed: _reiniciar,
           icon: const Icon(Icons.restart_alt),
-          label: const Text('Reiniciar cartera a 100.000 €'),
+          label: Text('Reiniciar cartera a ${euros(c.capitalInicial)}'),
         ),
       ),
       const Padding(

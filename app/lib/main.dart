@@ -7,6 +7,7 @@ import 'servicios/segundo_plano.dart';
 import 'simulador/modelos.dart';
 import 'simulador/motor.dart';
 import 'ui/aprendizaje.dart';
+import 'ui/configuracion.dart';
 import 'ui/historial.dart';
 import 'ui/hoy.dart';
 import 'ui/oportunidades.dart';
@@ -106,7 +107,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
     final ult = _cartera?.ultimaActualizacion;
     if (ult == null) {
       if (!mounted) return;
-      await showDialog<void>(
+      final eleccion = await showDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
@@ -114,13 +115,22 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
           content: const Text(
               'Voy a descargar el histórico de unas 120 empresas del mercado continuo '
               '(unos 30 años de cotizaciones, alrededor de 50 MB). Tarda unos minutos: '
-              'mejor con WiFi. Después solo se descargan los datos nuevos de cada día.'),
+              'mejor con WiFi. Después solo se descargan los datos nuevos de cada día.\n\n'
+              'La cartera simulada empieza con 100.000 €. Puedes poner tu propia cifra.'),
           actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, 'capital'),
+                child: const Text('Poner mi capital')),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx), child: const Text('Empezar')),
+                onPressed: () => Navigator.pop(ctx, 'empezar'), child: const Text('Empezar')),
           ],
         ),
       );
+      if (eleccion == 'capital' && mounted) {
+        await Navigator.of(context).push(MaterialPageRoute<bool>(
+            builder: (_) => PantallaConfiguracion(motor: motor)));
+        recargar();
+      }
       await actualizar();
     } else if (DateTime.now().difference(ult).inMinutes > 20 && !al.ocupado) {
       await actualizar(manual: false);
@@ -183,6 +193,11 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         alActualizar: () => actualizar(),
         alPedirBateria: () async {
           await pedirSinRestriccionesBateria();
+        },
+        alConfigurar: () async {
+          await Navigator.of(context).push(MaterialPageRoute<bool>(
+              builder: (_) => PantallaConfiguracion(motor: _motor!)));
+          recargar();
         },
       ),
       PantallaOportunidades(almacen: al, cartera: c),

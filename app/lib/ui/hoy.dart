@@ -13,6 +13,7 @@ class PantallaHoy extends StatelessWidget {
   final String progreso;
   final Future<void> Function() alActualizar;
   final Future<void> Function() alPedirBateria;
+  final VoidCallback alConfigurar;
 
   const PantallaHoy({
     super.key,
@@ -23,6 +24,7 @@ class PantallaHoy extends StatelessWidget {
     required this.bateriaLibre,
     required this.alActualizar,
     required this.alPedirBateria,
+    required this.alConfigurar,
   });
 
   @override
@@ -70,7 +72,7 @@ class PantallaHoy extends StatelessWidget {
         const SizedBox(height: 4),
         Text(euros(c.valorTotal),
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
-        Text('${signo(c.rentabilidadTotalPct)}${pct(c.rentabilidadTotalPct)} desde el inicio',
+        Text('${signo(c.rentabilidadTotalPct)}${pct(c.rentabilidadTotalPct)} sobre ${euros(c.capitalInicial)} iniciales',
             style: TextStyle(color: colorDe(c.rentabilidadTotalPct))),
         const SizedBox(height: 14),
         Row(children: [
@@ -158,6 +160,11 @@ class PantallaHoy extends StatelessWidget {
               ),
             ]),
           ),
+        IconButton(
+          onPressed: ocupado ? null : alConfigurar,
+          icon: const Icon(Icons.settings_outlined),
+          tooltip: 'Configuración',
+        ),
         IconButton(
           onPressed: ocupado ? null : alActualizar,
           icon: const Icon(Icons.refresh),
