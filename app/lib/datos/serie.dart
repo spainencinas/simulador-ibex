@@ -42,10 +42,21 @@ class Serie {
   final String simbolo;
   List<Vela> velas;
   List<Dividendo> dividendos;
+  List<DateTime> splits;
   DateTime? ultimaDescargaCompleta;
 
   Serie(this.simbolo, this.velas, this.dividendos,
-      {this.ultimaDescargaCompleta});
+      {List<DateTime>? splits, this.ultimaDescargaCompleta})
+      : splits = splits ?? [];
+
+  /// Copia con solo las últimas [n] velas (los dividendos se conservan todos).
+  Serie recortada(int n) => Serie(
+        simbolo,
+        velas.length > n ? velas.sublist(velas.length - n) : List.of(velas),
+        dividendos,
+        splits: splits,
+        ultimaDescargaCompleta: ultimaDescargaCompleta,
+      );
 
   Vela? get ultima => velas.isEmpty ? null : velas.last;
 
@@ -78,12 +89,14 @@ class Serie {
     }
     dividendos = divs.values.toList()
       ..sort((a, b) => a.fecha.compareTo(b.fecha));
+    splits = {...splits, ...nueva.splits}.toList()..sort();
   }
 
   Map<String, dynamic> toJson() => {
         'simbolo': simbolo,
         'velas': velas.map((v) => v.toJson()).toList(),
         'dividendos': dividendos.map((d) => d.toJson()).toList(),
+        'splits': splits.map((d) => d.millisecondsSinceEpoch).toList(),
         'completa': ultimaDescargaCompleta?.millisecondsSinceEpoch,
       };
 
@@ -92,6 +105,9 @@ class Serie {
         (j['velas'] as List).map((v) => Vela.fromJson(v as List)).toList(),
         (j['dividendos'] as List)
             .map((d) => Dividendo.fromJson(d as List))
+            .toList(),
+        splits: ((j['splits'] as List?) ?? const [])
+            .map((d) => DateTime.fromMillisecondsSinceEpoch((d as num).toInt()))
             .toList(),
         ultimaDescargaCompleta: j['completa'] == null
             ? null

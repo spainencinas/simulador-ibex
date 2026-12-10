@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../analisis/estrategia.dart';
 import '../datos/almacen.dart';
+import '../datos/valores.dart';
 import '../simulador/backtest.dart';
 import '../simulador/modelos.dart';
 import '../simulador/motor.dart';
@@ -161,6 +162,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       ),
       if (r != null && r['error'] != null) Vacio(r['error'] as String),
       if (r != null && r['error'] == null) ..._resultadoEntrenamiento(r),
+      ..._funcionamiento(),
       const Seccion('Cartera'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -179,6 +181,61 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
         ),
       ),
     ]);
+  }
+
+  List<Widget> _funcionamiento() {
+    final al = widget.almacen;
+    final fondo = al.leerJson('fondo');
+    final estado = al.leerJson('estado');
+    final ranking = al.leerJson('ranking');
+    final errores = ((estado?['errores'] as List?) ?? const []).cast<String>().toList()
+      ..remove(simboloIndice);
+    String fechaHora(num? ms) {
+      if (ms == null) return 'todavía no';
+      final d = DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+      return '${fmtFecha(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    }
+
+    final total = valoresOperables.length;
+    final analizados = (ranking?['analizados'] as num?)?.toInt();
+    return [
+      const Seccion('Funcionamiento'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Dato('Valores vigilados', '$total')),
+              Expanded(child: Dato('Analizados al cierre', analizados == null ? '—' : '$analizados')),
+              Expanded(child: Dato('Sin datos', '${errores.length}', color: errores.isEmpty ? null : ambar)),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: Dato('Último análisis automático', fechaHora(fondo?['ultima'] as num?))),
+              Expanded(child: Dato('Ejecuciones automáticas', '${(fondo?['ejecuciones'] as num?)?.toInt() ?? 0}')),
+            ]),
+            if (fondo?['error'] != null) ...[
+              const SizedBox(height: 10),
+              Text('Último error en segundo plano (${fechaHora(fondo?['fechaError'] as num?)}): ${fondo?['error']}',
+                  style: const TextStyle(fontSize: 12, color: rojo)),
+            ],
+            if (errores.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text('Yahoo no ha dado datos de: ${errores.map(nombreDe).join(', ')}. '
+                  'Pueden haber dejado de cotizar o tener otro símbolo; los reintento cada día.',
+                  style: const TextStyle(fontSize: 12, color: gris)),
+            ],
+            const SizedBox(height: 10),
+            const Text(
+              'Con la app cerrada, Android lanza el análisis cada 20 minutos aproximadamente: '
+              'en horario de bolsa vigila stops, objetivos y noticias, y tras el cierre analiza '
+              'todo el mercado y prepara las compras del día siguiente.',
+              style: TextStyle(fontSize: 12, color: gris),
+            ),
+          ]),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _resultadoEntrenamiento(Map<String, dynamic> r) {
@@ -237,6 +294,17 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
           trailing: Text('${numero(((e.value as Map)['mediaR'] as num).toDouble(), 2)} R',
               style: TextStyle(color: colorDe(((e.value as Map)['mediaR'] as num)))),
         ),
+      if (r['mejoresValores'] != null) ...[
+        const Seccion('Valores que mejor y peor le han ido'),
+        for (final v in [...(r['mejoresValores'] as List), ...(r['peoresValores'] as List)])
+          ListTile(
+            dense: true,
+            title: Text('${(v as Map)['empresa']}', style: const TextStyle(fontSize: 13)),
+            subtitle: Text('${v['ops']} operaciones', style: const TextStyle(fontSize: 11, color: gris)),
+            trailing: Text('${signo(v['resultado'] as num)}${euros((v['resultado'] as num).toDouble())}',
+                style: TextStyle(color: colorDe(v['resultado'] as num))),
+          ),
+      ],
       const Seccion('Año a año'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

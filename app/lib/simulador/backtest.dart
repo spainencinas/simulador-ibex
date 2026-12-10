@@ -1,4 +1,4 @@
-/// Entrenamiento con el histórico (30-40 años).
+/// Entrenamiento con el histórico (30-40 años) de todo el mercado continuo.
 ///
 /// Recorre el pasado día a día como si operase en tiempo real: decide con el
 /// cierre de cada día, compra a la apertura del siguiente, vigila stop y
@@ -6,38 +6,37 @@
 /// después en tiempo real. Al terminar, los pesos aprendidos se pueden aplicar
 /// al simulador.
 ///
-/// Es código Dart puro para poder ejecutarse en un hilo aparte (Isolate).
+/// Es código Dart puro para ejecutarse en un hilo aparte (Isolate). Los datos
+/// se guardan en listas compactas alineadas con el calendario del IBEX para
+/// que quepan en la memoria del móvil.
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../datos/almacen.dart';
-import '../datos/serie.dart';
 import '../datos/valores.dart';
 import 'aprendizaje.dart';
 
 class _Datos {
   final String simbolo;
-  final Serie serie;
-  final Indicadores ind;
-  final List<int> mascara; // condiciones técnicas como bits (-1 = sin datos)
-  final Map<int, int> indicePorDia;
-  _Datos(this.simbolo, this.serie, this.ind, this.mascara, this.indicePorDia);
+  final Float32List ap, mx, mn, ci, atr; // NaN = sin sesión ese día
+  final Int32List mascara; // condiciones técnicas como bits (-1 = sin datos)
+  _Datos(this.simbolo, this.ap, this.mx, this.mn, this.ci, this.atr, this.mascara);
 }
 
 class _Pos {
-  final String simbolo;
+  final int valor; // índice en la lista de datos
   final int mascara;
   final double entrada, stopInicial, objetivo, coste;
   final int acciones;
-  final DateTime fechaEntrada;
   double stop;
   int sesiones = 0;
   bool nueva = true;
-  _Pos(this.simbolo, this.mascara, this.entrada, this.stopInicial, this.objetivo,
-      this.coste, this.acciones, this.fechaEntrada)
+  _Pos(this.valor, this.mascara, this.entrada, this.stopInicial, this.objetivo,
+      this.coste, this.acciones)
       : stop = stopInicial;
 }
 
@@ -45,6 +44,12 @@ Map<String, bool> _desdeMascara(int m) => {
       for (var b = 0; b < condicionesTecnicas.length; b++)
         condicionesTecnicas[b]: (m >> b) & 1 == 1
     };
+
+Float32List _vacia(int n) {
+  final l = Float32List(n);
+  l.fillRange(0, n, double.nan);
+  return l;
+}
 
 /// Ejecuta el entrenamiento. Devuelve un mapa con estadísticas y pesos aprendidos.
 Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
@@ -59,35 +64,56 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   double mediaR = 0;
 
   final almacen = Almacen(ruta);
-  final datos = <String, _Datos>{};
-  final fechasSet = <int>{};
+  final ibex = almacen.leerSerieCompleta(simboloIndice);
+  if (ibex == null || ibex.velas.length < 300) {
+    return {'error': 'Falta el histórico del IBEX 35. Pulsa actualizar en "Hoy" y espera a que termine.'};
+  }
+  // Calendario de sesiones = días con cotización del IBEX
+  final calendario = [for (final v in ibex.velas) v.fecha];
+  final nG = calendario.length;
+  final indiceGlobal = <int, int>{
+    for (var g = 0; g < nG; g++) calendario[g].millisecondsSinceEpoch: g
+  };
+  final cierreIbex = Float32List(nG);
+  for (var g = 0; g < nG; g++) {
+    cierreIbex[g] = ibex.velas[g].cierre;
+  }
 
+  final datos = <_Datos>[];
   for (final s in valoresOperables.keys) {
-    final serie = almacen.leerSerie(s);
+    final serie = almacen.leerSerieCompleta(s);
     if (serie == null || serie.velas.length < 260) continue;
     final ind = Indicadores.de(serie);
-    final mascara = List<int>.filled(serie.velas.length, -1);
-    final porDia = <int, int>{};
+    final ap = _vacia(nG), mx = _vacia(nG), mn = _vacia(nG), ci = _vacia(nG), atr = _vacia(nG);
+    final mascara = Int32List(nG)..fillRange(0, nG, -1);
     for (var i = 0; i < serie.velas.length; i++) {
-      final ms = serie.velas[i].fecha.millisecondsSinceEpoch;
-      porDia[ms] = i;
-      fechasSet.add(ms);
+      final g = indiceGlobal[serie.velas[i].fecha.millisecondsSinceEpoch];
+      if (g == null) continue;
+      final v = serie.velas[i];
+      ap[g] = v.apertura;
+      mx[g] = v.maximo;
+      mn[g] = v.minimo;
+      ci[g] = v.cierre;
+      atr[g] = ind.atr14[i] ?? double.nan;
       final c = condicionesEn(serie, ind, i);
       if (c == null) continue;
       var m = 0;
       for (var b = 0; b < condicionesTecnicas.length; b++) {
         if (c[condicionesTecnicas[b]] == true) m |= 1 << b;
       }
-      mascara[i] = m;
+      mascara[g] = m;
     }
-    datos[s] = _Datos(s, serie, ind, mascara, porDia);
+    datos.add(_Datos(s, ap, mx, mn, ci, atr, mascara));
   }
   if (datos.isEmpty) {
-    return {'error': 'No hay datos descargados. Pulsa primero "Actualizar datos".'};
+    return {'error': 'No hay datos descargados. Pulsa primero actualizar en "Hoy".'};
   }
 
-  final fechas = fechasSet.where((f) => !DateTime.fromMillisecondsSinceEpoch(f).isBefore(desde)).toList()
-    ..sort();
+  var gInicio = 0;
+  while (gInicio < nG && calendario[gInicio].isBefore(desde)) {
+    gInicio++;
+  }
+  if (gInicio >= nG - 1) return {'error': 'No hay datos desde ese año.'};
 
   double puntuacionMascara(int m) {
     double p = 0;
@@ -99,21 +125,20 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
 
   double caja = capitalInicial;
   var posiciones = <_Pos>[];
-  var pendientes = <List<dynamic>>[]; // [simbolo, atr, mascara]
-  final ultimoCierre = <String, double>{};
+  var pendientes = <List<dynamic>>[]; // [valor, atr, mascara]
+  final ultimoCierre = Float64List(datos.length)..fillRange(0, datos.length, double.nan);
   final resultadosR = <double>[];
-  final curvaMensual = <int, double>{}; // yyyymm -> valor
+  final curvaMensual = <int, double>{}; // aaaamm -> valor
   final curvaAnual = <int, double>{};
   int ops = 0, aciertos = 0;
   double sumaGan = 0, sumaPer = 0;
   double maxValor = capitalInicial, caidaMax = 0;
   final porCondicion = {
-    for (final c in condicionesTecnicas) c: [0, 0, 0.0] // veces, aciertos, sumaR
+    for (final c in condicionesTecnicas) c: <num>[0, 0, 0.0] // veces, aciertos, sumaR
   };
+  final porValor = <String, List<num>>{}; // simbolo -> [ops, aciertos, resultado €]
 
-  final serieIbex = almacen.leerSerie(simboloIndice);
-
-  void cerrar(_Pos p, double precio, DateTime fecha, String motivo) {
+  void cerrar(_Pos p, double precio) {
     final venta = precio * (1 - Riesgo.deslizamiento);
     final ingreso = p.acciones * venta * (1 - Riesgo.comision);
     final res = ingreso - p.coste;
@@ -133,95 +158,104 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     cond.forEach((c, v) {
       if (!v) return;
       final e = porCondicion[c]!;
-      e[0] = (e[0] as int) + 1;
-      if (res > 0) e[1] = (e[1] as int) + 1;
-      e[2] = (e[2] as double) + r;
+      e[0] = e[0] + 1;
+      if (res > 0) e[1] = e[1] + 1;
+      e[2] = e[2] + r;
     });
+    final pv = porValor.putIfAbsent(datos[p.valor].simbolo, () => <num>[0, 0, 0.0]);
+    pv[0] = pv[0] + 1;
+    if (res > 0) pv[1] = pv[1] + 1;
+    pv[2] = pv[2] + res;
     // Aprendizaje
     mediaR = Aprendizaje.aprender(
         pesos: pesos, condiciones: cond, multiploR: r, mediaR: mediaR);
-    final ult = resultadosR.length > 30
-        ? resultadosR.sublist(resultadosR.length - 30)
-        : resultadosR;
-    if (ops % 10 == 0) umbral = Aprendizaje.ajustarUmbral(umbral, ult);
+    if (ops % 10 == 0) {
+      final ult = resultadosR.length > 30
+          ? resultadosR.sublist(resultadosR.length - 30)
+          : resultadosR;
+      umbral = Aprendizaje.ajustarUmbral(umbral, ult);
+    }
   }
 
-  for (final ms in fechas) {
-    final f = DateTime.fromMillisecondsSinceEpoch(ms);
+  for (var g = gInicio; g < nG; g++) {
+    final f = calendario[g];
 
     // 1) Compras pendientes a la apertura
     for (final p in pendientes) {
-      final d = datos[p[0] as String]!;
-      final i = d.indicePorDia[ms];
-      if (i == null) continue;
-      final v = d.serie.velas[i];
-      final entrada = v.apertura * (1 + Riesgo.deslizamiento);
+      final d = datos[p[0] as int];
+      final apertura = d.ap[g];
+      if (apertura.isNaN || apertura <= 0) continue;
+      final entrada = apertura * (1 + Riesgo.deslizamiento);
       final disponible = math.min(importe, caja);
       final acciones = (disponible / (entrada * (1 + Riesgo.comision))).floor();
       if (acciones <= 0) continue;
       final coste = acciones * entrada * (1 + Riesgo.comision);
       caja -= coste;
       final plan = planDesde(entrada, p[1] as double);
-      posiciones.add(_Pos(d.simbolo, p[2] as int, entrada, plan.stop,
-          plan.objetivo, coste, acciones, f));
+      posiciones.add(_Pos(p[0] as int, p[2] as int, entrada, plan.stop, plan.objetivo,
+          coste, acciones));
     }
     pendientes = [];
 
     // 2) Gestión de posiciones
     final siguen = <_Pos>[];
     for (final p in posiciones) {
-      final d = datos[p.simbolo]!;
-      final i = d.indicePorDia[ms];
-      if (i == null) {
+      final d = datos[p.valor];
+      if (d.ci[g].isNaN) {
         siguen.add(p);
         continue;
       }
-      final v = d.serie.velas[i];
+      final ap = d.ap[g], mx = d.mx[g], mn = d.mn[g], ci = d.ci[g];
       p.sesiones++;
       final nueva = p.nueva;
       p.nueva = false;
-      if (!nueva && v.apertura <= p.stop) {
-        cerrar(p, v.apertura, f, 'hueco bajo el stop');
-      } else if (!nueva && v.apertura >= p.objetivo) {
-        cerrar(p, v.apertura, f, 'hueco sobre el objetivo');
-      } else if (v.minimo <= p.stop) {
-        cerrar(p, p.stop, f, 'stop');
-      } else if (v.maximo >= p.objetivo) {
-        cerrar(p, p.objetivo, f, 'objetivo');
+      if (!nueva && ap <= p.stop) {
+        cerrar(p, ap);
+      } else if (!nueva && ap >= p.objetivo) {
+        cerrar(p, ap);
+      } else if (mn <= p.stop) {
+        cerrar(p, p.stop);
+      } else if (mx >= p.objetivo) {
+        cerrar(p, p.objetivo);
       } else if (p.sesiones >= Riesgo.sesionesMaximas) {
-        cerrar(p, v.cierre, f, 'tiempo máximo');
+        cerrar(p, ci);
       } else {
         final riesgo = p.entrada - p.stopInicial;
-        if (v.cierre >= p.entrada + riesgo && p.stop < p.entrada) p.stop = p.entrada;
+        if (ci >= p.entrada + riesgo && p.stop < p.entrada) p.stop = p.entrada;
         siguen.add(p);
       }
     }
     posiciones = siguen;
 
-    // 3) Señales al cierre
+    // 3) Señales al cierre para comprar mañana
     final huecos = maxOps - posiciones.length;
     final cand = <List<dynamic>>[];
-    for (final d in datos.values) {
-      final i = d.indicePorDia[ms];
-      if (i == null) continue;
-      ultimoCierre[d.simbolo] = d.serie.velas[i].cierre;
+    for (var k = 0; k < datos.length; k++) {
+      final d = datos[k];
+      final ci = d.ci[g];
+      if (ci.isNaN) continue;
+      ultimoCierre[k] = ci;
       if (huecos <= 0) continue;
-      final m = d.mascara[i];
-      if (m < 0) continue;
+      final m = d.mascara[g];
+      if (m < 0 || d.atr[g].isNaN) continue;
       final punt = puntuacionMascara(m);
-      if (punt >= umbral && posiciones.every((p) => p.simbolo != d.simbolo)) {
-        cand.add([punt, d.simbolo, d.ind.atr14[i]!, m]);
+      if (punt >= umbral && posiciones.every((p) => p.valor != k)) {
+        cand.add([punt, k, d.atr[g].toDouble(), m]);
       }
     }
-    cand.sort((a, b) => (b[0] as double).compareTo(a[0] as double));
-    for (final c in cand.take(math.max(0, huecos))) {
-      pendientes.add([c[1], c[2], c[3]]);
+    if (cand.isNotEmpty) {
+      cand.sort((a, b) => (b[0] as double).compareTo(a[0] as double));
+      for (final c in cand.take(math.max(0, huecos))) {
+        pendientes.add([c[1], c[2], c[3]]);
+      }
     }
 
     // Valor de la cartera
-    final valor = caja +
-        posiciones.fold<double>(
-            0, (a, p) => a + p.acciones * (ultimoCierre[p.simbolo] ?? p.entrada));
+    var valor = caja;
+    for (final p in posiciones) {
+      final u = ultimoCierre[p.valor];
+      valor += p.acciones * (u.isNaN ? p.entrada : u);
+    }
     curvaMensual[f.year * 100 + f.month] = valor;
     curvaAnual[f.year] = valor;
     if (valor > maxValor) maxValor = valor;
@@ -230,15 +264,8 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   }
 
   // Estadísticas
-  final valorFinal = curvaMensual.isEmpty ? capitalInicial : curvaMensual.values.last;
-  final anos = fechas.isEmpty
-      ? 1.0
-      : math.max(
-          DateTime.fromMillisecondsSinceEpoch(fechas.last)
-                  .difference(DateTime.fromMillisecondsSinceEpoch(fechas.first))
-                  .inDays /
-              365.25,
-          0.1);
+  final valorFinal = curvaMensual.values.last;
+  final anos = math.max(calendario.last.difference(calendario[gInicio]).inDays / 365.25, 0.1);
   final mensual = <double>[];
   double? ant;
   for (final v in curvaMensual.values) {
@@ -251,20 +278,15 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     porAnio.add({'anio': anio, 'pct': (v / base - 1) * 100});
     base = v;
   });
+  final ibexPct = (cierreIbex[nG - 1] / cierreIbex[gInicio] - 1) * 100;
 
-  double? ibexPct;
-  if (serieIbex != null && fechas.isNotEmpty) {
-    final vs = serieIbex.velas
-        .where((v) =>
-            !v.fecha.isBefore(DateTime.fromMillisecondsSinceEpoch(fechas.first)))
-        .toList();
-    if (vs.length > 1) ibexPct = (vs.last.cierre / vs.first.cierre - 1) * 100;
-  }
+  final mejores = porValor.entries.toList()
+    ..sort((a, b) => (b.value[2]).compareTo(a.value[2]));
 
-  final total = (valorFinal / capitalInicial - 1);
+  final total = valorFinal / capitalInicial - 1;
   return {
-    'desde': fechas.isEmpty ? null : fechas.first,
-    'hasta': fechas.isEmpty ? null : fechas.last,
+    'desde': calendario[gInicio].millisecondsSinceEpoch,
+    'hasta': calendario.last.millisecondsSinceEpoch,
     'valores': datos.length,
     'capitalFinal': valorFinal,
     'rentabilidadTotalPct': total * 100,
@@ -278,9 +300,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     'aciertosPct': ops == 0 ? 0.0 : aciertos / ops * 100,
     'factorBeneficio': sumaPer < 0 ? sumaGan / -sumaPer : null,
     'ibexPct': ibexPct,
-    'ibexAnualPct': ibexPct == null
-        ? null
-        : (math.pow(1 + ibexPct / 100, 1 / anos) - 1) * 100,
+    'ibexAnualPct': (math.pow(1 + ibexPct / 100, 1 / anos) - 1) * 100,
     'porAnio': porAnio,
     'pesosAntes': pesosAntes,
     'pesos': pesos,
@@ -288,8 +308,16 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     'mediaR': mediaR,
     'porCondicion': porCondicion.map((k, v) => MapEntry(k, {
           'veces': v[0],
-          'aciertosPct': (v[0] as int) == 0 ? 0.0 : (v[1] as int) / (v[0] as int) * 100,
-          'mediaR': (v[0] as int) == 0 ? 0.0 : (v[2] as double) / (v[0] as int),
+          'aciertosPct': v[0] == 0 ? 0.0 : v[1] / v[0] * 100,
+          'mediaR': v[0] == 0 ? 0.0 : v[2] / v[0],
         })),
+    'mejoresValores': [
+      for (final e in mejores.take(5))
+        {'simbolo': e.key, 'empresa': nombreDe(e.key), 'ops': e.value[0], 'resultado': e.value[2]}
+    ],
+    'peoresValores': [
+      for (final e in mejores.reversed.take(5))
+        {'simbolo': e.key, 'empresa': nombreDe(e.key), 'ops': e.value[0], 'resultado': e.value[2]}
+    ],
   };
 }

@@ -5,30 +5,98 @@ import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
 
-class PantallaOportunidades extends StatelessWidget {
+enum _Filtro { todos, senal, ibex, continuo, dividendo }
+
+class PantallaOportunidades extends StatefulWidget {
   final Almacen almacen;
   final Cartera cartera;
   const PantallaOportunidades({super.key, required this.almacen, required this.cartera});
 
   @override
+  State<PantallaOportunidades> createState() => _PantallaOportunidadesState();
+}
+
+class _PantallaOportunidadesState extends State<PantallaOportunidades> {
+  _Filtro _filtro = _Filtro.todos;
+  String _busqueda = '';
+
+  @override
   Widget build(BuildContext context) {
-    final r = almacen.leerJson('ranking');
-    final lista = ((r?['lista'] as List?) ?? const [])
+    final r = widget.almacen.leerJson('ranking');
+    final todos = ((r?['lista'] as List?) ?? const [])
         .map((e) => e as Map<String, dynamic>)
         .toList();
-    final umbral = cartera.umbral;
+    final umbral = widget.cartera.umbral;
     final fecha = r?['fecha'] == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch((r!['fecha'] as num).toInt());
+    final conSenal = todos.where((e) => (e['punt'] as num) >= umbral).length;
+
+    final q = _busqueda.trim().toLowerCase();
+    final lista = todos.where((e) {
+      if (q.isNotEmpty &&
+          !(e['empresa'] as String).toLowerCase().contains(q) &&
+          !(e['simbolo'] as String).toLowerCase().contains(q)) {
+        return false;
+      }
+      return switch (_filtro) {
+        _Filtro.todos => true,
+        _Filtro.senal => (e['punt'] as num) >= umbral,
+        _Filtro.ibex => e['mercado'] == 'IBEX 35',
+        _Filtro.continuo => e['mercado'] != 'IBEX 35',
+        _Filtro.dividendo => ((e['divRent'] as num?) ?? 0) >= 3,
+      };
+    }).toList();
+    if (_filtro == _Filtro.dividendo) {
+      lista.sort((a, b) => ((b['divRent'] as num?) ?? 0).compareTo((a['divRent'] as num?) ?? 0));
+    }
 
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       Seccion(fecha == null
           ? 'Ranking del mercado'
-          : 'Ranking con el cierre del ${fmtFecha(fecha)}'),
+          : 'Cierre del ${fmtFecha(fecha)} · ${todos.length} valores'),
       Vacio('Compro cuando la puntuación supera ${umbral.toStringAsFixed(1)}. '
-          'Toca un valor para ver su gráfico, noticias y dividendos.'),
-      if (lista.isEmpty) const Vacio('Todavía no hay análisis. Pulsa actualizar en "Hoy".'),
-      for (final e in lista) _Fila(e, umbral, almacen, cartera),
+          'Hoy lo superan $conSenal. Toca un valor para ver su gráfico, noticias y dividendos.'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        child: TextField(
+          decoration: InputDecoration(
+            hintText: 'Buscar empresa',
+            prefixIcon: const Icon(Icons.search),
+            isDense: true,
+            filled: true,
+            fillColor: const Color(0xFF17201D),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          ),
+          onChanged: (v) => setState(() => _busqueda = v),
+        ),
+      ),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Row(children: [
+          for (final f in _Filtro.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ChoiceChip(
+                label: Text(switch (f) {
+                  _Filtro.todos => 'Todos',
+                  _Filtro.senal => 'Señal de compra',
+                  _Filtro.ibex => 'IBEX 35',
+                  _Filtro.continuo => 'Continuo',
+                  _Filtro.dividendo => 'Dividendo ≥ 3 %',
+                }),
+                selected: _filtro == f,
+                onSelected: (_) => setState(() => _filtro = f),
+              ),
+            ),
+        ]),
+      ),
+      if (todos.isEmpty)
+        const Vacio('Todavía no hay análisis. Se hace tras el cierre (17:45) o al pulsar actualizar en "Hoy".'),
+      if (todos.isNotEmpty && lista.isEmpty) const Vacio('Ningún valor cumple el filtro.'),
+      for (final e in lista) _Fila(e, umbral, widget.almacen, widget.cartera),
     ]);
   }
 }
@@ -45,8 +113,15 @@ class _Fila extends StatelessWidget {
     final punt = (e['punt'] as num).toDouble();
     final varDia = (e['var'] as num).toDouble();
     final tono = (e['tono'] as num?)?.toDouble();
+    final div = (e['divRent'] as num?)?.toDouble() ?? 0;
     final supera = punt >= umbral;
     final enCartera = c.posiciones.any((p) => p.simbolo == e['simbolo']);
+    final partes = <String>[
+      (e['mercado'] as String?) ?? '',
+      'RSI ${numero((e['rsi'] as num).toDouble(), 0)}',
+      if (div > 0) 'div. ${numero(div, 1)} %',
+      if (tono != null) 'noticias ${tono > 0.2 ? '+' : tono < -0.2 ? '−' : '='}',
+    ];
     return ListTile(
       onTap: () => abrirDetalle(context, al, e['simbolo'] as String, cartera: c),
       leading: Container(
@@ -69,9 +144,7 @@ class _Fila extends StatelessWidget {
             child: Icon(Icons.work_outline, size: 16, color: ambar),
           ),
       ]),
-      subtitle: Text(
-          'RSI ${numero((e['rsi'] as num).toDouble(), 0)}'
-          '${tono == null ? '' : ' · noticias ${tono > 0.2 ? '+' : tono < -0.2 ? '−' : '='}'}',
+      subtitle: Text(partes.where((p) => p.isNotEmpty).join(' · '),
           style: const TextStyle(fontSize: 12, color: gris)),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'datos/almacen.dart';
+import 'servicios/bateria.dart';
 import 'servicios/notificaciones.dart';
 import 'servicios/segundo_plano.dart';
 import 'simulador/modelos.dart';
@@ -53,18 +54,40 @@ class Inicio extends StatefulWidget {
   State<Inicio> createState() => _InicioState();
 }
 
-class _InicioState extends State<Inicio> {
+class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   Almacen? _al;
   Motor? _motor;
   Cartera? _cartera;
   bool _ocupado = false;
+  bool _bateriaLibre = true;
   String _progreso = '';
   int _pestana = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _arrancar();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Al volver a la app se recarga lo que haya hecho el análisis en segundo plano.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      recargar();
+      _comprobarBateria();
+    }
+  }
+
+  Future<void> _comprobarBateria() async {
+    final libre = await sinRestriccionesBateria();
+    if (mounted) setState(() => _bateriaLibre = libre);
   }
 
   Future<void> _arrancar() async {
@@ -78,23 +101,50 @@ class _InicioState extends State<Inicio> {
     try {
       await pedirPermisoNotificaciones();
     } catch (_) {}
+    await _comprobarBateria();
+
     final ult = _cartera?.ultimaActualizacion;
-    if (ult == null || DateTime.now().difference(ult).inMinutes > 20) {
+    if (ult == null) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Primera descarga'),
+          content: const Text(
+              'Voy a descargar el histórico de unas 120 empresas del mercado continuo '
+              '(unos 30 años de cotizaciones, alrededor de 50 MB). Tarda unos minutos: '
+              'mejor con WiFi. Después solo se descargan los datos nuevos de cada día.'),
+          actions: [
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx), child: const Text('Empezar')),
+          ],
+        ),
+      );
       await actualizar();
+    } else if (DateTime.now().difference(ult).inMinutes > 20 && !al.ocupado) {
+      await actualizar(manual: false);
     }
   }
 
-  Future<void> actualizar() async {
+  Future<void> actualizar({bool manual = true}) async {
     final motor = _motor;
     if (motor == null || _ocupado) return;
+    if (motor.al.ocupado) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('El análisis en segundo plano está trabajando. Prueba en un momento.')));
+      return;
+    }
     setState(() {
       _ocupado = true;
       _progreso = 'Preparando...';
     });
     try {
-      final avisos = await motor.ciclo(progreso: (m) {
-        if (mounted) setState(() => _progreso = m);
-      });
+      final avisos = await motor.ciclo(
+          manual: manual,
+          progreso: (m) {
+            if (mounted) setState(() => _progreso = m);
+          });
       await notificar(avisos);
     } catch (e) {
       if (mounted) {
@@ -113,7 +163,7 @@ class _InicioState extends State<Inicio> {
   }
 
   void recargar() {
-    if (_motor != null) setState(() => _cartera = _motor!.cargarCartera());
+    if (_motor != null && mounted) setState(() => _cartera = _motor!.cargarCartera());
   }
 
   @override
@@ -124,7 +174,17 @@ class _InicioState extends State<Inicio> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final pantallas = [
-      PantallaHoy(cartera: c, almacen: al, ocupado: _ocupado, progreso: _progreso, alActualizar: actualizar),
+      PantallaHoy(
+        cartera: c,
+        almacen: al,
+        ocupado: _ocupado,
+        progreso: _progreso,
+        bateriaLibre: _bateriaLibre,
+        alActualizar: () => actualizar(),
+        alPedirBateria: () async {
+          await pedirSinRestriccionesBateria();
+        },
+      ),
       PantallaOportunidades(almacen: al, cartera: c),
       PantallaHistorial(cartera: c),
       PantallaAprendizaje(almacen: al, motor: _motor!, cartera: c, alCambiar: recargar),
@@ -133,12 +193,25 @@ class _InicioState extends State<Inicio> {
       body: SafeArea(child: pantallas[_pestana]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _pestana,
-        onDestinationSelected: (i) => setState(() => _pestana = i),
+        onDestinationSelected: (i) {
+          recargar();
+          setState(() => _pestana = i);
+        },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Hoy'),
-          NavigationDestination(icon: Icon(Icons.radar_outlined), selectedIcon: Icon(Icons.radar), label: 'Oportunidades'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Historial'),
-          NavigationDestination(icon: Icon(Icons.psychology_outlined), selectedIcon: Icon(Icons.psychology), label: 'Aprendizaje'),
+          NavigationDestination(
+              icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Hoy'),
+          NavigationDestination(
+              icon: Icon(Icons.radar_outlined),
+              selectedIcon: Icon(Icons.radar),
+              label: 'Oportunidades'),
+          NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Historial'),
+          NavigationDestination(
+              icon: Icon(Icons.psychology_outlined),
+              selectedIcon: Icon(Icons.psychology),
+              label: 'Aprendizaje'),
         ],
       ),
     );

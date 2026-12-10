@@ -18,6 +18,7 @@ permisos = """
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
 """
 if "android.permission.INTERNET" not in s:
     s = s.replace("<application", permisos + "    <application", 1)
@@ -67,3 +68,14 @@ for carpeta in iconos.iterdir():
     destino.mkdir(parents=True, exist_ok=True)
     shutil.copy(carpeta / "ic_launcher.png", destino / "ic_launcher.png")
 print("Icono copiado")
+
+# --- MainActivity con el canal de batería ---------------------------------------
+actividades = list((app / "android/app/src/main").rglob("MainActivity.kt"))
+nuestra = (Path(__file__).resolve().parent / "MainActivity.kt").read_text()
+if actividades:
+    original = actividades[0].read_text()
+    paquete = original.splitlines()[0]
+    actividades[0].write_text(paquete + "\n" + "\n".join(nuestra.splitlines()[1:]) + "\n")
+    print("MainActivity sustituida en", actividades[0])
+else:
+    raise SystemExit("No se encontró MainActivity.kt")

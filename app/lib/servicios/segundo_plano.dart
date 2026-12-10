@@ -1,4 +1,9 @@
-/// Ejecución periódica en segundo plano (aunque la app esté cerrada).
+/// Ejecución periódica en segundo plano, aunque la app esté cerrada.
+///
+/// Android lanza el ciclo del simulador cada 20 minutos (como mínimo; si el
+/// móvil está en ahorro de batería puede retrasarlo). Cada ciclo descarga
+/// precios, vigila stops, objetivos y noticias, y tras el cierre analiza todo
+/// el mercado continuo y prepara las compras del día siguiente.
 library;
 
 import 'dart:ui';
@@ -10,7 +15,8 @@ import '../datos/almacen.dart';
 import '../simulador/motor.dart';
 import 'notificaciones.dart';
 
-const _tarea = 'ciclo_simulador';
+const _tareaAntigua = 'ciclo_simulador';
+const _tarea = 'ciclo_simulador_v2';
 
 @pragma('vm:entry-point')
 void despachador() {
@@ -18,27 +24,48 @@ void despachador() {
     WidgetsFlutterBinding.ensureInitialized();
     DartPluginRegistrant.ensureInitialized();
     final ahora = DateTime.now();
-    // Solo en días laborables, de 8:30 a 19:30
     final minutos = ahora.hour * 60 + ahora.minute;
-    if (ahora.weekday > 5 || minutos < 8 * 60 + 30 || minutos > 19 * 60 + 30) {
-      return true;
-    }
+    final laborable = ahora.weekday <= 5;
+    // Laborables de 8:00 a 22:00; fines de semana de 9:00 a 21:00 (solo noticias)
+    final dentro = laborable
+        ? minutos >= 8 * 60 && minutos <= 22 * 60
+        : minutos >= 9 * 60 && minutos <= 21 * 60;
+    if (!dentro) return true;
+
+    Almacen? al;
     try {
-      final al = await Almacen.abrir();
+      al = await Almacen.abrir();
       final avisos = await Motor(al).ciclo();
+      final estado = al.leerJson('fondo') ?? <String, dynamic>{};
+      estado['ultima'] = ahora.millisecondsSinceEpoch;
+      estado['duracionSeg'] = DateTime.now().difference(ahora).inSeconds;
+      estado['ejecuciones'] = ((estado['ejecuciones'] as num?) ?? 0) + 1;
+      estado.remove('error');
+      al.guardarJson('fondo', estado);
       await notificar(avisos);
-    } catch (_) {}
+    } catch (e) {
+      try {
+        final estado = al?.leerJson('fondo') ?? <String, dynamic>{};
+        estado['error'] = '$e';
+        estado['fechaError'] = ahora.millisecondsSinceEpoch;
+        al?.guardarJson('fondo', estado);
+      } catch (_) {}
+    }
     return true;
   });
 }
 
 Future<void> programarSegundoPlano() async {
   await Workmanager().initialize(despachador, isInDebugMode: false);
+  await Workmanager().cancelByUniqueName(_tareaAntigua);
   await Workmanager().registerPeriodicTask(
     _tarea,
     _tarea,
-    frequency: const Duration(minutes: 30),
+    frequency: const Duration(minutes: 20),
+    initialDelay: const Duration(minutes: 1),
     constraints: Constraints(networkType: NetworkType.connected),
     existingWorkPolicy: ExistingWorkPolicy.keep,
+    backoffPolicy: BackoffPolicy.linear,
+    backoffPolicyDelay: const Duration(minutes: 5),
   );
 }

@@ -9,8 +9,10 @@ class PantallaHoy extends StatelessWidget {
   final Cartera cartera;
   final Almacen almacen;
   final bool ocupado;
+  final bool bateriaLibre;
   final String progreso;
   final Future<void> Function() alActualizar;
+  final Future<void> Function() alPedirBateria;
 
   const PantallaHoy({
     super.key,
@@ -18,7 +20,9 @@ class PantallaHoy extends StatelessWidget {
     required this.almacen,
     required this.ocupado,
     required this.progreso,
+    required this.bateriaLibre,
     required this.alActualizar,
+    required this.alPedirBateria,
   });
 
   @override
@@ -31,6 +35,7 @@ class PantallaHoy extends StatelessWidget {
         children: [
           _cabecera(context),
           _estado(context),
+          if (!bateriaLibre) _avisoBateria(context),
           const Seccion('Qué hago en la próxima sesión'),
           if (c.ordenes.isEmpty)
             const Vacio('No hay compras previstas. Tras el cierre (17:45) analizo el mercado.'),
@@ -89,8 +94,48 @@ class PantallaHoy extends StatelessWidget {
     );
   }
 
+  Widget _avisoBateria(BuildContext context) => Card(
+        color: const Color(0xFF3A2E12),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              Icon(Icons.battery_alert, color: ambar),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Permite que trabaje en segundo plano',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            const Text(
+                'Android puede frenar el análisis automático para ahorrar batería. '
+                'Si lo permites, vigilará stops, objetivos y noticias aunque la app esté cerrada.',
+                style: TextStyle(fontSize: 13)),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(onPressed: alPedirBateria, child: const Text('Permitir')),
+            ),
+          ]),
+        ),
+      );
+
+  String _hora(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  String _cuando(DateTime d) {
+    final hoy = DateTime.now();
+    if (d.year == hoy.year && d.month == hoy.month && d.day == hoy.day) return 'hoy a las ${_hora(d)}';
+    return 'el ${fmtFecha(d)} a las ${_hora(d)}';
+  }
+
   Widget _estado(BuildContext context) {
     final ult = cartera.ultimaActualizacion;
+    final fondo = almacen.leerJson('fondo');
+    final ultFondo = fondo?['ultima'] == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch((fondo!['ultima'] as num).toInt());
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
       child: Row(children: [
@@ -100,12 +145,18 @@ class PantallaHoy extends StatelessWidget {
           Expanded(child: Text(progreso, style: const TextStyle(color: gris, fontSize: 12))),
         ] else
           Expanded(
-            child: Text(
-              ult == null
-                  ? 'Sin datos todavía'
-                  : 'Actualizado ${fmtFecha(ult)} a las ${ult.hour.toString().padLeft(2, '0')}:${ult.minute.toString().padLeft(2, '0')}',
-              style: const TextStyle(color: gris, fontSize: 12),
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                ult == null ? 'Sin datos todavía' : 'Actualizado ${_cuando(ult)}',
+                style: const TextStyle(color: gris, fontSize: 12),
+              ),
+              Text(
+                ultFondo == null
+                    ? 'El análisis automático empezará en unos minutos'
+                    : 'Análisis automático: ${_cuando(ultFondo)}',
+                style: const TextStyle(color: gris, fontSize: 11),
+              ),
+            ]),
           ),
         IconButton(
           onPressed: ocupado ? null : alActualizar,

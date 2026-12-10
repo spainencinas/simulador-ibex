@@ -13,13 +13,14 @@ const _cabeceras = {
   'Accept': 'application/json',
 };
 
-/// Descarga el histórico. Si [completo] es true baja desde 1990; si no, el último mes.
-Future<Serie> descargarSerie(String simbolo, {bool completo = false}) async {
+/// Descarga el histórico. Si [completo] es true baja desde 1990; si no, los
+/// últimos [dias] días.
+Future<Serie> descargarSerie(String simbolo, {bool completo = false, int dias = 40}) async {
   final s = Uri.encodeComponent(simbolo);
   final ahora = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 86400;
   final desde = completo
       ? 631152000 // 1 de enero de 1990
-      : ahora - 40 * 86400;
+      : ahora - dias * 86400;
   final url = Uri.parse(
       'https://query1.finance.yahoo.com/v8/finance/chart/$s?period1=$desde&period2=$ahora'
       '&interval=1d&events=div%2Csplit&includeAdjustedClose=true');
@@ -71,6 +72,17 @@ Future<Serie> descargarSerie(String simbolo, {bool completo = false}) async {
     dividendos.sort((a, b) => a.fecha.compareTo(b.fecha));
   }
 
+  final splits = <DateTime>[];
+  final spl = resultado['events']?['splits'] as Map<String, dynamic>?;
+  if (spl != null) {
+    for (final d in spl.values) {
+      final m = d as Map<String, dynamic>;
+      splits.add(soloDia(
+          DateTime.fromMillisecondsSinceEpoch((m['date'] as num).toInt() * 1000)));
+    }
+    splits.sort();
+  }
+
   return Serie(simbolo, velas, dividendos,
-      ultimaDescargaCompleta: completo ? DateTime.now() : null);
+      splits: splits, ultimaDescargaCompleta: completo ? DateTime.now() : null);
 }

@@ -36,7 +36,7 @@ class PantallaDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final serie = almacen.leerSerie(simbolo);
+    final serie = almacen.leerReciente(simbolo);
     final empresa = nombreDe(simbolo);
     if (serie == null || serie.velas.length < 2) {
       return Scaffold(
@@ -68,7 +68,7 @@ class PantallaDetalle extends StatelessWidget {
             Text('${signo(varDia)}${pct(varDia)}',
                 style: TextStyle(color: colorDe(varDia), fontSize: 16)),
             const Spacer(),
-            Text('$simbolo · ${fmtFecha(ult.fecha)}',
+            Text('${mercadoDe(simbolo)} · ${fmtFecha(ult.fecha)}',
                 style: const TextStyle(color: gris, fontSize: 12)),
           ]),
         ),

@@ -1,5 +1,9 @@
-/// Valores que vigila el simulador (símbolos de Yahoo Finance, Bolsa de Madrid).
-/// Revisa la lista del IBEX 35 tras cada revisión trimestral del índice.
+/// Valores que vigila el simulador: todo el mercado continuo español
+/// (símbolos de Yahoo Finance, Bolsa de Madrid).
+///
+/// La pertenencia al IBEX 35 es la vigente tras la revisión de junio de 2026.
+/// Si algún símbolo deja de cotizar o Yahoo no lo tiene, la app lo salta sola
+/// y lo muestra en "Aprendizaje > Datos".
 library;
 
 const String simboloIndice = '^IBEX';
@@ -40,20 +44,113 @@ const Map<String, String> ibex35 = {
   'SLR.MC': 'Solaria',
   'TEF.MC': 'Telefónica',
   'UNI.MC': 'Unicaja',
-  'TRE.MC': 'Técnicas Reunidas',
 };
 
+/// Resto del mercado continuo (sin los del IBEX 35).
 const Map<String, String> mercadoContinuo = {
-  'VIS.MC': 'Viscofan',
-  'EBRO.MC': 'Ebro Foods',
-  'CIE.MC': 'CIE Automotive',
-  'FAE.MC': 'Faes Farma',
-  'PHM.MC': 'PharmaMar',
+  'ADZ.MC': 'Adolfo Domínguez',
+  'AEDAS.MC': 'Aedas Homes',
+  'AIR.MC': 'Airbus',
+  'AI.MC': 'Airtificial',
+  'ALNT.MC': 'Alantra',
   'ALM.MC': 'Almirall',
+  'AMP.MC': 'Amper',
+  'EAT.MC': 'AmRest',
+  'APAM.MC': 'Aperam',
+  'ARM.MC': 'Árima',
+  'ART.MC': 'Arteche',
+  'A3M.MC': 'Atresmedia',
+  'ATRY.MC': 'Atrys Health',
+  'ADX.MC': 'Audax Renovables',
+  'AZK.MC': 'Azkoyen',
+  'BKY.MC': 'Berkeley Energía',
+  'RIO.MC': 'Bodegas Riojanas',
+  'CAF.MC': 'CAF',
+  'CMO.MC': 'Cementos Molins',
+  'CEV.MC': 'CEVASA',
+  'CIE.MC': 'CIE Automotive',
+  'CIRSA.MC': 'Cirsa',
+  'CBAV.MC': 'Clínica Baviera',
+  'CCEP.MC': 'Coca-Cola Europacific',
+  'COX.MC': 'Cox',
+  'OLE.MC': 'Deoleo',
+  'DESA.MC': 'DESA',
+  'DIA.MC': 'DIA',
+  'DIGI.MC': 'Digi',
+  'MDF.MC': 'Duro Felguera',
+  'EBRO.MC': 'Ebro Foods',
+  'ENER.MC': 'Ecoener',
+  'EDR.MC': 'eDreams Odigeo',
+  'ENO.MC': 'Elecnor',
   'ENC.MC': 'Ence',
-  'MEL.MC': 'Meliá Hotels',
-  'VID.MC': 'Vidrala',
+  'FAE.MC': 'Faes Farma',
+  'FCC.MC': 'FCC',
+  'GALQ.MC': 'GAM',
   'GEST.MC': 'Gestamp',
+  'DOM.MC': 'Global Dominion',
+  'GRE.MC': 'Grenergy',
+  'GRF-P.MC': 'Grifols B',
+  'GSJ.MC': 'Grupo San José',
+  'EZE.MC': 'Ezentis',
+  'HBX.MC': 'HBX Group',
+  'IBG.MC': 'Iberpapel',
+  'IDX.MC': 'Indexa Capital',
+  'IMC.MC': 'Inmocemento',
+  'ISUR.MC': 'Insur',
+  'ISE.MC': 'Innovative Solutions Ecosystem',
+  'IZER.MC': 'Izertis',
+  'RJF.MC': 'Reig Jofré',
+  'LIB.MC': 'Libertas 7',
+  'LDA.MC': 'Línea Directa',
+  'LGT.MC': 'Lingotes Especiales',
+  'MEL.MC': 'Meliá Hotels',
+  'MVC.MC': 'Metrovacesa',
+  'MFEA.MC': 'MFE-MediaForEurope',
+  'MCM.MC': 'Miquel y Costas',
+  'MTB.MC': 'Montebalito',
+  'NTH.MC': 'Naturhouse',
+  'HOME.MC': 'Neinor Homes',
+  'NXT.MC': 'Nextil',
+  'NEA.MC': 'Nicolás Correa',
+  'NYE.MC': 'Nyesa',
+  'OHLA.MC': 'OHLA',
+  'ORY.MC': 'Oryzon Genomics',
+  'PVA.MC': 'Pescanova',
+  'PHM.MC': 'PharmaMar',
+  'PRM.MC': 'Prim',
+  'PRS.MC': 'Prisa',
+  'PSG.MC': 'Prosegur',
+  'CASH.MC': 'Prosegur Cash',
+  'RLIA.MC': 'Realia',
+  'R4.MC': 'Renta 4',
+  'REN.MC': 'Renta Corporación',
+  'SOL.MC': 'Soltec',
+  'SQRL.MC': 'Squirrel Media',
+  'TLGO.MC': 'Talgo',
+  'TRE.MC': 'Técnicas Reunidas',
+  'TSK.MC': 'TSK',
+  'TUB.MC': 'Tubacex',
+  'UBS.MC': 'Urbas',
+  'VID.MC': 'Vidrala',
+  'VIS.MC': 'Viscofan',
+  'VOC.MC': 'Vocento',
+};
+
+/// Nombre con el que se buscan noticias cuando el nombre corto es ambiguo.
+const Map<String, String> _nombreNoticias = {
+  'CAF.MC': 'CAF Construcciones y Auxiliar de Ferrocarriles',
+  'DIA.MC': 'Supermercados DIA',
+  'PRM.MC': 'Prim ortopedia',
+  'COX.MC': 'Cox ABG',
+  'DESA.MC': 'Desa anclajes',
+  'DIGI.MC': 'Digi Communications',
+  'GALQ.MC': 'GAM General de Alquiler de Maquinaria',
+  'IAG.MC': 'IAG Iberia',
+  'ENC.MC': 'Ence celulosa',
+  'GRF-P.MC': 'Grifols',
+  'MFEA.MC': 'MediaForEurope',
+  'TSK.MC': 'TSK ingeniería',
+  'R4.MC': 'Renta 4 Banco',
 };
 
 /// Todos los valores que se pueden comprar (sin el índice).
@@ -62,4 +159,8 @@ Map<String, String> get valoresOperables => {...ibex35, ...mercadoContinuo};
 String nombreDe(String simbolo) =>
     simbolo == simboloIndice ? 'IBEX 35' : (valoresOperables[simbolo] ?? simbolo);
 
+String nombreNoticias(String simbolo) => _nombreNoticias[simbolo] ?? nombreDe(simbolo);
+
 bool esIbex(String simbolo) => ibex35.containsKey(simbolo);
+
+String mercadoDe(String simbolo) => esIbex(simbolo) ? 'IBEX 35' : 'Continuo';

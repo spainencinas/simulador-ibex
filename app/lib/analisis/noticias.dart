@@ -78,7 +78,7 @@ int tonoDe(String texto) {
 }
 
 Future<ResumenNoticias> buscarNoticias(String empresa) async {
-  final consulta = Uri.encodeQueryComponent('"$empresa" bolsa OR acciones when:14d');
+  final consulta = Uri.encodeQueryComponent('$empresa bolsa OR acciones when:14d');
   final url = Uri.parse(
       'https://news.google.com/rss/search?q=$consulta&hl=es&gl=ES&ceid=ES:es');
   final r = await http.get(url, headers: {
