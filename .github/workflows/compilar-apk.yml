@@ -66,6 +66,22 @@ jobs:
           name: simulador-ibex-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
 
+      # Enlace fijo para descargar la app desde el móvil:
+      # https://github.com/<usuario>/simulador-ibex/releases/download/ultima/simulador-ibex.apk
+      - name: Publicar la versión para descargar en el móvil
+        if: steps.compilar.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          cp app/build/app/outputs/flutter-apk/app-release.apk simulador-ibex.apk
+          VERSION=$(grep '^version:' app/pubspec.yaml | sed 's/version: //; s/+.*//')
+          gh release delete ultima --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create ultima simulador-ibex.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Simulador IBEX $VERSION" \
+            --notes "Abre este enlace desde el móvil, descarga simulador-ibex.apk y ábrelo para instalar la app."
+
       - name: Fallar si no compila
         if: steps.compilar.outputs.status != '0'
         run: exit 1
