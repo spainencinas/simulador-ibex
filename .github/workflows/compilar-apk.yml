@@ -39,7 +39,8 @@ jobs:
             flutter pub get &&
             flutter analyze --no-fatal-infos --no-fatal-warnings &&
             flutter test &&
-            flutter build apk --release
+            flutter build apk --release &&
+            python3 ../android-config/comprobar_firma.py build/app/outputs/flutter-apk/app-release.apk
           } 2>&1 | tee ../build.log || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
