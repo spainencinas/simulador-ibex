@@ -81,6 +81,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       (r['pesos'] as Map).forEach((k, v) => c.pesos[k as String] = (v as num).toDouble());
       c.umbral = (r['umbral'] as num).toDouble();
       c.mediaR = (r['mediaR'] as num).toDouble();
+      if (r['retroceso'] != null) c.retroceso = (r['retroceso'] as num).toDouble();
       c.ultimaSenal = null; // vuelve a analizar con los nuevos pesos
       c.avisar('aprendizaje', 'Aplicado lo aprendido del histórico',
           'Nuevos pesos y umbral ${c.umbral.toStringAsFixed(1)} tras ${r['operaciones']} operaciones simuladas.');
@@ -312,6 +313,19 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
               Expanded(child: Dato('Meses ≥ 10 %', '${r['mesesSobre10']} de ${r['meses']}')),
               Expanded(child: Dato('Capital final', euros(d('capitalFinal')))),
             ]),
+            if (r['ordenesEjecutadas'] != null) ...[
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                    child: Dato(
+                        'Órdenes ejecutadas',
+                        '${r['ordenesEjecutadas']} de '
+                            '${(r['ordenesEjecutadas'] as num) + (r['ordenesNoEjecutadas'] as num)}')),
+                Expanded(
+                    child: Dato('Precio de compra aprendido',
+                        'cierre − ${numero(d('retroceso'), 2)} × ATR')),
+              ]),
+            ],
             if (((r['erroresDatos'] as num?) ?? 0) > 0) ...[
               const SizedBox(height: 10),
               Text(

@@ -42,6 +42,13 @@ class Aprendizaje {
     return (umbral + (umbralInicial - umbral) * 0.05).clamp(umbralMin, umbralMax).toDouble();
   }
 
+  /// Aprende de sus previsiones de entrada: si las órdenes casi nunca llegan
+  /// a su precio, pone el siguiente precio de compra más cerca del cierre; si
+  /// se ejecutan casi siempre, lo baja un poco para comprar mejor. Busca que
+  /// se cumplan unas dos de cada tres.
+  static double ajustarRetroceso(double retroceso, {required bool ejecutada}) =>
+      (ejecutada ? retroceso + 0.01 : retroceso - 0.02).clamp(0.0, 0.75).toDouble();
+
   /// Un resultado imposible (multiplicar o dividir el precio por 3 en pocos
   /// días) es casi siempre un error de datos: no se aprende de él.
   static bool resultadoSospechoso(double entrada, double salida) {

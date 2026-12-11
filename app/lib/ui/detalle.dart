@@ -57,7 +57,9 @@ class PantallaDetalle extends StatelessWidget {
     final punt = cond == null ? null : puntuar(cond, pesos);
     final div = infoDividendo(serie);
     final atr = ind.atr14[i];
-    final plan = atr == null ? null : planDesde(ult.cierre, atr);
+    final plan = atr == null
+        ? null
+        : planOrden(ult.cierre, atr, cartera?.retroceso ?? retrocesoInicial, usd: esEeuu(simbolo));
 
     return Scaffold(
       appBar: AppBar(title: Text(empresa)),
@@ -124,12 +126,12 @@ class PantallaDetalle extends StatelessWidget {
           ),
         ],
         if (plan != null && posicion == null) ...[
-          const Seccion('Si comprara hoy'),
+          const Seccion('Si pusiera hoy la orden de compra'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Expanded(child: Dato('Entrada', fmtPrecio(plan.entrada, mon))),
+                Expanded(child: Dato('Precio de compra', fmtPrecio(plan.entrada, mon))),
                 Expanded(
                     child: Dato('Stop loss', '${fmtPrecio(plan.stop, mon)}\n−${pct(plan.riesgoPct)}',
                         color: rojo)),

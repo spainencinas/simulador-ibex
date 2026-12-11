@@ -3,7 +3,7 @@
 /// Cada vez que se ejecuta (al abrir la app, al pulsar actualizar o cada
 /// 20 minutos en segundo plano, aunque la app esté cerrada):
 /// 1. Descarga los precios nuevos.
-/// 2. Ejecuta a la apertura las compras previstas.
+/// 2. Ejecuta las órdenes de compra si el precio llega al previsto la víspera.
 /// 3. Vigila las operaciones abiertas: stop loss, objetivo, tiempo máximo.
 /// 4. Vigila las noticias de lo que tiene o va a comprar.
 /// 5. Tras el cierre de cada bolsa (Madrid 17:35, Nueva York 22:00 hora
@@ -225,14 +225,15 @@ class Motor {
   }
 
   // -------------------------------------------------------------------------
-  // 1) Compras previstas -> se ejecutan a la apertura
+  // 1) Órdenes de compra limitadas: se compra solo si el precio llega al
+  //    previsto la víspera, y exactamente a ese precio
   // -------------------------------------------------------------------------
   void _ejecutarOrdenes(Cartera c, Map<String, Serie> series, DateTime ahora,
       List<Aviso> nuevos) {
     final quedan = <Orden>[];
     for (final o in c.ordenes) {
       final s = series[o.simbolo];
-      Vela? vela;
+      Vela? vela; // la sesión siguiente a la señal
       if (s != null) {
         for (final v in s.velas) {
           if (v.fecha.isAfter(o.fechaSenal)) {
@@ -242,17 +243,42 @@ class Motor {
         }
       }
       if (vela == null) {
+        // Todavía no ha empezado la sesión (o no hay datos): la orden sigue viva
         if (ahora.difference(o.fechaSenal).inDays <= 5) quedan.add(o);
         continue;
       }
+      final mercado = mercadoDeSimbolo(o.simbolo);
+      final moneda = monedaDe(o.simbolo);
       final usd = esEeuu(o.simbolo);
+
+      if (vela.minimo > o.entrada) {
+        if (!velaCompletaEn(mercado, vela.fecha, ahora)) {
+          quedan.add(o); // la sesión sigue abierta: todavía puede llegar
+          continue;
+        }
+        // La sesión ha cerrado sin llegar al precio: la orden caduca
+        c.ordenesNoEjecutadas++;
+        c.retroceso = Aprendizaje.ajustarRetroceso(c.retroceso, ejecutada: false);
+        _avisar(
+            c,
+            nuevos,
+            'info',
+            'No he comprado ${o.empresa}',
+            'El precio no bajó a ${fmtPrecio(o.entrada, moneda)}: el mínimo de la sesión fue '
+                '${fmtPrecio(vela.minimo, moneda)} y cerró a ${fmtPrecio(vela.cierre, moneda)}. '
+                'La previsión de entrada no se ha cumplido y la orden caduca. Para las próximas '
+                'pondré el precio de compra algo más cerca del cierre.');
+        continue;
+      }
+
+      // El precio ha llegado al previsto: se compra exactamente a ese precio
       final cambio = usd ? _cambioEn(series, vela.fecha, c) : 1.0;
       if (cambio <= 0) {
         quedan.add(o); // sin tipo de cambio todavía: se intenta en el próximo ciclo
         continue;
       }
       final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
-      final entrada = vela.apertura * (1 + Riesgo.deslizamiento);
+      final entrada = o.entrada;
       final disponible = math.min(c.importePorOperacion, c.caja); // euros
       final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
       if (acciones <= 0) {
@@ -262,22 +288,22 @@ class Motor {
       }
       final coste = acciones * entrada * (1 + comisionCompra) / cambio; // euros
       c.caja -= coste;
-      final plan = planDesde(entrada, o.atr);
-      final moneda = monedaDe(o.simbolo);
+      c.ordenesEjecutadas++;
+      c.retroceso = Aprendizaje.ajustarRetroceso(c.retroceso, ejecutada: true);
       c.posiciones.add(Posicion(
         simbolo: o.simbolo,
         empresa: o.empresa,
         fechaSenal: o.fechaSenal,
         fechaEntrada: vela.fecha,
         entrada: entrada,
-        stopInicial: plan.stop,
-        objetivo: plan.objetivo,
+        stopInicial: o.stop,
+        objetivo: o.objetivo,
         coste: coste,
         puntuacion: o.puntuacion,
         acciones: acciones,
         condiciones: o.condiciones,
         motivos: o.motivos,
-        stop: plan.stop,
+        stop: o.stop,
         ultimoPrecio: vela.cierre,
         moneda: usd ? 'USD' : 'EUR',
         cambioEntrada: cambio,
@@ -288,10 +314,11 @@ class Motor {
           nuevos,
           'compra',
           'Comprado: ${o.empresa}',
-          'He comprado $acciones acciones a ${fmtPrecio(entrada, moneda)} '
-              '(${euros(coste)} en total${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
-              'Stop loss en ${fmtPrecio(plan.stop, moneda)} y objetivo de venta en '
-              '${fmtPrecio(plan.objetivo, moneda)}.');
+          'El precio ha bajado a ${fmtPrecio(entrada, moneda)}, el previsto ayer: he comprado '
+              '$acciones acciones a ese precio (${euros(coste)} en total'
+              '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
+              'Stop loss en ${fmtPrecio(o.stop, moneda)} y objetivo de venta en '
+              '${fmtPrecio(o.objetivo, moneda)}, los fijados ayer.');
     }
     c.ordenes = quedan;
   }
@@ -330,7 +357,8 @@ class Motor {
         } else if (v.minimo <= p.stop) {
           motivo = p.stop >= p.entrada ? 'stop en precio de entrada' : 'stop loss';
           precio = p.stop;
-        } else if (v.maximo >= p.objetivo) {
+        } else if (!nueva && v.maximo >= p.objetivo) {
+          // El día de la compra no se cuenta el objetivo: el máximo pudo ser antes de comprar
           motivo = 'objetivo alcanzado';
           precio = p.objetivo;
         } else if (completa) {
@@ -615,13 +643,19 @@ class Motor {
     final hora = aperturaEnEspana(mercado, ahora);
     for (final a in elegidos) {
       final cond = a['cond'] as Map<String, bool>;
+      final cierre = a['cierre'] as double;
+      final prevision = planOrden(cierre, a['atr'] as double, c.retroceso, usd: usd);
+      if (prevision.entrada <= 0 || prevision.stop <= 0) continue;
       final o = Orden(
         simbolo: a['simbolo'] as String,
         empresa: a['empresa'] as String,
         fechaSenal: fechaRef,
         atr: a['atr'] as double,
         puntuacion: a['punt'] as double,
-        precioReferencia: a['cierre'] as double,
+        precioReferencia: cierre,
+        entrada: prevision.entrada,
+        stop: prevision.stop,
+        objetivo: prevision.objetivo,
         condiciones: cond,
         motivos: motivos(cond, c.pesos),
         tonoNoticias: (a['tono'] as double?) ?? 0,
@@ -643,11 +677,13 @@ class Motor {
           c,
           nuevos,
           'plan',
-          'Mañana compro ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
-          'Invierto ${euros(importeEur)}'
-              '${usd ? ' (unos ${numero(acciones * plan.entrada, 0)} \$)' : ''} '
-              '($acciones acciones) a la apertura, a las $hora hora española. '
-              'Precio de referencia ${fmtPrecio(plan.entrada, moneda)}. '
+          'Orden de compra para mañana: ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
+          'Compraré $acciones acciones exactamente a ${fmtPrecio(plan.entrada, moneda)} '
+              '(orden limitada, válida solo para la sesión de mañana, que abre a las $hora hora '
+              'española). Hoy ha cerrado a ${fmtPrecio(cierre, moneda)}: si no baja hasta mi '
+              'precio (−${pct(o.retrocesoPct)}), no compro. '
+              'Serían ${euros(importeEur)}'
+              '${usd ? ' (unos ${numero(acciones * plan.entrada, 0)} \$)' : ''}. '
               'Stop loss ${fmtPrecio(plan.stop, moneda)} (−${pct(plan.riesgoPct)}). '
               'Objetivo ${fmtPrecio(plan.objetivo, moneda)} (+${pct(plan.beneficioPct)}). '
               'Puntuación ${o.puntuacion.toStringAsFixed(1)}.$textoDiv\n'

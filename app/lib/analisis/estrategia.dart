@@ -4,6 +4,8 @@
 /// el módulo de aprendizaje los va ajustando con cada operación cerrada.
 library;
 
+import 'dart:math' as math;
+
 import '../datos/serie.dart';
 import 'indicadores.dart';
 
@@ -173,6 +175,30 @@ class Plan {
 Plan planDesde(double entrada, double atr) {
   final stop = entrada - Riesgo.multiplicadorAtrStop * atr;
   final objetivo = entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop);
+  return Plan(entrada, stop, objetivo);
+}
+
+/// Retroceso inicial del precio de compra: la orden se pone a
+/// cierre − 0,25 × ATR (un poco por debajo del cierre). El aprendizaje lo
+/// ajusta según cuántas órdenes se ejecutan.
+const retrocesoInicial = 0.25;
+
+/// Redondea un precio a los decimales con los que cotiza.
+double redondearPrecio(double x, {bool usd = false}) {
+  final dec = usd ? 2 : (x < 1 ? 4 : (x < 10 ? 3 : 2));
+  final f = math.pow(10, dec).toDouble();
+  return (x * f).round() / f;
+}
+
+/// Plan fijado la víspera: precio de compra (orden limitada), stop y objetivo.
+/// La orden solo se ejecuta si al día siguiente el precio baja hasta ese
+/// precio, y se compra exactamente a ese precio, nunca más barato.
+Plan planOrden(double cierre, double atr, double retroceso, {bool usd = false}) {
+  final entrada = redondearPrecio(cierre - retroceso * atr, usd: usd);
+  final stop = redondearPrecio(entrada - Riesgo.multiplicadorAtrStop * atr, usd: usd);
+  final objetivo = redondearPrecio(
+      entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop),
+      usd: usd);
   return Plan(entrada, stop, objetivo);
 }
 

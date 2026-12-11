@@ -40,9 +40,9 @@ class PantallaHoy extends StatelessWidget {
           _cabecera(context),
           _estado(context),
           if (!bateriaLibre) _avisoBateria(context),
-          const Seccion('Qué hago en la próxima sesión'),
+          const Seccion('Órdenes de compra para la próxima sesión'),
           if (c.ordenes.isEmpty)
-            const Vacio('No hay compras previstas. Tras el cierre (17:45) analizo el mercado.'),
+            const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y fijo los precios de compra.'),
           for (final o in c.ordenes) _TarjetaOrden(o, c, almacen),
           Seccion('Operaciones abiertas (${c.posiciones.length}/${c.maxOperaciones})'),
           if (c.posiciones.isEmpty) const Vacio('Ninguna operación abierta.'),
@@ -202,7 +202,7 @@ class _TarjetaOrden extends StatelessWidget {
               const Icon(Icons.shopping_cart_outlined, color: verde, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Compro ${o.empresa}',
+                child: Text('Orden de compra: ${o.empresa}',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
               Text(o.puntuacion.toStringAsFixed(1),
@@ -210,12 +210,18 @@ class _TarjetaOrden extends StatelessWidget {
             ]),
             const SizedBox(height: 6),
             Text(
-                '${euros(acciones * plan.entrada / cambio)} · $acciones acciones · '
-                '${nombreMercado(mercado)}, apertura a las ${aperturaEnEspana(mercado, DateTime.now())}',
+                '$acciones acciones · ${euros(acciones * plan.entrada / cambio)} · '
+                '${nombreMercado(mercado)}, abre a las ${aperturaEnEspana(mercado, DateTime.now())}',
                 style: const TextStyle(color: gris)),
+            const SizedBox(height: 4),
+            Text(
+                'Orden limitada para la próxima sesión: solo compro si el precio baja a '
+                '${fmtPrecio(plan.entrada, mon)} (cerró a ${fmtPrecio(o.precioReferencia, mon)}, '
+                '−${pct(o.retrocesoPct)}). Si no llega, la orden caduca.',
+                style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: Dato('Entrada aprox.', fmtPrecio(plan.entrada, mon))),
+              Expanded(child: Dato('Precio de compra', fmtPrecio(plan.entrada, mon))),
               Expanded(
                   child: Dato('Stop loss', '${fmtPrecio(plan.stop, mon)}\n−${pct(plan.riesgoPct)}',
                       color: rojo)),

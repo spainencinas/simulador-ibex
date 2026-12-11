@@ -9,11 +9,17 @@ double _d(dynamic x) => (x as num).toDouble();
 Map<String, bool> _cond(dynamic j) =>
     (j as Map).map((k, v) => MapEntry(k as String, v as bool));
 
-/// Compra prevista para la próxima sesión.
+/// Orden de compra limitada para la próxima sesión.
+///
+/// El precio de compra, el stop y el objetivo se fijan la víspera (es la
+/// previsión). Si en la sesión siguiente el precio no baja hasta [entrada],
+/// no se compra y la orden caduca.
 class Orden {
   final String simbolo, empresa;
   final DateTime fechaSenal;
-  final double atr, puntuacion, precioReferencia;
+  final double atr, puntuacion;
+  final double precioReferencia; // cierre del día de la señal
+  final double entrada, stop, objetivo; // fijados la víspera
   final Map<String, bool> condiciones;
   final List<String> motivos;
   final double tonoNoticias;
@@ -25,12 +31,18 @@ class Orden {
     required this.atr,
     required this.puntuacion,
     required this.precioReferencia,
+    required this.entrada,
+    required this.stop,
+    required this.objetivo,
     required this.condiciones,
     required this.motivos,
     this.tonoNoticias = 0,
   });
 
-  Plan get planPrevisto => planDesde(precioReferencia, atr);
+  Plan get planPrevisto => Plan(entrada, stop, objetivo);
+
+  /// Cuánto tiene que bajar desde el cierre para comprar (en %).
+  double get retrocesoPct => (precioReferencia - entrada) / precioReferencia * 100;
 
   Map<String, dynamic> toJson() => {
         'simbolo': simbolo,
@@ -39,22 +51,34 @@ class Orden {
         'atr': atr,
         'puntuacion': puntuacion,
         'precioRef': precioReferencia,
+        'entrada': entrada,
+        'stop': stop,
+        'objetivo': objetivo,
         'condiciones': condiciones,
         'motivos': motivos,
         'tono': tonoNoticias,
       };
 
-  static Orden fromJson(Map<String, dynamic> j) => Orden(
-        simbolo: j['simbolo'] as String,
-        empresa: j['empresa'] as String,
-        fechaSenal: _f(j['fechaSenal']),
-        atr: _d(j['atr']),
-        puntuacion: _d(j['puntuacion']),
-        precioReferencia: _d(j['precioRef']),
-        condiciones: _cond(j['condiciones']),
-        motivos: (j['motivos'] as List).cast<String>(),
-        tonoNoticias: _d(j['tono'] ?? 0),
-      );
+  static Orden fromJson(Map<String, dynamic> j) {
+    final ref = _d(j['precioRef']);
+    final atr = _d(j['atr']);
+    // Órdenes de versiones anteriores (sin precio fijado): al precio de cierre
+    final antiguo = planDesde(ref, atr);
+    return Orden(
+      simbolo: j['simbolo'] as String,
+      empresa: j['empresa'] as String,
+      fechaSenal: _f(j['fechaSenal']),
+      atr: atr,
+      puntuacion: _d(j['puntuacion']),
+      precioReferencia: ref,
+      entrada: _d(j['entrada'] ?? antiguo.entrada),
+      stop: _d(j['stop'] ?? antiguo.stop),
+      objetivo: _d(j['objetivo'] ?? antiguo.objetivo),
+      condiciones: _cond(j['condiciones']),
+      motivos: (j['motivos'] as List).cast<String>(),
+      tonoNoticias: _d(j['tono'] ?? 0),
+    );
+  }
 }
 
 /// Operación abierta.
@@ -259,6 +283,9 @@ class Cartera {
   DateTime? ultimaSenal; // sesión española con la que se generaron señales
   DateTime? ultimaSenalEeuu; // sesión de Nueva York con la que se generaron señales
   double cambioUsd; // dólares por euro (último conocido)
+  double retroceso; // la orden de compra se pone a cierre − retroceso × ATR
+  int ordenesEjecutadas; // previsiones de entrada que se cumplieron
+  int ordenesNoEjecutadas; // órdenes que caducaron sin llegar al precio
   DateTime? ultimaActualizacion;
   List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
 
@@ -277,6 +304,9 @@ class Cartera {
     this.ultimaSenal,
     this.ultimaSenalEeuu,
     this.cambioUsd = 0,
+    this.retroceso = retrocesoInicial,
+    this.ordenesEjecutadas = 0,
+    this.ordenesNoEjecutadas = 0,
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
   })  : caja = caja ?? capitalInicial,
@@ -346,6 +376,9 @@ class Cartera {
         'ultimaSenal': ultimaSenal?.millisecondsSinceEpoch,
         'ultimaSenalEeuu': ultimaSenalEeuu?.millisecondsSinceEpoch,
         'cambioUsd': cambioUsd,
+        'retroceso': retroceso,
+        'ordenesEjecutadas': ordenesEjecutadas,
+        'ordenesNoEjecutadas': ordenesNoEjecutadas,
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
       };
@@ -372,6 +405,9 @@ class Cartera {
       ultimaSenal: _fn(j['ultimaSenal']),
       ultimaSenalEeuu: _fn(j['ultimaSenalEeuu']),
       cambioUsd: _d(j['cambioUsd'] ?? 0),
+      retroceso: _d(j['retroceso'] ?? retrocesoInicial),
+      ordenesEjecutadas: ((j['ordenesEjecutadas'] as num?) ?? 0).toInt(),
+      ordenesNoEjecutadas: ((j['ordenesNoEjecutadas'] as num?) ?? 0).toInt(),
       ultimaActualizacion: _fn(j['ultimaActualizacion']),
       evolucion: ((j['evolucion'] as List?) ?? const [])
           .map((e) => Map<String, dynamic>.from(e as Map))

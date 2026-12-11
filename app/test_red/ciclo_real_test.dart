@@ -63,7 +63,7 @@ void main() {
             'cierre ${e['cierre']} rsi ${(e['rsi'] as num).toStringAsFixed(0)} tono ${e['tono']}');
       }
     }
-    print('ÓRDENES: ${c.ordenes.map((o) => '${o.empresa} ${o.precioReferencia}').toList()}');
+    print('ÓRDENES: ${c.ordenes.map((o) => '${o.empresa} cierre ${o.precioReferencia} compra ${o.entrada} stop ${o.stop} objetivo ${o.objetivo}').toList()}');
     print('Cambio \$/€: ${c.cambioUsd} · caja ${c.caja} · capital ${c.capitalInicial}');
     print('Señal España ${c.ultimaSenal} · Señal EE. UU. ${c.ultimaSenalEeuu}');
 
@@ -94,7 +94,9 @@ void main() {
             'caída máx ${n('caidaMaxPct')} % · ${r['operaciones']} ops · '
             'aciertos ${n('aciertosPct')} % · factor ${n('factorBeneficio')} · '
             'mensual media ${n('mensualMediaPct')} % · meses>=10%: ${r['mesesSobre10']} de ${r['meses']} · '
-            'umbral final ${n('umbral')}');
+            'umbral final ${n('umbral')} · órdenes ejecutadas ${r['ordenesEjecutadas']} de '
+            '${(r['ordenesEjecutadas'] as num) + (r['ordenesNoEjecutadas'] as num)} · '
+            'precio de compra: cierre − ${n('retroceso')} × ATR');
         print('   pesos: ${(r['pesos'] as Map).map((k, v) => MapEntry(k, (v as num).toStringAsFixed(2)))}');
         print('   por año: ${(r['porAnio'] as List).map((a) => '${a['anio']}:${(a['pct'] as num).toStringAsFixed(1)}').join(' ')}');
         print('   condiciones: ${(r['porCondicion'] as Map).map((k, v) => MapEntry(k, '${v['veces']}x ${(v['aciertosPct'] as num).toStringAsFixed(0)}% ${(v['mediaR'] as num).toStringAsFixed(2)}R'))}');

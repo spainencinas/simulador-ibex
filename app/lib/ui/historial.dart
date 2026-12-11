@@ -40,6 +40,19 @@ class PantallaHistorial extends StatelessWidget {
                   child: Dato('Resultado', '${signo(sumaGan + sumaPer)}${euros(sumaGan + sumaPer)}',
                       color: colorDe(sumaGan + sumaPer))),
             ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: Dato(
+                      'Previsiones de entrada cumplidas',
+                      cartera.ordenesEjecutadas + cartera.ordenesNoEjecutadas == 0
+                          ? '—'
+                          : '${cartera.ordenesEjecutadas} de '
+                              '${cartera.ordenesEjecutadas + cartera.ordenesNoEjecutadas}')),
+              Expanded(
+                  child: Dato('Precio de compra actual',
+                      'cierre − ${numero(cartera.retroceso, 2)} × ATR')),
+            ]),
             const SizedBox(height: 10),
             const Text(
               'Para saber si es fiable hacen falta al menos 50 operaciones. '
