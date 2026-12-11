@@ -648,6 +648,7 @@ class Motor {
       if (prevision.entrada <= 0 || prevision.stop <= 0) continue;
       final sesion = sesionDeLaOrden(mercado, fechaRef, ahora);
       final cuando = nombreSesion(mercado, sesion, ahora);
+      final deSesion = cuando.startsWith('el ') ? 'del ${cuando.substring(3)}' : 'de $cuando';
       final o = Orden(
         simbolo: a['simbolo'] as String,
         empresa: a['empresa'] as String,
@@ -682,7 +683,7 @@ class Motor {
           'plan',
           'Orden de compra para $cuando: ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
           'Compraré $acciones acciones exactamente a ${fmtPrecio(plan.entrada, moneda)} '
-              '(orden limitada, válida solo para la sesión de $cuando, que abre a las $hora hora '
+              '(orden limitada, válida solo para la sesión $deSesion, que abre a las $hora hora '
               'española). El último cierre fue ${fmtPrecio(cierre, moneda)}: si no baja hasta mi '
               'precio (−${pct(o.retrocesoPct)}), no compro. '
               'Serían ${euros(importeEur)}'
