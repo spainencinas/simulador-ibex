@@ -233,10 +233,10 @@ class Motor {
     final quedan = <Orden>[];
     for (final o in c.ordenes) {
       final s = series[o.simbolo];
-      Vela? vela; // la sesión siguiente a la señal
+      Vela? vela; // la sesión en la que vale la orden
       if (s != null) {
         for (final v in s.velas) {
-          if (v.fecha.isAfter(o.fechaSenal)) {
+          if (!v.fecha.isBefore(o.validaDesde)) {
             vela = v;
             break;
           }
@@ -244,7 +244,7 @@ class Motor {
       }
       if (vela == null) {
         // Todavía no ha empezado la sesión (o no hay datos): la orden sigue viva
-        if (ahora.difference(o.fechaSenal).inDays <= 5) quedan.add(o);
+        if (ahora.difference(o.validaDesde).inDays <= 5) quedan.add(o);
         continue;
       }
       final mercado = mercadoDeSimbolo(o.simbolo);
@@ -646,10 +646,13 @@ class Motor {
       final cierre = a['cierre'] as double;
       final prevision = planOrden(cierre, a['atr'] as double, c.retroceso, usd: usd);
       if (prevision.entrada <= 0 || prevision.stop <= 0) continue;
+      final sesion = sesionDeLaOrden(mercado, fechaRef, ahora);
+      final cuando = nombreSesion(mercado, sesion, ahora);
       final o = Orden(
         simbolo: a['simbolo'] as String,
         empresa: a['empresa'] as String,
         fechaSenal: fechaRef,
+        validaDesde: sesion,
         atr: a['atr'] as double,
         puntuacion: a['punt'] as double,
         precioReferencia: cierre,
@@ -677,10 +680,10 @@ class Motor {
           c,
           nuevos,
           'plan',
-          'Orden de compra para mañana: ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
+          'Orden de compra para $cuando: ${o.empresa}${usd ? ' (Nasdaq)' : ''}',
           'Compraré $acciones acciones exactamente a ${fmtPrecio(plan.entrada, moneda)} '
-              '(orden limitada, válida solo para la sesión de mañana, que abre a las $hora hora '
-              'española). Hoy ha cerrado a ${fmtPrecio(cierre, moneda)}: si no baja hasta mi '
+              '(orden limitada, válida solo para la sesión de $cuando, que abre a las $hora hora '
+              'española). El último cierre fue ${fmtPrecio(cierre, moneda)}: si no baja hasta mi '
               'precio (−${pct(o.retrocesoPct)}), no compro. '
               'Serían ${euros(importeEur)}'
               '${usd ? ' (unos ${numero(acciones * plan.entrada, 0)} \$)' : ''}. '
@@ -695,7 +698,7 @@ class Motor {
           c,
           nuevos,
           'info',
-          '$etiqueta: mañana no compro nada',
+          '$etiqueta: ${nombreSesion(mercado, sesionDeLaOrden(mercado, fechaRef, ahora), ahora)} no compro nada',
           'He analizado ${analisis.length} valores y ninguno llega al umbral '
               '(${c.umbral.toStringAsFixed(1)}). El mejor es ${mejor['empresa']} con '
               '${(mejor['punt'] as double).toStringAsFixed(1)} puntos. '

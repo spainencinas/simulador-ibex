@@ -215,7 +215,8 @@ class _TarjetaOrden extends StatelessWidget {
                 style: const TextStyle(color: gris)),
             const SizedBox(height: 4),
             Text(
-                'Orden limitada para la próxima sesión: solo compro si el precio baja a '
+                'Orden limitada para ${nombreSesion(mercado, o.validaDesde, DateTime.now())}: '
+                'solo compro si el precio baja a '
                 '${fmtPrecio(plan.entrada, mon)} (cerró a ${fmtPrecio(o.precioReferencia, mon)}, '
                 '−${pct(o.retrocesoPct)}). Si no llega, la orden caduca.',
                 style: const TextStyle(color: gris, fontSize: 12)),

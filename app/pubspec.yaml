@@ -1,7 +1,7 @@
 name: simulador_ibex
 description: Simulador de inversión IBEX 35 con aprendizaje autónomo.
 publish_to: 'none'
-version: 0.4.0+5
+version: 0.4.1+6
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

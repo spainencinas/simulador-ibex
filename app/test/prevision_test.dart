@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart';
+import 'package:simulador_ibex/datos/horario.dart';
+import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/simulador/aprendizaje.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 
@@ -34,5 +36,26 @@ void main() {
     final copia = Orden.fromJson(o.toJson());
     expect(copia.entrada, o.entrada);
     expect(copia.objetivo, o.objetivo);
+  });
+
+  test('la orden vale para la sesión que todavía no ha empezado', () {
+    final cierre = DateTime(2026, 12, 10); // jueves
+    // Jueves 23:00 en Madrid: la orden es para el viernes ("mañana")
+    var ahora = DateTime.utc(2026, 12, 10, 22, 0);
+    var s = sesionDeLaOrden(Mercado.espana, cierre, ahora);
+    expect(s, DateTime(2026, 12, 11));
+    expect(nombreSesion(Mercado.espana, s, ahora), 'mañana');
+    // Viernes 8:00 en Madrid, antes de abrir: vale para hoy
+    ahora = DateTime.utc(2026, 12, 11, 7, 0);
+    s = sesionDeLaOrden(Mercado.espana, cierre, ahora);
+    expect(nombreSesion(Mercado.espana, s, ahora), 'hoy');
+    // Viernes 10:00 en Madrid, con la sesión ya abierta: pasa al lunes
+    ahora = DateTime.utc(2026, 12, 11, 9, 0);
+    s = sesionDeLaOrden(Mercado.espana, cierre, ahora);
+    expect(s, DateTime(2026, 12, 14));
+    expect(nombreSesion(Mercado.espana, s, ahora), 'el lunes');
+    // Viernes 10:00 en Madrid son las 4:00 en Nueva York: el Nasdaq aún no ha abierto
+    s = sesionDeLaOrden(Mercado.eeuu, cierre, ahora);
+    expect(nombreSesion(Mercado.eeuu, s, ahora), 'hoy');
   });
 }

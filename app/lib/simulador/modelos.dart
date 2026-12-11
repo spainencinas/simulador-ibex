@@ -17,6 +17,7 @@ Map<String, bool> _cond(dynamic j) =>
 class Orden {
   final String simbolo, empresa;
   final DateTime fechaSenal;
+  final DateTime validaDesde; // sesión en la que vale la orden
   final double atr, puntuacion;
   final double precioReferencia; // cierre del día de la señal
   final double entrada, stop, objetivo; // fijados la víspera
@@ -28,6 +29,7 @@ class Orden {
     required this.simbolo,
     required this.empresa,
     required this.fechaSenal,
+    required this.validaDesde,
     required this.atr,
     required this.puntuacion,
     required this.precioReferencia,
@@ -48,6 +50,7 @@ class Orden {
         'simbolo': simbolo,
         'empresa': empresa,
         'fechaSenal': fechaSenal.millisecondsSinceEpoch,
+        'validaDesde': validaDesde.millisecondsSinceEpoch,
         'atr': atr,
         'puntuacion': puntuacion,
         'precioRef': precioReferencia,
@@ -64,10 +67,12 @@ class Orden {
     final atr = _d(j['atr']);
     // Órdenes de versiones anteriores (sin precio fijado): al precio de cierre
     final antiguo = planDesde(ref, atr);
+    final senal = _f(j['fechaSenal']);
     return Orden(
       simbolo: j['simbolo'] as String,
       empresa: j['empresa'] as String,
-      fechaSenal: _f(j['fechaSenal']),
+      fechaSenal: senal,
+      validaDesde: _fn(j['validaDesde']) ?? DateTime(senal.year, senal.month, senal.day + 1),
       atr: atr,
       puntuacion: _d(j['puntuacion']),
       precioReferencia: ref,

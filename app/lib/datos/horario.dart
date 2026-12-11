@@ -93,3 +93,39 @@ String aperturaEnEspana(Mercado m, DateTime ahora) {
   final minutos = 9 * 60 + 30 + diferencia;
   return '${minutos ~/ 60}:${(minutos % 60).toString().padLeft(2, '0')}';
 }
+
+/// Minuto del día (hora local del mercado) en que abre la sesión.
+int minutoApertura(Mercado m) => m == Mercado.espana ? 9 * 60 : 9 * 60 + 30;
+
+/// Siguiente día laborable (sin festivos).
+DateTime siguienteLaborable(DateTime d) {
+  var x = DateTime(d.year, d.month, d.day + 1);
+  while (x.weekday > 5) {
+    x = DateTime(x.year, x.month, x.day + 1);
+  }
+  return x;
+}
+
+/// Sesión en la que vale una orden calculada ahora con el cierre de [fechaRef]:
+/// la siguiente a ese cierre, salvo que ya haya empezado (entonces, la próxima),
+/// para no aprovechar precios que ya se han visto.
+DateTime sesionDeLaOrden(Mercado m, DateTime fechaRef, DateTime ahora) {
+  final h = horaMercado(m, ahora);
+  final hoy = DateTime(h.year, h.month, h.day);
+  final minuto = h.hour * 60 + h.minute;
+  var sesion = siguienteLaborable(fechaRef);
+  while (sesion.isBefore(hoy) || (sesion == hoy && minuto >= minutoApertura(m))) {
+    sesion = siguienteLaborable(sesion);
+  }
+  return sesion;
+}
+
+/// "hoy", "mañana" o "el lunes"...
+String nombreSesion(Mercado m, DateTime sesion, DateTime ahora) {
+  final h = horaMercado(m, ahora);
+  final hoy = DateTime(h.year, h.month, h.day);
+  if (sesion == hoy) return 'hoy';
+  if (sesion == DateTime(hoy.year, hoy.month, hoy.day + 1)) return 'mañana';
+  const dias = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  return 'el ${dias[sesion.weekday - 1]}';
+}
