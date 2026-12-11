@@ -19,6 +19,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Caché de las librerías de Android: menos descargas y menos errores 429
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-flutter-3.24.5-v1
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
@@ -39,7 +47,7 @@ jobs:
             flutter pub get &&
             flutter analyze --no-fatal-infos --no-fatal-warnings &&
             flutter test &&
-            flutter build apk --release &&
+            { flutter build apk --release || { echo "Reintento en 90 s"; sleep 90; flutter build apk --release; }; } &&
             python3 ../android-config/comprobar_firma.py build/app/outputs/flutter-apk/app-release.apk
           } 2>&1 | tee ../build.log || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
