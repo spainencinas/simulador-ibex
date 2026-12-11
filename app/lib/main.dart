@@ -225,32 +225,51 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
     ];
     return Scaffold(
       body: SafeArea(child: pantallas[_pestana]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _pestana,
-        onDestinationSelected: (i) {
-          recargar();
-          setState(() => _pestana = i);
-        },
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Hoy'),
-          NavigationDestination(
-              icon: Icon(Icons.radar_outlined),
-              selectedIcon: Icon(Icons.radar),
-              label: 'Oportunidades'),
-          NavigationDestination(
-              icon: Icon(Icons.science_outlined),
-              selectedIcon: Icon(Icons.science),
-              label: 'Simulaciones'),
-          NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long),
-              label: 'Historial'),
-          NavigationDestination(
-              icon: Icon(Icons.psychology_outlined),
-              selectedIcon: Icon(Icons.psychology),
-              label: 'Aprendizaje'),
-        ],
+      // Nombres cortos y letra de tamaño fijo, para que las cinco pestañas
+      // quepan en una línea aunque el móvil tenga la letra grande.
+      bottomNavigationBar: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+        child: NavigationBarTheme(
+          data: const NavigationBarThemeData(
+            height: 68,
+            labelTextStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: 12, fontWeight: FontWeight.w500, overflow: TextOverflow.ellipsis)),
+          ),
+          child: NavigationBar(
+            selectedIndex: _pestana,
+            onDestinationSelected: (i) {
+              recargar();
+              setState(() => _pestana = i);
+            },
+            destinations: const [
+              NavigationDestination(
+                  icon: Icon(Icons.today_outlined),
+                  selectedIcon: Icon(Icons.today),
+                  label: 'Hoy',
+                  tooltip: 'Hoy: órdenes, operaciones y avisos'),
+              NavigationDestination(
+                  icon: Icon(Icons.radar_outlined),
+                  selectedIcon: Icon(Icons.radar),
+                  label: 'Ranking',
+                  tooltip: 'Oportunidades: ranking de todos los valores'),
+              NavigationDestination(
+                  icon: Icon(Icons.science_outlined),
+                  selectedIcon: Icon(Icons.science),
+                  label: 'Simular',
+                  tooltip: 'Simulaciones fuera de la cartera'),
+              NavigationDestination(
+                  icon: Icon(Icons.receipt_long_outlined),
+                  selectedIcon: Icon(Icons.receipt_long),
+                  label: 'Historial',
+                  tooltip: 'Operaciones cerradas'),
+              NavigationDestination(
+                  icon: Icon(Icons.psychology_outlined),
+                  selectedIcon: Icon(Icons.psychology),
+                  label: 'Aprender',
+                  tooltip: 'Aprendizaje y entrenamiento'),
+            ],
+          ),
+        ),
       ),
     );
   }
