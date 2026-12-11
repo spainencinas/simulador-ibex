@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'datos/almacen.dart';
+import 'servicios/actualizaciones.dart';
 import 'servicios/bateria.dart';
 import 'servicios/notificaciones.dart';
 import 'servicios/segundo_plano.dart';
 import 'simulador/modelos.dart';
 import 'simulador/motor.dart';
+import 'ui/actualizar.dart';
 import 'ui/aprendizaje.dart';
 import 'ui/configuracion.dart';
 import 'ui/historial.dart';
@@ -64,6 +66,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   bool _bateriaLibre = true;
   String _progreso = '';
   int _pestana = 0;
+  DateTime? _ultimaComprobacion;
 
   @override
   void initState() {
@@ -84,7 +87,19 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       recargar();
       _comprobarBateria();
+      _comprobarActualizacion();
     }
+  }
+
+  /// Al abrir la app (y al volver a ella, como mucho cada 6 horas) mira si hay
+  /// una versión nueva y, si la hay, pregunta si se quiere instalar.
+  Future<void> _comprobarActualizacion() async {
+    final ult = _ultimaComprobacion;
+    if (ult != null && DateTime.now().difference(ult).inHours < 6) return;
+    _ultimaComprobacion = DateTime.now();
+    final r = await buscarActualizacion();
+    final nueva = r.nueva;
+    if (nueva != null && mounted) await ofrecerActualizacion(context, nueva);
   }
 
   Future<void> _comprobarBateria() async {
@@ -104,6 +119,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
       await pedirPermisoNotificaciones();
     } catch (_) {}
     await _comprobarBateria();
+    if (_cartera?.ultimaActualizacion != null) _comprobarActualizacion();
 
     final ult = _cartera?.ultimaActualizacion;
     if (ult == null) {

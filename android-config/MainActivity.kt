@@ -12,6 +12,28 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Instalar una actualización ya descargada (abre el instalador de Android)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "simulador/sistema")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "instalarApk" -> {
+                        try {
+                            val ruta = call.argument<String>("ruta")!!
+                            val archivo = java.io.File(ruta)
+                            val uri = androidx.core.content.FileProvider.getUriForFile(
+                                this, "$packageName.archivos", archivo)
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            intent.setDataAndType(uri, "application/vnd.android.package-archive")
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("instalar", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "simulador/bateria")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

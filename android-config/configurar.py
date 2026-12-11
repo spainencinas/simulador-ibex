@@ -19,6 +19,7 @@ permisos = """
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 """
 if "android.permission.INTERNET" not in s:
     s = s.replace("<application", permisos + "    <application", 1)
@@ -32,7 +33,36 @@ if "<queries>" in s and 'android:scheme="https"' not in s:
     s = s.replace("<queries>\n", "<queries>\n" + navegador, 1)
 elif "<queries>" not in s:
     s = s.replace("</manifest>", "    <queries>\n" + navegador + "    </queries>\n</manifest>")
+# Proveedor de archivos para abrir el instalador con la actualización descargada
+proveedor = """        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_archivos"/>
+        </provider>
+"""
+if "FileProvider" not in s:
+    s = s.replace("    </application>", proveedor + "    </application>", 1)
+    if "FileProvider" not in s:
+        raise SystemExit("No se pudo añadir el FileProvider")
 man.write_text(s)
+xml = app / "android/app/src/main/res/xml"
+xml.mkdir(parents=True, exist_ok=True)
+(xml / "rutas_archivos.xml").write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<paths>\n    <cache-path name="cache" path="."/>\n</paths>\n')
+
+# Versión de la app (sale del pubspec) para comprobar actualizaciones
+import re as _re
+_v = _re.search(r"^version:\s*([0-9.]+)\+(\d+)", (app / "pubspec.yaml").read_text(), _re.M)
+(app / "lib/version.dart").write_text(
+    "/// Generado al compilar a partir de pubspec.yaml.\n"
+    f"const versionApp = '{_v.group(1)}';\n"
+    f"const compilacionApp = {_v.group(2)};\n")
+print("Versión", _v.group(1), "compilación", _v.group(2))
 
 # --- build.gradle --------------------------------------------------------------
 groovy = app / "android/app/build.gradle"
@@ -62,6 +92,8 @@ if groovy.exists():
         raise SystemExit("No se pudo configurar la firma")
     if "desugar_jdk_libs" not in g:
         g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'\n}\n"
+    if "androidx.core:core" not in g:
+        g += "\ndependencies {\n    implementation 'androidx.core:core:1.12.0'\n}\n"
     groovy.write_text(g)
     print(g)
 elif kts.exists():
@@ -83,6 +115,8 @@ elif kts.exists():
                   "signingConfig = signingConfigs.getByName(\"estable\")\n            isMinifyEnabled = false\n            isShrinkResources = false", 1)
     if "desugar_jdk_libs" not in g:
         g += "\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
+    if "androidx.core:core" not in g:
+        g += "\ndependencies {\n    implementation(\"androidx.core:core:1.12.0\")\n}\n"
     kts.write_text(g)
     print(g)
 print(s)

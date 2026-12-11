@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../simulador/motor.dart';
+import '../version.dart';
+import 'actualizar.dart';
 import 'comun.dart';
 
 /// Capital de la cartera simulada y reparto entre operaciones.
@@ -155,6 +157,19 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
           icon: const Icon(Icons.check),
           label: const Text('Guardar'),
         ),
+        const SizedBox(height: 28),
+        const Divider(),
+        Row(children: [
+          Expanded(
+            child: Text('Versión de la app: $versionApp',
+                style: const TextStyle(color: gris, fontSize: 13)),
+          ),
+          TextButton.icon(
+            onPressed: () => comprobarAhora(context),
+            icon: const Icon(Icons.system_update),
+            label: const Text('Buscar actualizaciones'),
+          ),
+        ]),
       ]),
     );
   }

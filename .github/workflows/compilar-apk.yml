@@ -86,11 +86,15 @@ jobs:
         run: |
           cp app/build/app/outputs/flutter-apk/app-release.apk simulador-ibex.apk
           VERSION=$(grep '^version:' app/pubspec.yaml | sed 's/version: //; s/+.*//')
+          COMPILACION=$(grep '^version:' app/pubspec.yaml | sed 's/.*+//')
+          # Las novedades que verá la app salen del mensaje del último cambio
+          git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' \
+            | sed 's/ *\[prueba\]//' > novedades.txt
           gh release delete ultima --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create ultima simulador-ibex.apk --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Simulador IBEX $VERSION" \
-            --notes "Abre este enlace desde el móvil, descarga simulador-ibex.apk y ábrelo para instalar la app."
+            --title "Simulador IBEX $VERSION ($COMPILACION)" \
+            --notes-file novedades.txt
 
       - name: Fallar si no compila
         if: steps.compilar.outputs.status != '0'
