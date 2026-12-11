@@ -266,7 +266,8 @@ class _TarjetaPosicion extends StatelessWidget {
                   style: TextStyle(color: colorDe(p.resultadoEur), fontWeight: FontWeight.w700)),
             ]),
             Text(
-                '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)} · sesión ${p.sesiones}/20 · '
+                '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)}'
+                '${p.intradia ? ' (a mitad de sesión)' : ''} · sesión ${p.sesiones}/20 · '
                 '${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
                 style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),

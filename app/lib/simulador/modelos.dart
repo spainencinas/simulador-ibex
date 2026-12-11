@@ -101,6 +101,8 @@ class Posicion {
   final String moneda; // 'EUR' o 'USD'
   final double cambioEntrada; // dólares por euro al comprar (1 si es en euros)
   double ultimoCambio; // dólares por euro ahora
+  final bool intradia; // comprada a mitad de sesión
+  final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
 
   Posicion({
     required this.simbolo,
@@ -122,6 +124,8 @@ class Posicion {
     this.moneda = 'EUR',
     this.cambioEntrada = 1,
     this.ultimoCambio = 1,
+    this.intradia = false,
+    this.minimoEntrada,
   });
 
   bool get enDolares => moneda == 'USD';
@@ -153,6 +157,8 @@ class Posicion {
         'moneda': moneda,
         'cambioEntrada': cambioEntrada,
         'ultimoCambio': ultimoCambio,
+        'intradia': intradia,
+        'minimoEntrada': minimoEntrada,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) => Posicion(
@@ -175,6 +181,8 @@ class Posicion {
         moneda: (j['moneda'] as String?) ?? 'EUR',
         cambioEntrada: _d(j['cambioEntrada'] ?? 1),
         ultimoCambio: _d(j['ultimoCambio'] ?? 1),
+        intradia: (j['intradia'] as bool?) ?? false,
+        minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
       );
 }
 
@@ -189,6 +197,7 @@ class Operacion {
   final String leccion;
   final Map<String, bool> condiciones;
   final String moneda;
+  final bool intradia;
 
   Operacion({
     required this.simbolo,
@@ -209,6 +218,7 @@ class Operacion {
     required this.leccion,
     required this.condiciones,
     this.moneda = 'EUR',
+    this.intradia = false,
   });
 
   bool get acierto => resultadoEur > 0;
@@ -236,6 +246,7 @@ class Operacion {
         'leccion': leccion,
         'condiciones': condiciones,
         'moneda': moneda,
+        'intradia': intradia,
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -257,6 +268,7 @@ class Operacion {
         leccion: j['leccion'] as String,
         condiciones: _cond(j['condiciones']),
         moneda: (j['moneda'] as String?) ?? 'EUR',
+        intradia: (j['intradia'] as bool?) ?? false,
       );
 }
 
@@ -291,6 +303,12 @@ class Cartera {
   double retroceso; // la orden de compra se pone a cierre − retroceso × ATR
   int ordenesEjecutadas; // previsiones de entrada que se cumplieron
   int ordenesNoEjecutadas; // órdenes que caducaron sin llegar al precio
+  // Simulaciones fuera de la cartera (no usan el capital; sirven para aprender)
+  List<Orden> ordenesSombra;
+  List<Posicion> posicionesSombra;
+  List<Operacion> operacionesSombra;
+  int sombraEjecutadas, sombraNoEjecutadas;
+  Map<String, int> intradia; // entradas a mitad de sesión por día y bolsa
   DateTime? ultimaActualizacion;
   List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
 
@@ -312,12 +330,22 @@ class Cartera {
     this.retroceso = retrocesoInicial,
     this.ordenesEjecutadas = 0,
     this.ordenesNoEjecutadas = 0,
+    List<Orden>? ordenesSombra,
+    List<Posicion>? posicionesSombra,
+    List<Operacion>? operacionesSombra,
+    this.sombraEjecutadas = 0,
+    this.sombraNoEjecutadas = 0,
+    Map<String, int>? intradia,
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
   })  : caja = caja ?? capitalInicial,
         ordenes = ordenes ?? [],
         posiciones = posiciones ?? [],
         operaciones = operaciones ?? [],
+        ordenesSombra = ordenesSombra ?? [],
+        posicionesSombra = posicionesSombra ?? [],
+        operacionesSombra = operacionesSombra ?? [],
+        intradia = intradia ?? {},
         avisos = avisos ?? [],
         pesos = pesos ?? Map.of(pesosIniciales),
         evolucion = evolucion ?? [];
@@ -384,6 +412,12 @@ class Cartera {
         'retroceso': retroceso,
         'ordenesEjecutadas': ordenesEjecutadas,
         'ordenesNoEjecutadas': ordenesNoEjecutadas,
+        'ordenesSombra': ordenesSombra.map((o) => o.toJson()).toList(),
+        'posicionesSombra': posicionesSombra.map((p) => p.toJson()).toList(),
+        'operacionesSombra': operacionesSombra.map((o) => o.toJson()).toList(),
+        'sombraEjecutadas': sombraEjecutadas,
+        'sombraNoEjecutadas': sombraNoEjecutadas,
+        'intradia': intradia,
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
       };
@@ -413,6 +447,13 @@ class Cartera {
       retroceso: _d(j['retroceso'] ?? retrocesoInicial),
       ordenesEjecutadas: ((j['ordenesEjecutadas'] as num?) ?? 0).toInt(),
       ordenesNoEjecutadas: ((j['ordenesNoEjecutadas'] as num?) ?? 0).toInt(),
+      ordenesSombra: lista('ordenesSombra', Orden.fromJson),
+      posicionesSombra: lista('posicionesSombra', Posicion.fromJson),
+      operacionesSombra: lista('operacionesSombra', Operacion.fromJson),
+      sombraEjecutadas: ((j['sombraEjecutadas'] as num?) ?? 0).toInt(),
+      sombraNoEjecutadas: ((j['sombraNoEjecutadas'] as num?) ?? 0).toInt(),
+      intradia: ((j['intradia'] as Map?) ?? const {})
+          .map((k, v) => MapEntry(k as String, (v as num).toInt())),
       ultimaActualizacion: _fn(j['ultimaActualizacion']),
       evolucion: ((j['evolucion'] as List?) ?? const [])
           .map((e) => Map<String, dynamic>.from(e as Map))

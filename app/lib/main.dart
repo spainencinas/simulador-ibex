@@ -11,6 +11,7 @@ import 'ui/configuracion.dart';
 import 'ui/historial.dart';
 import 'ui/hoy.dart';
 import 'ui/oportunidades.dart';
+import 'ui/simulaciones.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -202,6 +203,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         },
       ),
       PantallaOportunidades(almacen: al, cartera: c),
+      PantallaSimulaciones(cartera: c, almacen: al),
       PantallaHistorial(cartera: c),
       PantallaAprendizaje(almacen: al, motor: _motor!, cartera: c, alCambiar: recargar),
     ];
@@ -220,6 +222,10 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
               icon: Icon(Icons.radar_outlined),
               selectedIcon: Icon(Icons.radar),
               label: 'Oportunidades'),
+          NavigationDestination(
+              icon: Icon(Icons.science_outlined),
+              selectedIcon: Icon(Icons.science),
+              label: 'Simulaciones'),
           NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined),
               selectedIcon: Icon(Icons.receipt_long),

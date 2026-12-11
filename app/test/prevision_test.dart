@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart';
 import 'package:simulador_ibex/datos/horario.dart';
 import 'package:simulador_ibex/datos/valores.dart';
+import 'package:simulador_ibex/simulador/motor.dart';
 import 'package:simulador_ibex/simulador/aprendizaje.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 
@@ -57,5 +58,18 @@ void main() {
     // Viernes 10:00 en Madrid son las 4:00 en Nueva York: el Nasdaq aún no ha abierto
     s = sesionDeLaOrden(Mercado.eeuu, cierre, ahora);
     expect(nombreSesion(Mercado.eeuu, s, ahora), 'hoy');
+  });
+
+  test('franja de compras a mitad de sesión', () {
+    // Viernes 11/12/2026: 12:00 en Madrid (11:00 UTC) son las 6:00 en Nueva York
+    expect(Motor.franjaIntradia(Mercado.espana, DateTime.utc(2026, 12, 11, 11, 0)), isTrue);
+    expect(Motor.franjaIntradia(Mercado.eeuu, DateTime.utc(2026, 12, 11, 11, 0)), isFalse);
+    // 9:15 en Madrid: demasiado pronto
+    expect(Motor.franjaIntradia(Mercado.espana, DateTime.utc(2026, 12, 11, 8, 15)), isFalse);
+    // 17:00 en Madrid (16:00 UTC): tarde para Madrid, mediodía en Nueva York
+    expect(Motor.franjaIntradia(Mercado.espana, DateTime.utc(2026, 12, 11, 16, 0)), isFalse);
+    expect(Motor.franjaIntradia(Mercado.eeuu, DateTime.utc(2026, 12, 11, 16, 0)), isTrue);
+    // Sábado: nunca
+    expect(Motor.franjaIntradia(Mercado.espana, DateTime.utc(2026, 12, 12, 11, 0)), isFalse);
   });
 }

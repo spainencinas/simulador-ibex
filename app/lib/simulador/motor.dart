@@ -158,6 +158,9 @@ class Motor {
         simboloCambio,
         ...c.ordenes.map((o) => o.simbolo),
         ...c.posiciones.map((p) => p.simbolo),
+        // Durante la sesión, los mejores candidatos por si hay que entrar a mitad del día
+        for (final m in Mercado.values)
+          if (franjaIntradia(m, ahora)) ...vigiladosIntradia(m, c),
         for (final m in enteras) ...valoresDe(m).keys,
       };
       final errores = await actualizarDatos(aDescargar,
@@ -183,6 +186,8 @@ class Motor {
         simboloCambio,
         ...c.ordenes.map((o) => o.simbolo),
         ...c.posiciones.map((p) => p.simbolo),
+        ...c.ordenesSombra.map((o) => o.simbolo),
+        ...c.posicionesSombra.map((p) => p.simbolo),
       }) {
         final r = al.leerReciente(s);
         if (r != null && r.velas.isNotEmpty) series[s] = r;
@@ -190,10 +195,22 @@ class Motor {
       final vistas = al.leerJson('noticias_vistas') ?? <String, dynamic>{};
 
       _ejecutarOrdenes(c, series, ahora, nuevos);
+      _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
       _gestionarPosiciones(c, series, ahora, nuevos);
+      _gestionarPosiciones(c, series, ahora, nuevos, sombra: true);
       await _vigilarNoticias(c, ahora, nuevos, vistas, progreso);
       for (final m in Mercado.values) {
+        await _entradasIntradia(m, c, series, ahora, nuevos);
+      }
+      for (final m in Mercado.values) {
         await _generarSenales(m, c, series[indiceDe(m)], ahora, nuevos, vistas, progreso);
+      }
+      // Limpieza del contador de entradas a mitad de sesión (solo los últimos días)
+      if (c.intradia.length > 20) {
+        final claves = c.intradia.keys.toList();
+        for (final k in claves.take(claves.length - 20)) {
+          c.intradia.remove(k);
+        }
       }
       _registrarEvolucion(c, ahora);
       c.ultimaActualizacion = ahora;
@@ -226,12 +243,14 @@ class Motor {
 
   // -------------------------------------------------------------------------
   // 1) Órdenes de compra limitadas: se compra solo si el precio llega al
-  //    previsto la víspera, y exactamente a ese precio
+  //    previsto la víspera, y exactamente a ese precio.
+  //    [sombra] = simulaciones fuera de la cartera: mismas reglas, sin usar el
+  //    capital y sin avisos.
   // -------------------------------------------------------------------------
   void _ejecutarOrdenes(Cartera c, Map<String, Serie> series, DateTime ahora,
-      List<Aviso> nuevos) {
+      List<Aviso> nuevos, {bool sombra = false}) {
     final quedan = <Orden>[];
-    for (final o in c.ordenes) {
+    for (final o in sombra ? c.ordenesSombra : c.ordenes) {
       final s = series[o.simbolo];
       Vela? vela; // la sesión en la que vale la orden
       if (s != null) {
@@ -257,8 +276,12 @@ class Motor {
           continue;
         }
         // La sesión ha cerrado sin llegar al precio: la orden caduca
-        c.ordenesNoEjecutadas++;
         c.retroceso = Aprendizaje.ajustarRetroceso(c.retroceso, ejecutada: false);
+        if (sombra) {
+          c.sombraNoEjecutadas++;
+          continue;
+        }
+        c.ordenesNoEjecutadas++;
         _avisar(
             c,
             nuevos,
@@ -279,18 +302,19 @@ class Motor {
       }
       final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
       final entrada = o.entrada;
-      final disponible = math.min(c.importePorOperacion, c.caja); // euros
+      final disponible =
+          sombra ? c.importePorOperacion : math.min(c.importePorOperacion, c.caja); // euros
       final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
       if (acciones <= 0) {
-        _avisar(c, nuevos, 'info', 'No compro ${o.empresa}',
-            'No queda liquidez suficiente en la cartera simulada para comprar ni una acción.');
+        if (!sombra) {
+          _avisar(c, nuevos, 'info', 'No compro ${o.empresa}',
+              'No queda liquidez suficiente en la cartera simulada para comprar ni una acción.');
+        }
         continue;
       }
       final coste = acciones * entrada * (1 + comisionCompra) / cambio; // euros
-      c.caja -= coste;
-      c.ordenesEjecutadas++;
       c.retroceso = Aprendizaje.ajustarRetroceso(c.retroceso, ejecutada: true);
-      c.posiciones.add(Posicion(
+      final posicion = Posicion(
         simbolo: o.simbolo,
         empresa: o.empresa,
         fechaSenal: o.fechaSenal,
@@ -308,28 +332,40 @@ class Motor {
         moneda: usd ? 'USD' : 'EUR',
         cambioEntrada: cambio,
         ultimoCambio: usd ? (c.cambioUsd > 0 ? c.cambioUsd : cambio) : 1,
-      ));
+      );
+      if (sombra) {
+        c.sombraEjecutadas++;
+        c.posicionesSombra.add(posicion);
+        continue;
+      }
+      c.caja -= coste;
+      c.ordenesEjecutadas++;
+      c.posiciones.add(posicion);
       _avisar(
           c,
           nuevos,
           'compra',
           'Comprado: ${o.empresa}',
-          'El precio ha bajado a ${fmtPrecio(entrada, moneda)}, el previsto ayer: he comprado '
-              '$acciones acciones a ese precio (${euros(coste)} en total'
+          'El precio ha bajado a ${fmtPrecio(entrada, moneda)}, el previsto la víspera: he '
+              'comprado $acciones acciones a ese precio (${euros(coste)} en total'
               '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
               'Stop loss en ${fmtPrecio(o.stop, moneda)} y objetivo de venta en '
-              '${fmtPrecio(o.objetivo, moneda)}, los fijados ayer.');
+              '${fmtPrecio(o.objetivo, moneda)}, los fijados la víspera.');
     }
-    c.ordenes = quedan;
+    if (sombra) {
+      c.ordenesSombra = quedan;
+    } else {
+      c.ordenes = quedan;
+    }
   }
 
   // -------------------------------------------------------------------------
-  // 2) Vigilar operaciones abiertas
+  // 2) Vigilar operaciones abiertas (de la cartera o fuera de ella)
   // -------------------------------------------------------------------------
   void _gestionarPosiciones(Cartera c, Map<String, Serie> series, DateTime ahora,
-      List<Aviso> nuevos) {
+      List<Aviso> nuevos, {bool sombra = false}) {
     final siguen = <Posicion>[];
-    for (final p in c.posiciones) {
+    for (final p in sombra ? c.posicionesSombra : c.posiciones) {
       if (p.enDolares && c.cambioUsd > 0) p.ultimoCambio = c.cambioUsd;
       final s = series[p.simbolo];
       if (s == null) {
@@ -346,6 +382,13 @@ class Motor {
         final completa = velaCompletaEn(mercado, v.fecha, ahora);
         p.ultimoPrecio = v.cierre;
 
+        // El día de una compra a mitad de sesión, el mínimo de antes de comprar
+        // no cuenta: solo un mínimo nuevo o el precio actual.
+        var minimo = v.minimo;
+        if (nueva && p.minimoEntrada != null && v.minimo >= p.minimoEntrada!) {
+          minimo = math.min(v.cierre, p.entrada);
+        }
+
         String? motivo;
         double precio = 0;
         if (!nueva && v.apertura <= p.stop) {
@@ -354,7 +397,7 @@ class Motor {
         } else if (!nueva && v.apertura >= p.objetivo) {
           motivo = 'hueco sobre el objetivo';
           precio = v.apertura;
-        } else if (v.minimo <= p.stop) {
+        } else if (minimo <= p.stop) {
           motivo = p.stop >= p.entrada ? 'stop en precio de entrada' : 'stop loss';
           precio = p.stop;
         } else if (!nueva && v.maximo >= p.objetivo) {
@@ -371,25 +414,31 @@ class Motor {
             final riesgo = p.entrada - p.stopInicial;
             if (v.cierre >= p.entrada + riesgo && p.stop < p.entrada) {
               p.stop = p.entrada;
-              _avisar(c, nuevos, 'info', 'Subo el stop de ${p.empresa}',
-                  'Ya gana más de lo que arriesgaba. Muevo el stop loss al precio de entrada '
-                      '(${fmtPrecio(p.entrada, moneda)}): esta operación ya no puede perder.');
+              if (!sombra) {
+                _avisar(c, nuevos, 'info', 'Subo el stop de ${p.empresa}',
+                    'Ya gana más de lo que arriesgaba. Muevo el stop loss al precio de entrada '
+                        '(${fmtPrecio(p.entrada, moneda)}): esta operación ya no puede perder.');
+              }
             }
           }
         }
         if (motivo != null) {
-          _cerrar(c, p, precio, v.fecha, motivo, series, nuevos);
+          _cerrar(c, p, precio, v.fecha, motivo, series, nuevos, sombra: sombra);
           cerrada = true;
           break;
         }
       }
       if (!cerrada) siguen.add(p);
     }
-    c.posiciones = siguen;
+    if (sombra) {
+      c.posicionesSombra = siguen;
+    } else {
+      c.posiciones = siguen;
+    }
   }
 
   void _cerrar(Cartera c, Posicion p, double precio, DateTime fecha, String motivo,
-      Map<String, Serie> series, List<Aviso> nuevos) {
+      Map<String, Serie> series, List<Aviso> nuevos, {bool sombra = false}) {
     final usd = p.enDolares;
     final cambio = usd ? _cambioEn(series, fecha, c) : 1.0;
     final comisionVenta = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
@@ -402,7 +451,7 @@ class Motor {
     final venta = precio * (1 - Riesgo.deslizamiento);
     final ingreso = p.acciones * venta * (1 - comisionVenta) / (cambio > 0 ? cambio : 1);
     final res = ingreso - p.coste;
-    c.caja += ingreso;
+    if (!sombra) c.caja += ingreso;
 
     // ¿Qué hizo el mercado (su índice) mientras tanto?
     double varIndice = 0;
@@ -444,18 +493,28 @@ class Motor {
       leccion: leccion,
       condiciones: p.condiciones,
       moneda: p.moneda,
+      intradia: p.intradia,
     );
-    c.operaciones.insert(0, op);
+    if (sombra) {
+      c.operacionesSombra.insert(0, op);
+      if (c.operacionesSombra.length > 500) c.operacionesSombra.removeLast();
+    } else {
+      c.operaciones.insert(0, op);
+    }
 
-    // Aprendizaje. Si el mercado entero cayó, el valor no tiene toda la culpa:
-    // se aprende la mitad.
+    // Aprendizaje (también de las simulaciones fuera de cartera: más datos,
+    // aprende antes). Si el mercado entero cayó, el valor no tiene toda la
+    // culpa: se aprende la mitad. El umbral solo se ajusta con la cartera.
     if (!sospechoso) {
       final r = varIndice <= -2 && res < 0 ? op.multiploR * 0.5 : op.multiploR;
       c.mediaR = Aprendizaje.aprender(
           pesos: c.pesos, condiciones: p.condiciones, multiploR: r, mediaR: c.mediaR);
-      final ultimas = c.operaciones.take(30).map((o) => o.multiploR).toList();
-      c.umbral = Aprendizaje.ajustarUmbral(c.umbral, ultimas);
+      if (!sombra) {
+        final ultimas = c.operaciones.take(30).map((o) => o.multiploR).toList();
+        c.umbral = Aprendizaje.ajustarUmbral(c.umbral, ultimas);
+      }
     }
+    if (sombra) return;
 
     _avisar(
         c,
@@ -465,6 +524,143 @@ class Motor {
         'Motivo: $motivo. Vendo ${p.acciones} acciones a ${fmtPrecio(venta, monedaDe(p.simbolo))}. '
             'Resultado: ${res >= 0 ? '+' : ''}${euros(res)} '
             '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}). $leccion');
+  }
+
+  // -------------------------------------------------------------------------
+  // 2 bis) Entradas a mitad de sesión: si un buen candidato mejora con fuerza
+  //        durante el día, se compra al precio del momento
+  // -------------------------------------------------------------------------
+
+  /// ¿Está la bolsa en la franja en la que se permiten entradas a mitad de
+  /// sesión? (desde 30 minutos después de abrir hasta 45 antes de cerrar)
+  static bool franjaIntradia(Mercado m, DateTime ahora) {
+    final h = horaMercado(m, ahora);
+    if (h.weekday > 5) return false;
+    final minuto = h.hour * 60 + h.minute;
+    final cierre = m == Mercado.espana ? 17 * 60 + 30 : 16 * 60;
+    return minuto >= minutoApertura(m) + 30 && minuto <= cierre - 45;
+  }
+
+  /// Candidatos a vigilar durante la sesión: los mejores del último análisis
+  /// que todavía no tengo ni voy a comprar.
+  List<String> vigiladosIntradia(Mercado m, Cartera c) {
+    final ranking = al.leerJson(archivoRanking(m));
+    final ocupados = {
+      ...c.posiciones.map((p) => p.simbolo),
+      ...c.ordenes.map((o) => o.simbolo),
+      ...c.posicionesSombra.map((p) => p.simbolo),
+      ...c.ordenesSombra.map((o) => o.simbolo),
+    };
+    return [
+      for (final e in ((ranking?['lista'] as List?) ?? const []))
+        if (!ocupados.contains((e as Map)['simbolo']) &&
+            ((e['punt'] as num?) ?? 0) >= c.umbral - 2)
+          e['simbolo'] as String
+    ].take(15).toList();
+  }
+
+  Future<void> _entradasIntradia(Mercado m, Cartera c, Map<String, Serie> series,
+      DateTime ahora, List<Aviso> nuevos) async {
+    if (!franjaIntradia(m, ahora)) return;
+    final h = horaMercado(m, ahora);
+    final hoy = DateTime(h.year, h.month, h.day);
+    final clave = '${hoy.year}-${hoy.month}-${hoy.day}|${m.name}';
+    var hechas = c.intradia[clave] ?? 0;
+    if (hechas >= 3) return;
+    final ranking = al.leerJson(archivoRanking(m));
+    final previos = <String, Map>{
+      for (final e in ((ranking?['lista'] as List?) ?? const []))
+        (e as Map)['simbolo'] as String: e
+    };
+    final indice = series[indiceDe(m)];
+    final bajista = indice != null && mercadoBajistaEn(indice, hoy);
+    final usd = m == Mercado.eeuu;
+    final moneda = usd ? r'$' : '€';
+
+    for (final simbolo in vigiladosIntradia(m, c)) {
+      final s = series[simbolo] ?? al.leerReciente(simbolo);
+      if (s == null || s.velas.length < 3) continue;
+      final i = s.velas.length - 1;
+      if (s.velas[i].fecha != hoy) continue; // aún no hay datos de hoy
+      final ind = Indicadores.de(s);
+      final cond = condicionesEn(s, ind, i, mercadoBajista: bajista);
+      if (cond == null) continue;
+      final antes = previos[simbolo];
+      final condAntes = (antes?['cond'] as Map?) ?? const {};
+      cond['noticias_positivas'] = condAntes['noticias_positivas'] == true;
+      cond['noticias_negativas'] = condAntes['noticias_negativas'] == true;
+      cond['dividendo_proximo'] = condAntes['dividendo_proximo'] == true;
+      final punt = puntuar(cond, c.pesos);
+      final precio = s.velas[i].cierre; // último precio conocido
+      // Más exigente que al cierre: tiene que superar el umbral con margen y subir en el día
+      if (punt < c.umbral + 0.5 || precio <= s.velas[i - 1].cierre) continue;
+      final atr = ind.atr14[i - 1];
+      if (atr == null || atr <= 0) continue;
+
+      final entrada = redondearPrecio(precio * (1 + Riesgo.deslizamiento), usd: usd);
+      final stop = redondearPrecio(entrada - Riesgo.multiplicadorAtrStop * atr, usd: usd);
+      final objetivo = redondearPrecio(
+          entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop),
+          usd: usd);
+      if (stop <= 0) continue;
+      final cambio = usd ? c.cambioUsd : 1.0;
+      if (cambio <= 0) continue;
+      final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
+      final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+      final enCartera = huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
+      final disponible =
+          enCartera ? math.min(c.importePorOperacion, c.caja) : c.importePorOperacion;
+      final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
+      if (acciones <= 0) continue;
+      final coste = acciones * entrada * (1 + comisionCompra) / cambio;
+      final puntAntes = (antes?['punt'] as num?)?.toDouble();
+      final posicion = Posicion(
+        simbolo: simbolo,
+        empresa: nombreDe(simbolo),
+        fechaSenal: hoy,
+        fechaEntrada: hoy,
+        entrada: entrada,
+        stopInicial: stop,
+        objetivo: objetivo,
+        coste: coste,
+        puntuacion: punt,
+        acciones: acciones,
+        condiciones: cond,
+        motivos: [
+          '+ Ha mejorado durante la sesión: ${punt.toStringAsFixed(1)} puntos'
+              '${puntAntes == null ? '' : ' (al cierre anterior tenía ${puntAntes.toStringAsFixed(1)})'}',
+          ...motivos(cond, c.pesos),
+        ],
+        stop: stop,
+        ultimoPrecio: precio,
+        moneda: usd ? 'USD' : 'EUR',
+        cambioEntrada: cambio,
+        ultimoCambio: cambio,
+        intradia: true,
+        minimoEntrada: s.velas[i].minimo,
+      );
+      hechas++;
+      c.intradia[clave] = hechas;
+      if (enCartera) {
+        c.caja -= coste;
+        c.posiciones.add(posicion);
+        _avisar(
+            c,
+            nuevos,
+            'compra',
+            'Compra a mitad de sesión: ${nombreDe(simbolo)}',
+            'Ha mejorado con fuerza durante el día (${punt.toStringAsFixed(1)} puntos'
+                '${puntAntes == null ? '' : ', ayer ${puntAntes.toStringAsFixed(1)}'}). '
+                'He comprado $acciones acciones al precio del momento, '
+                '${fmtPrecio(entrada, moneda)} (${euros(coste)}). '
+                'Stop loss ${fmtPrecio(stop, moneda)} (−${pct((entrada - stop) / entrada * 100)}). '
+                'Objetivo ${fmtPrecio(objetivo, moneda)} '
+                '(+${pct((objetivo - entrada) / entrada * 100)}).');
+      } else {
+        c.posicionesSombra.add(posicion); // cartera llena: se simula fuera
+      }
+      if (hechas >= 3) break;
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -705,6 +901,43 @@ class Motor {
               '${(mejor['punt'] as double).toStringAsFixed(1)} puntos. '
               'No operar también es una decisión.');
     }
+
+    // Simulaciones fuera de la cartera: otros candidatos cerca del umbral (o que
+    // no caben), con las mismas reglas. No usan el capital; sirven para aprender.
+    final ocupados = {
+      ...c.posiciones.map((p) => p.simbolo),
+      ...c.ordenes.map((o) => o.simbolo),
+      ...c.posicionesSombra.map((p) => p.simbolo),
+      ...c.ordenesSombra.map((o) => o.simbolo),
+    };
+    if (c.posicionesSombra.length < 40) {
+      final extra = analisis
+          .where((a) =>
+              (a['punt'] as double) >= c.umbral - 1.0 && !ocupados.contains(a['simbolo']))
+          .take(8);
+      for (final a in extra) {
+        final cierre = a['cierre'] as double;
+        final prevision = planOrden(cierre, a['atr'] as double, c.retroceso, usd: usd);
+        if (prevision.entrada <= 0 || prevision.stop <= 0) continue;
+        final cond = a['cond'] as Map<String, bool>;
+        c.ordenesSombra.add(Orden(
+          simbolo: a['simbolo'] as String,
+          empresa: a['empresa'] as String,
+          fechaSenal: fechaRef,
+          validaDesde: sesionDeLaOrden(mercado, fechaRef, ahora),
+          atr: a['atr'] as double,
+          puntuacion: a['punt'] as double,
+          precioReferencia: cierre,
+          entrada: prevision.entrada,
+          stop: prevision.stop,
+          objetivo: prevision.objetivo,
+          condiciones: cond,
+          motivos: motivos(cond, c.pesos),
+          tonoNoticias: (a['tono'] as double?) ?? 0,
+        ));
+      }
+    }
+
     if (mercado == Mercado.espana) {
       c.ultimaSenal = fechaRef;
     } else {

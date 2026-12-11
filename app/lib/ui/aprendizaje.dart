@@ -152,7 +152,8 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             const Text(
               'Cada condición suma o resta puntos. Después de cada operación, las condiciones '
               'que acompañaron a un buen resultado ganan peso y las que acompañaron a un mal '
-              'resultado lo pierden. "R" es el resultado medido en veces el riesgo asumido.',
+              'resultado lo pierden. También aprende de las simulaciones fuera de la cartera. '
+              '"R" es el resultado medido en veces el riesgo asumido.',
               style: TextStyle(fontSize: 12, color: gris),
             ),
           ]),

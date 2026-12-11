@@ -66,11 +66,22 @@ void main() {
     print('ÓRDENES: ${c.ordenes.map((o) => '${o.empresa} cierre ${o.precioReferencia} compra ${o.entrada} stop ${o.stop} objetivo ${o.objetivo}').toList()}');
     print('Cambio \$/€: ${c.cambioUsd} · caja ${c.caja} · capital ${c.capitalInicial}');
     print('Señal España ${c.ultimaSenal} · Señal EE. UU. ${c.ultimaSenalEeuu}');
+    print('FUERA DE CARTERA: órdenes ${c.ordenesSombra.map((o) => '${o.empresa} ${o.entrada}').toList()}');
+    print('  posiciones ${c.posicionesSombra.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()}');
+    print('  intradía ${c.intradia} · franja España ${Motor.franjaIntradia(Mercado.espana, DateTime.now())} '
+        '· franja EE. UU. ${Motor.franjaIntradia(Mercado.eeuu, DateTime.now())}');
+    print('  vigilados España ${motor.vigiladosIntradia(Mercado.espana, c)}');
 
     t = DateTime.now();
     final avisos2 = await motor.ciclo();
     print('SEGUNDO CICLO (como en segundo plano): ${DateTime.now().difference(t).inSeconds} s, '
         '${avisos2.length} avisos');
+    for (final a in avisos2) {
+      print('  - ${a.titulo}: ${a.texto.split('\n').first}');
+    }
+    final c2 = motor.cargarCartera();
+    print('  posiciones ${c2.posiciones.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()} '
+        '· fuera ${c2.posicionesSombra.length} · intradía ${c2.intradia}');
 
     for (final m in ['espana', 'eeuu']) {
       for (final desde in [1995, 2010]) {
