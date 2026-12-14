@@ -23,6 +23,9 @@ jobs:
         shell: bash
         env:
           SIMBOLOS: EAT.MC
+          # Sesión que Yahoo retira unas horas tras la medianoche (datos reales
+          # de Yahoo a las 23:42 del 14/12): fecha, apertura, máximo, mínimo, cierre, volumen
+          VELA_EXTRA: "2026-12-14,1.978,2.090,1.902,2.090,22933"
         run: |
           cd app
           flutter pub get > /dev/null

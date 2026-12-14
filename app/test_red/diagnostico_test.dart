@@ -46,6 +46,18 @@ void main() {
     final liquidezMin = liquidezMinimaPara(importe);
     for (final simbolo in simbolos) {
       final s = await descargarSerie(simbolo, dias: 420);
+      // Vela que Yahoo ha retirado temporalmente (solo para el primer símbolo)
+      final extra = Platform.environment['VELA_EXTRA'];
+      if (extra != null && extra.isNotEmpty && simbolo == simbolos.first) {
+        final p = extra.split(',');
+        final f = DateTime.parse(p[0]);
+        final fecha = DateTime(f.year, f.month, f.day);
+        if (s.ultima!.fecha.isBefore(fecha)) {
+          s.velas.add(Vela(fecha, double.parse(p[1]), double.parse(p[2]), double.parse(p[3]),
+              double.parse(p[4]), double.parse(p[5])));
+          print('(añadida a mano la sesión del ${_d(fecha)}, que Yahoo no da ahora mismo)');
+        }
+      }
       final ind = Indicadores.de(s);
       print('\n=== ${nombreDe(simbolo)} ($simbolo): ${s.velas.length} sesiones, '
           'dividendos recientes: ${s.dividendos.where((d) => d.fecha.year >= 2026).map((d) => '${_d(d.fecha)} ${d.importe}').toList()}');
