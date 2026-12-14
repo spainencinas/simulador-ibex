@@ -138,6 +138,8 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     final c = widget.cartera;
     final r = _resultado;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+      ..._diario(c),
+      ..._subidasFuertes(c),
       const Seccion('Cómo decido ahora'),
       Card(
         child: Padding(
@@ -160,14 +162,16 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
         ),
       ),
       for (final k in pesosIniciales.keys) _FilaPeso(k, pesosIniciales[k]!, c.pesos[k] ?? 0),
-      const Seccion('Entrenar con el histórico'),
+      const Seccion('Entrenar a mano (opcional)'),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text(
-              'Recorro el pasado día a día como si fuera en tiempo real: decido, compro, pongo el stop, '
-              'vendo y aprendo de cada operación. Al acabar puedes aplicar lo aprendido.',
+              'No hace falta pulsar nada: el entrenamiento se hace solo cada día. Aquí puedes '
+              'repetirlo a mano con otra bolsa o desde otro año para ver los resultados con detalle. '
+              'Recorro el pasado día a día como si fuera en tiempo real: decido, pongo la orden, '
+              'el stop, vendo y aprendo de cada operación.',
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 10),
@@ -223,6 +227,101 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
         ),
       ),
     ]);
+  }
+
+  String _fechaHora(num? ms) {
+    if (ms == null) return '';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+    return '${fmtFecha(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// Diario de aprendizaje: qué ha aprendido y cuándo.
+  List<Widget> _diario(Cartera c) {
+    final entreno = c.ultimoEntrenamiento;
+    return [
+      const Seccion('Diario de aprendizaje'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.autorenew, size: 18, color: verde),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                    entreno == null
+                        ? 'Aprendizaje automático activado. El primer repaso del histórico se '
+                            'hará en cuanto termine de descargar los datos.'
+                        : 'Aprendizaje automático activado. Último repaso del histórico: '
+                            '${_fechaHora(entreno.millisecondsSinceEpoch)}.',
+                    style: const TextStyle(fontSize: 13)),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            const Text(
+              'Aprendo solo, de tres formas: de cada operación que se cierra (de la cartera y '
+              'de las simulaciones), de si se cumplen mis previsiones de precio de compra, y '
+              'cada día, tras el cierre de Nueva York, repasando todo el histórico desde 2005 '
+              'con los datos nuevos.',
+              style: TextStyle(fontSize: 12, color: gris),
+            ),
+          ]),
+        ),
+      ),
+      if (c.diario.isEmpty)
+        const Vacio('Todavía no hay nada apuntado. Aparecerá tras el primer análisis.'),
+      for (final e in c.diario.take(25))
+        Card(
+          child: ExpansionTile(
+            shape: const Border(),
+            initiallyExpanded: identical(e, c.diario.first),
+            leading: Icon(
+                e['tipo'] == 'entrenamiento' ? Icons.school : Icons.lightbulb_outline,
+                color: e['tipo'] == 'entrenamiento' ? ambar : verde),
+            title: Text('${e['t']}', style: const TextStyle(fontSize: 14)),
+            subtitle: Text(_fechaHora(e['f'] as num?),
+                style: const TextStyle(fontSize: 11, color: gris)),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text('${e['x']}', style: const TextStyle(fontSize: 13))],
+          ),
+        ),
+    ];
+  }
+
+  /// Compras por subida fuerte: en prueba hasta que demuestren que funcionan.
+  List<Widget> _subidasFuertes(Cartera c) {
+    final ops = c.operacionesRuptura;
+    final abiertas = [...c.posiciones, ...c.posicionesSombra].where((p) => p.ruptura).length;
+    final media =
+        ops.isEmpty ? 0.0 : ops.map((o) => o.resultadoPct).reduce((a, b) => a + b) / ops.length;
+    final aciertos = ops.isEmpty ? 0.0 : ops.where((o) => o.acierto).length / ops.length * 100;
+    return [
+      const Seccion('Compras por subida fuerte'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Dato('Cerradas', '${ops.length}')),
+              Expanded(child: Dato('Aciertos', ops.isEmpty ? '—' : pct(aciertos))),
+              Expanded(
+                  child: Dato('Resultado medio', ops.isEmpty ? '—' : '${signo(media)}${pct(media)}',
+                      color: ops.isEmpty ? null : colorDe(media))),
+            ]),
+            const SizedBox(height: 10),
+            Text(
+                c.rupturasProbadas
+                    ? 'Activadas en la cartera: han dado resultado positivo en simulación.'
+                    : 'En prueba: cuando un valor sube un 3 % o más rompiendo el máximo de la '
+                        'víspera con volumen, lo compro en simulación ($abiertas abiertas ahora). '
+                        'Pasarán a la cartera cuando haya al menos 15 cerradas con resultado '
+                        'medio positivo.',
+                style: const TextStyle(fontSize: 12, color: gris)),
+          ]),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _funcionamiento() {

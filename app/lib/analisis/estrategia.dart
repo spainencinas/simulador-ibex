@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import '../datos/serie.dart';
 import 'indicadores.dart';
+import 'patrones.dart';
 
 /// Parámetros de gestión del riesgo
 class Riesgo {
@@ -32,6 +33,11 @@ const pesosIniciales = <String, double>{
   'bajo_mm200': -3.0,
   'demasiado_estirado': -1.5,
   'mercado_bajista': -2.0,
+  // Velas japonesas y patrones de precio
+  'vela_alcista': 1.0,
+  'vela_bajista': -1.5,
+  'ruptura_maximos': 1.0,
+  'cruce_dorado': 0.5,
   // Solo en tiempo real
   'noticias_positivas': 1.0,
   'noticias_negativas': -2.5,
@@ -52,14 +58,25 @@ const condicionesTecnicas = [
   'bajo_mm200',
   'demasiado_estirado',
   'mercado_bajista',
+  'vela_alcista',
+  'vela_bajista',
+  'ruptura_maximos',
+  'cruce_dorado',
 ];
 
 /// Filtros de calidad: un valor solo se puede comprar si cuesta al menos
-/// 0,20, se negocian al menos 50.000 (€ o $) al día de media y no ha tenido
-/// saltos de precio imposibles (más del 50 % en un día) en el último mes,
-/// que suelen ser errores de datos.
+/// 0,20, se negocia lo suficiente y no ha tenido saltos de precio imposibles
+/// (más del 50 % en un día) en el último mes, que suelen ser errores de datos.
 const precioMinimo = 0.20;
+
+/// Liquidez mínima por defecto (dinero negociado al día de media).
 const liquidezMinima = 50000.0;
+
+/// Liquidez mínima a la medida de las operaciones: que cada compra sea como
+/// mucho una décima parte de lo que se negocia en un día (y nunca menos de
+/// 15.000 al día).
+double liquidezMinimaPara(double importePorOperacion) =>
+    math.max(15000.0, importePorOperacion * 10);
 
 const descripcion = <String, String>{
   'tendencia_alcista': 'Tendencia de fondo alcista (sobre la media de 200 y subiendo)',
@@ -73,6 +90,10 @@ const descripcion = <String, String>{
   'bajo_mm200': 'Precio por debajo de la media de 200 días',
   'demasiado_estirado': 'Precio más de un 8 % sobre la media de 14',
   'mercado_bajista': 'Mercado bajista (el índice está bajo su media de 200 días)',
+  'vela_alcista': 'Vela de giro alcista (martillo, envolvente, estrella de la mañana...)',
+  'vela_bajista': 'Vela de giro bajista (envolvente bajista, estrella fugaz...)',
+  'ruptura_maximos': 'Rompe el máximo de las últimas 20 sesiones',
+  'cruce_dorado': 'Cruce dorado reciente (media de 50 sobre la de 200)',
   'noticias_positivas': 'Noticias recientes positivas',
   'noticias_negativas': 'Noticias recientes negativas',
   'dividendo_proximo': 'Dividendo atractivo en los próximos 15 días',
@@ -90,6 +111,10 @@ const nombreCorto = <String, String>{
   'bajo_mm200': 'Bajo media 200',
   'demasiado_estirado': 'Muy estirado',
   'mercado_bajista': 'Mercado bajista',
+  'vela_alcista': 'Vela alcista',
+  'vela_bajista': 'Vela bajista',
+  'ruptura_maximos': 'Ruptura de máximos',
+  'cruce_dorado': 'Cruce dorado',
   'noticias_positivas': 'Noticias +',
   'noticias_negativas': 'Noticias -',
   'dividendo_proximo': 'Dividendo próximo',
@@ -99,13 +124,13 @@ const nombreCorto = <String, String>{
 /// suficiente o si el valor no pasa los filtros de calidad.
 /// [mercadoBajista]: el índice de su bolsa está bajo su media de 200 días.
 Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i,
-    {bool mercadoBajista = false}) {
+    {bool mercadoBajista = false, double liquidezMin = liquidezMinima}) {
   if (i < 200 || ind.mm200[i] == null || ind.atr14[i] == null) return null;
   final v = s.velas;
   final c = v[i].cierre;
   if (c < precioMinimo) return null;
   final liquidez = ind.liquidez20[i];
-  if (liquidez == null || liquidez < liquidezMinima) return null;
+  if (liquidez == null || liquidez < liquidezMin) return null;
   for (var k = i - 29; k <= i; k++) {
     final anterior = v[k - 1].cierre;
     if (anterior <= 0) return null;
@@ -138,6 +163,17 @@ Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i,
     'bajo_mm200': c < ind.mm200[i]!,
     'demasiado_estirado': (ind.distMm14[i] ?? 0) > 0.08,
     'mercado_bajista': mercadoBajista,
+    ..._condicionesDePatrones(s, ind, i),
+  };
+}
+
+Map<String, bool> _condicionesDePatrones(Serie s, Indicadores ind, int i) {
+  final r = resumenPatrones(patronesEn(s, ind, i));
+  return {
+    'vela_alcista': r.velaAlcista,
+    'vela_bajista': r.velaBajista,
+    'ruptura_maximos': r.rupturaMaximos,
+    'cruce_dorado': r.cruceDorado,
   };
 }
 

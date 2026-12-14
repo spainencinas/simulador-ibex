@@ -102,6 +102,7 @@ class Posicion {
   final double cambioEntrada; // dólares por euro al comprar (1 si es en euros)
   double ultimoCambio; // dólares por euro ahora
   final bool intradia; // comprada a mitad de sesión
+  final bool ruptura; // compra por subida fuerte (ruptura con volumen)
   final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
 
   Posicion({
@@ -125,6 +126,7 @@ class Posicion {
     this.cambioEntrada = 1,
     this.ultimoCambio = 1,
     this.intradia = false,
+    this.ruptura = false,
     this.minimoEntrada,
   });
 
@@ -158,6 +160,7 @@ class Posicion {
         'cambioEntrada': cambioEntrada,
         'ultimoCambio': ultimoCambio,
         'intradia': intradia,
+        'ruptura': ruptura,
         'minimoEntrada': minimoEntrada,
       };
 
@@ -182,6 +185,7 @@ class Posicion {
         cambioEntrada: _d(j['cambioEntrada'] ?? 1),
         ultimoCambio: _d(j['ultimoCambio'] ?? 1),
         intradia: (j['intradia'] as bool?) ?? false,
+        ruptura: (j['ruptura'] as bool?) ?? false,
         minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
       );
 }
@@ -198,6 +202,7 @@ class Operacion {
   final Map<String, bool> condiciones;
   final String moneda;
   final bool intradia;
+  final bool ruptura;
 
   Operacion({
     required this.simbolo,
@@ -219,6 +224,7 @@ class Operacion {
     required this.condiciones,
     this.moneda = 'EUR',
     this.intradia = false,
+    this.ruptura = false,
   });
 
   bool get acierto => resultadoEur > 0;
@@ -247,6 +253,7 @@ class Operacion {
         'condiciones': condiciones,
         'moneda': moneda,
         'intradia': intradia,
+        'ruptura': ruptura,
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -269,6 +276,7 @@ class Operacion {
         condiciones: _cond(j['condiciones']),
         moneda: (j['moneda'] as String?) ?? 'EUR',
         intradia: (j['intradia'] as bool?) ?? false,
+        ruptura: (j['ruptura'] as bool?) ?? false,
       );
 }
 
@@ -309,6 +317,9 @@ class Cartera {
   List<Operacion> operacionesSombra;
   int sombraEjecutadas, sombraNoEjecutadas;
   Map<String, int> intradia; // entradas a mitad de sesión por día y bolsa
+  // Diario de aprendizaje: qué ha aprendido y cuándo ({f, tipo, t, x})
+  List<Map<String, dynamic>> diario;
+  DateTime? ultimoEntrenamiento; // último entrenamiento automático con el histórico
   DateTime? ultimaActualizacion;
   List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
 
@@ -336,6 +347,8 @@ class Cartera {
     this.sombraEjecutadas = 0,
     this.sombraNoEjecutadas = 0,
     Map<String, int>? intradia,
+    List<Map<String, dynamic>>? diario,
+    this.ultimoEntrenamiento,
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
   })  : caja = caja ?? capitalInicial,
@@ -346,9 +359,24 @@ class Cartera {
         posicionesSombra = posicionesSombra ?? [],
         operacionesSombra = operacionesSombra ?? [],
         intradia = intradia ?? {},
+        diario = diario ?? [],
         avisos = avisos ?? [],
         pesos = pesos ?? Map.of(pesosIniciales),
         evolucion = evolucion ?? [];
+
+  /// Operaciones cerradas por subida fuerte (en la cartera y simuladas).
+  List<Operacion> get operacionesRuptura =>
+      [...operaciones, ...operacionesSombra].where((o) => o.ruptura).toList();
+
+  /// Las compras por subida fuerte pasan a la cartera cuando han demostrado
+  /// que funcionan en simulación: al menos 15 cerradas y resultado medio
+  /// positivo (más de un 0,2 % por operación).
+  bool get rupturasProbadas {
+    final l = operacionesRuptura;
+    if (l.length < 15) return false;
+    final media = l.map((o) => o.resultadoPct).reduce((a, b) => a + b) / l.length;
+    return media > 0.2;
+  }
 
   double get valorPosiciones =>
       posiciones.fold(0.0, (a, p) => a + p.valorActual);
@@ -389,6 +417,17 @@ class Cartera {
     return null;
   }
 
+  /// Apunta algo en el diario de aprendizaje.
+  void anotar(String tipo, String titulo, String texto) {
+    diario.insert(0, {
+      'f': DateTime.now().millisecondsSinceEpoch,
+      'tipo': tipo,
+      't': titulo,
+      'x': texto,
+    });
+    if (diario.length > 150) diario.removeRange(150, diario.length);
+  }
+
   void avisar(String tipo, String titulo, String texto) {
     avisos.insert(0, Aviso(DateTime.now(), tipo, titulo, texto));
     if (avisos.length > 200) avisos.removeRange(200, avisos.length);
@@ -418,6 +457,8 @@ class Cartera {
         'sombraEjecutadas': sombraEjecutadas,
         'sombraNoEjecutadas': sombraNoEjecutadas,
         'intradia': intradia,
+        'diario': diario,
+        'ultimoEntrenamiento': ultimoEntrenamiento?.millisecondsSinceEpoch,
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
       };
@@ -454,6 +495,10 @@ class Cartera {
       sombraNoEjecutadas: ((j['sombraNoEjecutadas'] as num?) ?? 0).toInt(),
       intradia: ((j['intradia'] as Map?) ?? const {})
           .map((k, v) => MapEntry(k as String, (v as num).toInt())),
+      diario: ((j['diario'] as List?) ?? const [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList(),
+      ultimoEntrenamiento: _fn(j['ultimoEntrenamiento']),
       ultimaActualizacion: _fn(j['ultimaActualizacion']),
       evolucion: ((j['evolucion'] as List?) ?? const [])
           .map((e) => Map<String, dynamic>.from(e as Map))

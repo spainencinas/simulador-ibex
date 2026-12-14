@@ -20,3 +20,13 @@ Future<void> pedirSinRestriccionesBateria() async {
     await _canal.invokeMethod<bool>('pedirSinRestricciones');
   } catch (_) {}
 }
+
+const _sistema = MethodChannel('simulador/sistema');
+
+/// Abre la pantalla de ajustes de Android de esta app (para quitarle los
+/// límites de batería a mano).
+Future<void> abrirAjustesApp() async {
+  try {
+    await _sistema.invokeMethod<bool>('abrirAjustes');
+  } catch (_) {}
+}

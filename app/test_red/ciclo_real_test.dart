@@ -72,6 +72,22 @@ void main() {
         '· franja EE. UU. ${Motor.franjaIntradia(Mercado.eeuu, DateTime.now())}');
     print('  vigilados España ${motor.vigiladosIntradia(Mercado.espana, c)}');
 
+    for (final m in Mercado.values) {
+      final e = al.leerJson('escaneo_${m.name}');
+      print('ESCÁNER ${m.name}: ${e?['conclusion']}');
+      for (final f in ((e?['fuertes'] as List?) ?? []).take(8)) {
+        print('   * ${f['empresa']} +${(f['var'] as num).toStringAsFixed(1)} % · señal ${f['senal']} '
+            '${f['senal'] == true ? '' : '(${(f['motivos'] as List).join('; ')})'}');
+        print('       ${f['analisis']}');
+        print('       => ${f['conclusion']}');
+      }
+      print('   patrones alcistas ${((e?['patronesAlcistas'] as List?) ?? []).length} · '
+          'bajistas ${((e?['patronesBajistas'] as List?) ?? []).length} · caídas fuertes '
+          '${((e?['caidas'] as List?) ?? []).map((x) => '${x['empresa']} ${(x['var'] as num).toStringAsFixed(1)}').toList()}');
+    }
+    print('DIARIO: ${c.diario.map((d) => '${d['t']}: ${d['x']}').toList()}');
+    print('ERROR DEL ESCÁNER: ${al.leerJson('estado')?['errorEscaner']}');
+
     t = DateTime.now();
     final avisos2 = await motor.ciclo();
     print('SEGUNDO CICLO (como en segundo plano): ${DateTime.now().difference(t).inSeconds} s, '
@@ -83,8 +99,43 @@ void main() {
     print('  posiciones ${c2.posiciones.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()} '
         '· fuera ${c2.posicionesSombra.length} · intradía ${c2.intradia}');
 
+    // Entrenamiento automático (como lo hace la app cada día)
+    print('¿Entrenamiento pendiente? ${motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)}');
+    t = DateTime.now();
+    final aviso = await motor.entrenarAutomatico();
+    print('ENTRENAMIENTO AUTOMÁTICO (${DateTime.now().difference(t).inSeconds} s): ${aviso?.titulo}');
+    print(aviso?.texto);
+    final c3 = motor.cargarCartera();
+    print('  umbral ${c3.umbral} · retroceso ${c3.retroceso} · diario ${c3.diario.length} apuntes · '
+        'pendiente ahora: ${motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)}');
+    print('  pesos: ${c3.pesos.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+
+    // Prueba histórica de las compras por subida fuerte
     for (final m in ['espana', 'eeuu']) {
-      for (final desde in [1995, 2010]) {
+      for (final desde in [2005, 2015]) {
+        final r = probarSubidasFuertes({
+          'ruta': dir.path,
+          'anioDesde': desde,
+          'mercado': m,
+          'capital': 10000.0,
+          'importe': 2000.0,
+          'maxOps': 5,
+        });
+        if (r['error'] != null) {
+          print('SUBIDAS FUERTES $m desde $desde: ERROR ${r['error']}');
+          continue;
+        }
+        String n(String k) => (r[k] as num?)?.toStringAsFixed(2) ?? '-';
+        print('SUBIDAS FUERTES $m desde $desde: ${r['operaciones']} ops · aciertos ${n('aciertosPct')} % · '
+            'media ${n('mediaPct')} % · factor ${n('factorBeneficio')} · anual ${n('rentabilidadAnualPct')} % '
+            '(índice ${n('indiceAnualPct')} %) · caída máx ${n('caidaMaxPct')} % · '
+            'sobre media 200: ${r['sobreMedia200']} · bajo media 200: ${r['bajoMedia200']} · '
+            'errores de datos ${r['erroresDatos']}');
+      }
+    }
+
+    for (final m in ['espana', 'eeuu']) {
+      for (final desde in [2005]) {
         t = DateTime.now();
         final r = entrenarConHistorico({
           'ruta': dir.path,

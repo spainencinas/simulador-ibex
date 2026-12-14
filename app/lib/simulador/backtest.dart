@@ -17,6 +17,7 @@ library;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../analisis/escaneo.dart' show subidaFuerte;
 import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../datos/almacen.dart';
@@ -108,7 +109,8 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       mn[g] = v.minimo;
       ci[g] = v.cierre;
       atr[g] = ind.atr14[i] ?? double.nan;
-      final c = condicionesEn(serie, ind, i, mercadoBajista: bajista[g]);
+      final c = condicionesEn(serie, ind, i,
+          mercadoBajista: bajista[g], liquidezMin: liquidezMinimaPara(importe));
       if (c == null) continue;
       var m = 0;
       for (var b = 0; b < condicionesTecnicas.length; b++) {
@@ -355,5 +357,226 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       for (final e in mejores.reversed.take(5))
         {'simbolo': e.key, 'empresa': nombreDe(e.key), 'ops': e.value[0], 'resultado': e.value[2]}
     ],
+  };
+}
+
+
+/// Prueba histórica de las compras por subida fuerte: al cierre de un día en
+/// el que un valor sube un 3 % o más rompiendo el máximo de la víspera con
+/// volumen, se compra a ese cierre, con el mismo stop, objetivo y tiempo
+/// máximo que el resto de operaciones.
+Map<String, dynamic> probarSubidasFuertes(Map<String, dynamic> args) {
+  final ruta = args['ruta'] as String;
+  final desde = DateTime((args['anioDesde'] as int?) ?? 2005);
+  final capitalInicial = (args['capital'] as num?)?.toDouble() ?? 100000;
+  final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
+  final maxOps = (args['maxOps'] as int?) ?? 5;
+  final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
+  final almacen = Almacen(ruta);
+  final indice = almacen.leerSerieCompleta(indiceDe(mercado));
+  if (indice == null || indice.velas.length < 300) {
+    return {'error': 'Falta el histórico del ${nombreDe(indiceDe(mercado))}.'};
+  }
+  final calendario = [for (final v in indice.velas) v.fecha];
+  final nG = calendario.length;
+  final indiceGlobal = <int, int>{
+    for (var g = 0; g < nG; g++) calendario[g].millisecondsSinceEpoch: g
+  };
+  final liquidezMin = liquidezMinimaPara(importe);
+
+  final ap = <Float32List>[], mx = <Float32List>[], mn = <Float32List>[], ci = <Float32List>[];
+  final atr = <Float32List>[], senal = <Float32List>[];
+  final sobre200 = <Uint8List>[];
+  for (final s in valoresDe(mercado).keys) {
+    final serie = almacen.leerSerieCompleta(s);
+    if (serie == null || serie.velas.length < 260) continue;
+    final ind = Indicadores.de(serie);
+    final v = serie.velas;
+    final a = _vacia(nG), x = _vacia(nG), n = _vacia(nG), c = _vacia(nG);
+    final t = _vacia(nG), se = _vacia(nG);
+    final so = Uint8List(nG);
+    for (var i = 0; i < v.length; i++) {
+      final g = indiceGlobal[v[i].fecha.millisecondsSinceEpoch];
+      if (g == null) continue;
+      a[g] = v[i].apertura;
+      x[g] = v[i].maximo;
+      n[g] = v[i].minimo;
+      c[g] = v[i].cierre;
+      if (i < 31) continue;
+      final ant = v[i - 1];
+      final atrAnt = ind.atr14[i - 1];
+      if (atrAnt == null || atrAnt <= 0 || ant.cierre <= 0) continue;
+      final varDia = (v[i].cierre / ant.cierre - 1) * 100;
+      if (varDia < subidaFuerte || varDia > 25) continue;
+      if (v[i].cierre <= ant.maximo || v[i].cierre < precioMinimo) continue;
+      final liq = ind.liquidez20[i - 1];
+      if (liq == null || liq < liquidezMin) continue;
+      double vol = 0;
+      for (var k = i - 20; k < i; k++) {
+        vol += v[k].volumen;
+      }
+      vol /= 20;
+      if (vol <= 0 || v[i].volumen < 1.5 * vol) continue;
+      final rsi = ind.rsi14[i];
+      if (rsi != null && rsi > 80) continue;
+      final m14 = ind.mm14[i];
+      if (m14 != null && m14 > 0 && v[i].cierre / m14 - 1 > 0.15) continue;
+      // Saltos imposibles en el último mes: suelen ser errores de datos
+      var limpio = true;
+      for (var k = i - 29; k < i; k++) {
+        final previo = v[k - 1].cierre;
+        final r = previo > 0 ? v[k].cierre / previo : 9.0;
+        if (r > 1.5 || r < 0.5) limpio = false;
+      }
+      if (!limpio) continue;
+      se[g] = varDia;
+      t[g] = atrAnt;
+      final m200 = ind.mm200[i];
+      so[g] = m200 != null && v[i].cierre > m200 ? 1 : 0;
+    }
+    ap.add(a);
+    mx.add(x);
+    mn.add(n);
+    ci.add(c);
+    atr.add(t);
+    senal.add(se);
+    sobre200.add(so);
+  }
+  final nV = ci.length;
+  if (nV == 0) return {'error': 'No hay datos descargados.'};
+
+  var gInicio = 0;
+  while (gInicio < nG && calendario[gInicio].isBefore(desde)) {
+    gInicio++;
+  }
+  if (gInicio >= nG - 1) return {'error': 'No hay datos desde ese año.'};
+
+  double caja = capitalInicial;
+  var posiciones = <_Pos>[];
+  final ultimoCierre = Float64List(nV)..fillRange(0, nV, double.nan);
+  // Estadísticas por grupo: [0] bajo la media de 200, [1] sobre ella
+  final ops = [0, 0], aciertos = [0, 0];
+  final sumaPct = [0.0, 0.0];
+  double sumaGan = 0, sumaPer = 0;
+  double maxValor = capitalInicial, caidaMax = 0, valorFinal = capitalInicial;
+  var erroresDatos = 0;
+
+  void cerrar(_Pos p, double precioSalida) {
+    final sospechoso = Aprendizaje.resultadoSospechoso(p.entrada, precioSalida);
+    final precio = sospechoso ? p.entrada : precioSalida;
+    final venta = precio * (1 - Riesgo.deslizamiento);
+    final ingreso = p.acciones * venta * (1 - Riesgo.comision);
+    final res = ingreso - p.coste;
+    caja += ingreso;
+    if (sospechoso) {
+      erroresDatos++;
+      return;
+    }
+    final grupo = p.mascara;
+    ops[grupo]++;
+    sumaPct[grupo] += res / p.coste * 100;
+    if (res > 0) {
+      aciertos[grupo]++;
+      sumaGan += res;
+    } else {
+      sumaPer += res;
+    }
+  }
+
+  for (var g = gInicio; g < nG; g++) {
+    // 1) Gestión de las posiciones abiertas (compradas en cierres anteriores)
+    final siguen = <_Pos>[];
+    for (final p in posiciones) {
+      final k = p.valor;
+      final cierre = ci[k][g];
+      if (cierre.isNaN) {
+        siguen.add(p);
+        continue;
+      }
+      final apertura = ap[k][g], maximo = mx[k][g], minimo = mn[k][g];
+      p.sesiones++;
+      if (apertura <= p.stop) {
+        cerrar(p, apertura);
+      } else if (apertura >= p.objetivo) {
+        cerrar(p, apertura);
+      } else if (minimo <= p.stop) {
+        cerrar(p, p.stop);
+      } else if (maximo >= p.objetivo) {
+        cerrar(p, p.objetivo);
+      } else if (p.sesiones >= Riesgo.sesionesMaximas) {
+        cerrar(p, cierre);
+      } else {
+        final riesgo = p.entrada - p.stopInicial;
+        if (cierre >= p.entrada + riesgo && p.stop < p.entrada) p.stop = p.entrada;
+        siguen.add(p);
+      }
+    }
+    posiciones = siguen;
+
+    // 2) Subidas fuertes de hoy: se compra al cierre
+    final cand = <List<num>>[];
+    for (var k = 0; k < nV; k++) {
+      final cierre = ci[k][g];
+      if (cierre.isNaN) continue;
+      ultimoCierre[k] = cierre;
+      final sv = senal[k][g];
+      if (sv.isNaN) continue;
+      if (posiciones.every((p) => p.valor != k)) cand.add([sv, k]);
+    }
+    if (cand.isNotEmpty && posiciones.length < maxOps) {
+      cand.sort((a, b) => b[0].compareTo(a[0]));
+      for (final c in cand.take(maxOps - posiciones.length)) {
+        final k = c[1].toInt();
+        final entrada = ci[k][g] * (1 + Riesgo.deslizamiento);
+        final acciones =
+            (math.min(importe, caja) / (entrada * (1 + Riesgo.comision))).floor();
+        if (acciones <= 0) continue;
+        final coste = acciones * entrada * (1 + Riesgo.comision);
+        final stop = entrada - Riesgo.multiplicadorAtrStop * atr[k][g];
+        if (stop <= 0) continue;
+        caja -= coste;
+        posiciones.add(_Pos(k, sobre200[k][g], entrada, stop,
+            entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop), coste, acciones));
+      }
+    }
+
+    // 3) Valor de la cartera
+    var valor = caja;
+    for (final p in posiciones) {
+      final u = ultimoCierre[p.valor];
+      valor += p.acciones * (u.isNaN ? p.entrada : u);
+    }
+    valorFinal = valor;
+    if (valor > maxValor) maxValor = valor;
+    final caida = valor / maxValor - 1;
+    if (caida < caidaMax) caidaMax = caida;
+  }
+
+  final anos = math.max(calendario.last.difference(calendario[gInicio]).inDays / 365.25, 0.1);
+  final total = valorFinal / capitalInicial - 1;
+  final cierreIni = indice.velas[gInicio].cierre, cierreFin = indice.velas[nG - 1].cierre;
+  final indicePct = cierreIni > 0 ? cierreFin / cierreIni - 1 : 0.0;
+  Map<String, dynamic> grupo(int i) => {
+        'operaciones': ops[i],
+        'aciertosPct': ops[i] == 0 ? 0.0 : aciertos[i] / ops[i] * 100,
+        'mediaPct': ops[i] == 0 ? 0.0 : sumaPct[i] / ops[i],
+      };
+  final n = ops[0] + ops[1];
+  return {
+    'mercado': mercado == Mercado.eeuu ? 'eeuu' : 'espana',
+    'indice': nombreDe(indiceDe(mercado)),
+    'desde': calendario[gInicio].millisecondsSinceEpoch,
+    'hasta': calendario.last.millisecondsSinceEpoch,
+    'valores': nV,
+    'operaciones': n,
+    'aciertosPct': n == 0 ? 0.0 : (aciertos[0] + aciertos[1]) / n * 100,
+    'mediaPct': n == 0 ? 0.0 : (sumaPct[0] + sumaPct[1]) / n,
+    'factorBeneficio': sumaPer < 0 ? sumaGan / -sumaPer : null,
+    'rentabilidadAnualPct': (math.pow(1 + total, 1 / anos) - 1) * 100,
+    'caidaMaxPct': caidaMax * 100,
+    'indiceAnualPct': (math.pow(1 + indicePct, 1 / anos) - 1) * 100,
+    'sobreMedia200': grupo(1),
+    'bajoMedia200': grupo(0),
+    'erroresDatos': erroresDatos,
   };
 }

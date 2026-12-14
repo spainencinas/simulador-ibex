@@ -49,6 +49,23 @@ class Aprendizaje {
   static double ajustarRetroceso(double retroceso, {required bool ejecutada}) =>
       (ejecutada ? retroceso + 0.01 : retroceso - 0.02).clamp(0.0, 0.75).toDouble();
 
+  /// Describe en palabras los cambios de peso más importantes.
+  static List<String> cambiosDePesos(Map<String, double> antes, Map<String, double> despues,
+      {double minimo = 0.005, int maximo = 5}) {
+    final difs = <MapEntry<String, double>>[];
+    for (final k in despues.keys) {
+      final d = (despues[k] ?? 0) - (antes[k] ?? 0);
+      if (d.abs() >= minimo) difs.add(MapEntry(k, d));
+    }
+    difs.sort((a, b) => b.value.abs().compareTo(a.value.abs()));
+    String num(double x) => x.toStringAsFixed(2).replaceAll('.', ',');
+    return [
+      for (final e in difs.take(maximo))
+        '${e.value > 0 ? 'Más' : 'Menos'} peso a «${nombreCorto[e.key] ?? e.key}»: '
+            '${num(antes[e.key] ?? 0)} → ${num(despues[e.key] ?? 0)}'
+    ];
+  }
+
   /// Un resultado imposible (multiplicar o dividir el precio por 3 en pocos
   /// días) es casi siempre un error de datos: no se aprende de él.
   static bool resultadoSospechoso(double entrada, double salida) {

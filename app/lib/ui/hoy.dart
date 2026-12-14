@@ -15,6 +15,7 @@ class PantallaHoy extends StatelessWidget {
   final String progreso;
   final Future<void> Function() alActualizar;
   final Future<void> Function() alPedirBateria;
+  final Future<void> Function() alAbrirAjustes;
   final VoidCallback alConfigurar;
 
   const PantallaHoy({
@@ -26,6 +27,7 @@ class PantallaHoy extends StatelessWidget {
     required this.bateriaLibre,
     required this.alActualizar,
     required this.alPedirBateria,
+    required this.alAbrirAjustes,
     required this.alConfigurar,
   });
 
@@ -39,7 +41,9 @@ class PantallaHoy extends StatelessWidget {
         children: [
           _cabecera(context),
           _estado(context),
+          _actividad(context),
           if (!bateriaLibre) _avisoBateria(context),
+          if (bateriaLibre && _fondoParado) _avisoFondoParado(context),
           const Seccion('Órdenes de compra para la próxima sesión'),
           if (c.ordenes.isEmpty)
             const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y fijo los precios de compra.'),
@@ -136,10 +140,6 @@ class PantallaHoy extends StatelessWidget {
 
   Widget _estado(BuildContext context) {
     final ult = cartera.ultimaActualizacion;
-    final fondo = almacen.leerJson('fondo');
-    final ultFondo = fondo?['ultima'] == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch((fondo!['ultima'] as num).toInt());
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
       child: Row(children: [
@@ -149,18 +149,10 @@ class PantallaHoy extends StatelessWidget {
           Expanded(child: Text(progreso, style: const TextStyle(color: gris, fontSize: 12))),
         ] else
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                ult == null ? 'Sin datos todavía' : 'Actualizado ${_cuando(ult)}',
-                style: const TextStyle(color: gris, fontSize: 12),
-              ),
-              Text(
-                ultFondo == null
-                    ? 'El análisis automático empezará en unos minutos'
-                    : 'Análisis automático: ${_cuando(ultFondo)}',
-                style: const TextStyle(color: gris, fontSize: 11),
-              ),
-            ]),
+            child: Text(
+              ult == null ? 'Sin datos todavía' : 'Último análisis: ${_cuando(ult)}',
+              style: const TextStyle(color: gris, fontSize: 12),
+            ),
           ),
         IconButton(
           onPressed: ocupado ? null : alConfigurar,
@@ -173,6 +165,133 @@ class PantallaHoy extends StatelessWidget {
           tooltip: 'Actualizar',
         ),
       ]),
+    );
+  }
+
+  DateTime? _fecha(num? ms) => ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+
+  /// Último análisis hecho con la app cerrada.
+  DateTime? get _ultimoFondo => _fecha(almacen.leerJson('fondo')?['ultima'] as num?);
+
+  /// ¿Android no está dejando trabajar a la app con la app cerrada? Se mira
+  /// solo en horario de bolsa y cuando la app lleva al menos un día en uso.
+  bool get _fondoParado {
+    final ahora = DateTime.now();
+    final m = horaMadrid(ahora);
+    final minutos = m.hour * 60 + m.minute;
+    if (m.weekday > 5 || minutos < 9 * 60 + 30 || minutos > 23 * 60) return false;
+    if (cartera.evolucion.isEmpty) return false;
+    final primerDia = _fecha(cartera.evolucion.first['f'] as num?);
+    if (primerDia == null || ahora.difference(primerDia).inHours < 30) return false;
+    final ult = _ultimoFondo;
+    return ult == null || ahora.difference(ult).inMinutes > 120;
+  }
+
+  /// Qué está haciendo la app: análisis, escáner y aprendizaje.
+  Widget _actividad(BuildContext context) {
+    final estado = almacen.leerJson('estado');
+    final fondo = almacen.leerJson('fondo');
+    final escEs = _fecha(estado?['escaneo_espana'] as num?);
+    final escUs = _fecha(estado?['escaneo_eeuu'] as num?);
+    final ultFondo = _fecha(fondo?['ultima'] as num?);
+    final m = horaMadrid(DateTime.now());
+    final hoy = '${m.year}-${m.month}-${m.day}';
+    final vecesHoy = fondo?['dia'] == hoy ? ((fondo?['hoy'] as num?) ?? 0).toInt() : 0;
+    final ultimoDiario = cartera.diario.isEmpty ? null : cartera.diario.first;
+    final entreno = cartera.ultimoEntrenamiento;
+
+    Widget fila(IconData icono, String titulo, String texto, {Color? color}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icono, size: 16, color: color ?? gris),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(titulo, style: const TextStyle(fontSize: 11, color: gris)),
+                Text(texto, style: const TextStyle(fontSize: 13)),
+              ]),
+            ),
+          ]),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.circle, size: 10, color: ocupado ? ambar : verde),
+            const SizedBox(width: 8),
+            Text(ocupado ? 'Analizando ahora' : 'Actividad del simulador',
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+          const SizedBox(height: 6),
+          fila(
+              Icons.radar,
+              'Escáner del mercado (velas, patrones y subidas fuertes)',
+              escEs == null && escUs == null
+                  ? 'Todavía no ha escaneado. Lo hace al actualizar y con la bolsa abierta.'
+                  : [
+                      if (escEs != null) 'Bolsa española: ${_cuando(escEs)}',
+                      if (escUs != null) 'Nasdaq: ${_cuando(escUs)}',
+                    ].join(' · ')),
+          fila(
+              Icons.psychology,
+              'Aprendizaje',
+              ultimoDiario == null
+                  ? 'Todavía no ha aprendido nada: lo hará tras el primer análisis.'
+                  : '${ultimoDiario['t']} (${_cuando(_fecha(ultimoDiario['f'] as num?)!)})'
+                      '${entreno == null ? '' : '. Último repaso del histórico: ${_cuando(entreno)}'}',
+              color: verde),
+          fila(
+              Icons.nightlight_round,
+              'Con la app cerrada',
+              ultFondo == null
+                  ? 'Todavía no ha hecho ningún análisis con la app cerrada.'
+                  : 'Último análisis: ${_cuando(ultFondo)}. Hoy lleva $vecesHoy.',
+              color: _fondoParado ? rojo : null),
+          const SizedBox(height: 2),
+          const Text(
+              'Con la app abierta analiza cada 5 minutos; cerrada, cada 20 minutos más o menos '
+              '(Android no permite más frecuencia).',
+              style: TextStyle(fontSize: 11, color: gris)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _avisoFondoParado(BuildContext context) {
+    final ult = _ultimoFondo;
+    return Card(
+      color: const Color(0xFF3A1E1E),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.warning_amber, color: rojo),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text('Android está durmiendo la app cuando la cierras',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(
+              '${ult == null ? 'Todavía no ha podido analizar con la app cerrada' : 'El último análisis con la app cerrada fue ${_cuando(ult)}'}. '
+              'En muchos móviles (sobre todo Samsung) hay que quitarle el límite de batería a mano:\n'
+              '1. Pulsa «Abrir ajustes de la app».\n'
+              '2. Entra en «Batería».\n'
+              '3. Elige «No restringido».\n'
+              'Y en Ajustes > Batería > Límites de uso en segundo plano, comprueba que '
+              'Simulador IBEX no está entre las aplicaciones en suspensión.',
+              style: const TextStyle(fontSize: 13)),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+                onPressed: alAbrirAjustes, child: const Text('Abrir ajustes de la app')),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -309,6 +428,8 @@ class _FilaAviso extends StatelessWidget {
     final (IconData icono, Color color) = switch (a.tipo) {
       'plan' => (Icons.event_note, ambar),
       'compra' => (Icons.shopping_cart, verde),
+      'escaneo' => (Icons.radar, ambar),
+      'aprendizaje' => (Icons.psychology, verde),
       'venta' => (Icons.trending_up, verde),
       'stop' => (Icons.trending_down, rojo),
       _ => (Icons.info_outline, gris),

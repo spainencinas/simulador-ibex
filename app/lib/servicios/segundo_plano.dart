@@ -38,14 +38,25 @@ void despachador() {
     Almacen? al;
     try {
       al = await Almacen.abrir();
-      final avisos = await Motor(al).ciclo();
+      final motor = Motor(al);
+      final avisos = await motor.ciclo();
       final estado = al.leerJson('fondo') ?? <String, dynamic>{};
+      final dia = '${madrid.year}-${madrid.month}-${madrid.day}';
+      estado['hoy'] = estado['dia'] == dia ? ((estado['hoy'] as num?) ?? 0) + 1 : 1;
+      estado['dia'] = dia;
       estado['ultima'] = ahora.millisecondsSinceEpoch;
       estado['duracionSeg'] = DateTime.now().difference(ahora).inSeconds;
       estado['ejecuciones'] = ((estado['ejecuciones'] as num?) ?? 0) + 1;
       estado.remove('error');
       al.guardarJson('fondo', estado);
       await notificar(avisos);
+
+      // Una vez al día, tras el cierre de Nueva York, repasa el histórico y
+      // ajusta sus reglas sin que haya que pulsar nada.
+      if (motor.entrenamientoPendiente(DateTime.now())) {
+        final aviso = await motor.entrenarAutomatico();
+        if (aviso != null) await notificar([aviso]);
+      }
     } catch (e) {
       try {
         final estado = al?.leerJson('fondo') ?? <String, dynamic>{};

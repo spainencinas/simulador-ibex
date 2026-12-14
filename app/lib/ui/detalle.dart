@@ -5,6 +5,7 @@ import '../analisis/dividendos.dart';
 import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../analisis/noticias.dart';
+import '../analisis/patrones.dart';
 import '../datos/almacen.dart';
 import '../datos/serie.dart';
 import '../datos/valores.dart';
@@ -53,9 +54,11 @@ class PantallaDetalle extends StatelessWidget {
     final pesos = cartera?.pesos ?? pesosIniciales;
     final indice = almacen.leerReciente(indiceDe(mercadoDeSimbolo(simbolo)));
     final cond = condicionesEn(serie, ind, i,
-        mercadoBajista: indice != null && mercadoBajistaEn(indice, ult.fecha));
+        mercadoBajista: indice != null && mercadoBajistaEn(indice, ult.fecha),
+        liquidezMin: liquidezMinimaPara(cartera?.importePorOperacion ?? 10000));
     final punt = cond == null ? null : puntuar(cond, pesos);
     final div = infoDividendo(serie);
+    final patrones = patronesEn(serie, ind, i);
     final atr = ind.atr14[i];
     final plan = atr == null
         ? null
@@ -107,6 +110,21 @@ class PantallaDetalle extends StatelessWidget {
             ]),
           ),
         ),
+        const Seccion('Velas y patrones de la última sesión'),
+        if (patrones.isEmpty) const Vacio('Ningún patrón de velas claro.'),
+        for (final pt in patrones)
+          ListTile(
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            leading: Icon(
+                pt.neutral
+                    ? Icons.remove
+                    : (pt.alcista ? Icons.arrow_upward : Icons.arrow_downward),
+                size: 18,
+                color: pt.neutral ? gris : (pt.alcista ? verde : rojo)),
+            title: Text(pt.nombre, style: const TextStyle(fontSize: 14)),
+            subtitle: Text(pt.explicacion, style: const TextStyle(fontSize: 12, color: gris)),
+          ),
         if (cond != null) ...[
           Seccion('Puntuación ${punt!.toStringAsFixed(1)} · umbral ${(cartera?.umbral ?? umbralInicial).toStringAsFixed(1)}'),
           Padding(

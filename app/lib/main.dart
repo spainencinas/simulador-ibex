@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'datos/almacen.dart';
@@ -12,7 +14,7 @@ import 'ui/aprendizaje.dart';
 import 'ui/configuracion.dart';
 import 'ui/historial.dart';
 import 'ui/hoy.dart';
-import 'ui/oportunidades.dart';
+import 'ui/mercado.dart';
 import 'ui/simulaciones.dart';
 
 Future<void> main() async {
@@ -67,28 +69,49 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   String _progreso = '';
   int _pestana = 0;
   DateTime? _ultimaComprobacion;
+  Timer? _reloj;
+  bool _enPrimerPlano = true;
+  bool _arrancado = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _arrancar();
+    // Con la app abierta, vuelve a analizar cada 5 minutos sin pulsar nada
+    _reloj = Timer.periodic(const Duration(minutes: 5), (_) => _analizarSiToca());
   }
 
   @override
   void dispose() {
+    _reloj?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  /// Al volver a la app se recarga lo que haya hecho el análisis en segundo plano.
+  /// Al volver a la app se recarga lo que haya hecho el análisis en segundo
+  /// plano y, si hace un rato del último análisis, se lanza otro.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _enPrimerPlano = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
       recargar();
       _comprobarBateria();
       _comprobarActualizacion();
+      _analizarSiToca();
     }
+  }
+
+  void _analizarSiToca() {
+    if (!_arrancado || !_enPrimerPlano || _ocupado || !mounted) return;
+    final motor = _motor;
+    if (motor == null || motor.al.ocupado) return;
+    final ult = motor.cargarCartera().ultimaActualizacion;
+    if (ult != null && DateTime.now().difference(ult).inMinutes < 4) {
+      recargar();
+      return;
+    }
+    actualizar(manual: false, silencioso: true);
   }
 
   /// Al abrir la app (y al volver a ella, como mucho cada 6 horas) mira si hay
@@ -150,32 +173,43 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         recargar();
       }
       await actualizar();
-    } else if (DateTime.now().difference(ult).inMinutes > 20 && !al.ocupado) {
-      await actualizar(manual: false);
+    } else if (DateTime.now().difference(ult).inMinutes >= 4 && !al.ocupado) {
+      await actualizar(manual: false, silencioso: true);
     }
+    _arrancado = true;
   }
 
-  Future<void> actualizar({bool manual = true}) async {
+  /// Un análisis completo. [manual] = lo ha pedido el usuario (descarga todo).
+  /// [silencioso] = automático: no muestra mensajes de error.
+  Future<void> actualizar({bool manual = true, bool silencioso = false}) async {
     final motor = _motor;
     if (motor == null || _ocupado) return;
     if (motor.al.ocupado) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('El análisis en segundo plano está trabajando. Prueba en un momento.')));
+      if (!silencioso && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('El análisis en segundo plano está trabajando. Prueba en un momento.')));
+      }
       return;
     }
     setState(() {
       _ocupado = true;
       _progreso = 'Preparando...';
     });
+    void progreso(String m) {
+      if (mounted) setState(() => _progreso = m);
+    }
+
     try {
-      final avisos = await motor.ciclo(
-          manual: manual,
-          progreso: (m) {
-            if (mounted) setState(() => _progreso = m);
-          });
+      final avisos = await motor.ciclo(manual: manual, progreso: progreso);
       await notificar(avisos);
+      // Aprendizaje automático: si lleva más de 12 horas sin repasar el
+      // histórico, lo hace ahora y aplica lo aprendido.
+      if (motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)) {
+        final aviso = await motor.entrenarAutomatico(progreso: progreso);
+        if (aviso != null) await notificar([aviso]);
+      }
     } catch (e) {
-      if (mounted) {
+      if (mounted && !silencioso) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('No se pudo actualizar: $e')));
       }
@@ -212,13 +246,16 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         alPedirBateria: () async {
           await pedirSinRestriccionesBateria();
         },
+        alAbrirAjustes: () async {
+          await abrirAjustesApp();
+        },
         alConfigurar: () async {
           await Navigator.of(context).push(MaterialPageRoute<bool>(
               builder: (_) => PantallaConfiguracion(motor: _motor!)));
           recargar();
         },
       ),
-      PantallaOportunidades(almacen: al, cartera: c),
+      PantallaMercado(almacen: al, cartera: c),
       PantallaSimulaciones(cartera: c, almacen: al),
       PantallaHistorial(cartera: c),
       PantallaAprendizaje(almacen: al, motor: _motor!, cartera: c, alCambiar: recargar),
@@ -250,8 +287,8 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
               NavigationDestination(
                   icon: Icon(Icons.radar_outlined),
                   selectedIcon: Icon(Icons.radar),
-                  label: 'Ranking',
-                  tooltip: 'Oportunidades: ranking de todos los valores'),
+                  label: 'Mercado',
+                  tooltip: 'Escáner del mercado con conclusiones y ranking de valores'),
               NavigationDestination(
                   icon: Icon(Icons.science_outlined),
                   selectedIcon: Icon(Icons.science),
