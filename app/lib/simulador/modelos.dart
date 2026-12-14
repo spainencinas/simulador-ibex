@@ -368,14 +368,18 @@ class Cartera {
   List<Operacion> get operacionesRuptura =>
       [...operaciones, ...operacionesSombra].where((o) => o.ruptura).toList();
 
+  /// Las de una bolsa ([eeuu] = Nasdaq; si no, bolsa española).
+  List<Operacion> operacionesRupturaEn(bool eeuu) =>
+      operacionesRuptura.where((o) => (o.moneda == 'USD') == eeuu).toList();
+
   /// Las compras por subida fuerte pasan a la cartera cuando han demostrado
-  /// que funcionan en simulación: al menos 15 cerradas y resultado medio
-  /// positivo (más de un 0,2 % por operación).
-  bool get rupturasProbadas {
-    final l = operacionesRuptura;
-    if (l.length < 15) return false;
+  /// que funcionan en simulación en esa bolsa: al menos 20 cerradas y
+  /// resultado medio positivo (más de un 0,3 % por operación).
+  bool rupturasProbadasEn(bool eeuu) {
+    final l = operacionesRupturaEn(eeuu);
+    if (l.length < 20) return false;
     final media = l.map((o) => o.resultadoPct).reduce((a, b) => a + b) / l.length;
-    return media > 0.2;
+    return media > 0.3;
   }
 
   double get valorPosiciones =>

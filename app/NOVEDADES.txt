@@ -1,0 +1,7 @@
+Versión 0.6.1
+
+- Escáner del mercado: con la bolsa abierta revisa todos los valores (velas, patrones, volumen) y avisa de los que suben un 3 % o más, con su análisis, su conclusión y si los compraría. Está en la pestaña Mercado.
+- Aprende sola: cada día repasa el histórico y ajusta sus reglas sin pulsar nada. En Aprender hay un diario con lo que ha aprendido.
+- Compras por subida fuerte: se prueban en simulación y cada una lleva su dato histórico. Solo pasan a la cartera si la regla funciona.
+- En Hoy, un recuadro de actividad con lo último que ha hecho. Con la app abierta analiza cada 5 minutos.
+- Valores pequeños como AmRest ya entran en el análisis.

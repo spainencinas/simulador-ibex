@@ -191,6 +191,7 @@ Map<String, dynamic> escanearBolsa({
       'maximoAyer': ant.maximo,
       'volRel': volRel,
       'rsi': rsi,
+      'sobreMedia200': mm200 != null && v.cierre > mm200,
       'atr': atr,
       'patrones': patrones.map((p) => p.nombre).toList(),
       'analisis': analisis.toString(),

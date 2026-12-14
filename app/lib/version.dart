@@ -1,3 +1,3 @@
 /// Generado al compilar a partir de pubspec.yaml.
-const versionApp = '0.6.0';
-const compilacionApp = 11;
+const versionApp = '0.6.1';
+const compilacionApp = 12;

@@ -97,9 +97,8 @@ jobs:
           cp app/build/app/outputs/flutter-apk/app-release.apk simulador-ibex.apk
           VERSION=$(grep '^version:' app/pubspec.yaml | sed 's/version: //; s/+.*//')
           COMPILACION=$(grep '^version:' app/pubspec.yaml | sed 's/.*+//')
-          # Las novedades que verá la app salen del mensaje del último cambio
-          git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' \
-            | sed 's/ *\[prueba\]//' > novedades.txt
+          # Las novedades que enseña la app al ofrecer la actualización
+          cp app/NOVEDADES.txt novedades.txt
           gh release delete ultima --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create ultima simulador-ibex.apk --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

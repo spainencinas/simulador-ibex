@@ -142,6 +142,10 @@ class _Escaner extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: f['senal'] == true ? ambar : null)),
+              if (f['historico'] != null) ...[
+                const SizedBox(height: 6),
+                Text('${f['historico']}', style: const TextStyle(fontSize: 12)),
+              ],
               const SizedBox(height: 4),
               Text(
                   'Precio ${fmtPrecio((f['cierre'] as num).toDouble(), moneda)} · '

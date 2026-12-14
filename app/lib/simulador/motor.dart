@@ -35,6 +35,10 @@ typedef Progreso = void Function(String mensaje);
 Future<Map<String, dynamic>> ejecutarEntrenamiento(Map<String, dynamic> args) =>
     Isolate.run(() => entrenarConHistorico(args));
 
+/// Ejecuta la prueba histórica de las compras por subida fuerte en un hilo aparte.
+Future<Map<String, dynamic>> ejecutarPruebaSubidas(Map<String, dynamic> args) =>
+    Isolate.run(() => probarSubidasFuertes(args));
+
 class Motor {
   final Almacen al;
   Motor(this.al);
@@ -116,6 +120,12 @@ class Motor {
           if (rec != null && completas >= maxCompletas) continue;
           final total = await descargarSerie(s, completo: true);
           if (total.velas.isEmpty) throw Exception('sin datos');
+          // Yahoo retira la última sesión de las bolsas europeas durante unas horas
+          // tras la medianoche: se conservan las velas más recientes que ya teníamos.
+          if (rec != null && rec.velas.isNotEmpty) {
+            final ultima = total.velas.last.fecha;
+            total.velas.addAll(rec.velas.where((v) => v.fecha.isAfter(ultima)));
+          }
           al.guardarSerie(total);
           completas++;
         }
@@ -764,6 +774,7 @@ class Motor {
     }
     for (final f in fuertes) {
       f['decision'] ??= 'No compro: ${((f['motivos'] as List?) ?? const ['no cumple las reglas']).join('; ')}.';
+      if (f['senal'] == true) f['historico'] = _historicoSubidas(m, f['sobreMedia200'] == true);
     }
     al.guardarJson('escaneo_${m.name}', r);
 
@@ -804,6 +815,25 @@ class Motor {
     al.guardarJson('avisados', avisados);
   }
 
+  Map? _pruebaSubidas(Mercado m) =>
+      (al.leerJson('entrenamiento_auto')?['subidasFuertes'] as Map?)?[m.name] as Map?;
+
+  /// ¿Comprar subidas fuertes ha dado resultado positivo en el histórico de esa bolsa?
+  bool _historicoFavorable(Mercado m) =>
+      (((_pruebaSubidas(m)?['mediaPct']) as num?) ?? -1) > 0;
+
+  /// Frase con el resultado histórico de comprar subidas fuertes en esa bolsa.
+  String? _historicoSubidas(Mercado m, bool sobreMedia200) {
+    final g = _pruebaSubidas(m)?[sobreMedia200 ? 'sobreMedia200' : 'bajoMedia200'] as Map?;
+    if (g == null || ((g['operaciones'] as num?) ?? 0) < 30) return null;
+    final media = (g['mediaPct'] as num).toDouble();
+    return 'Dato histórico: desde 2005, comprar en esta bolsa subidas así '
+        '(${sobreMedia200 ? 'por encima' : 'por debajo'} de la media de 200 sesiones) ha dado de '
+        'media ${media >= 0 ? '+' : ''}${numero(media, 2)} % por operación, con un '
+        '${numero((g['aciertosPct'] as num).toDouble(), 0)} % de aciertos en '
+        '${g['operaciones']} operaciones.';
+  }
+
   /// Compra por subida fuerte: en la cartera si estas compras ya han demostrado
   /// que funcionan; si no (o si la cartera está llena), en simulación.
   /// Devuelve 'cartera', 'simulacion' o null si no se ha comprado (como mucho,
@@ -835,8 +865,10 @@ class Motor {
     if (cambio <= 0) return null;
     final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
     final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
-    final enCartera =
-        c.rupturasProbadas && huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
+    final enCartera = _historicoFavorable(m) &&
+        c.rupturasProbadasEn(usd) &&
+        huecos > 0 &&
+        c.caja >= c.importePorOperacion * 0.5;
     final disponible =
         enCartera ? math.min(c.importePorOperacion, c.caja) : c.importePorOperacion;
     final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
@@ -972,6 +1004,17 @@ class Motor {
     final usd = mercado == Mercado.eeuu;
     final etiqueta = nombreMercado(mercado);
     final bajista = mercadoBajistaEn(ref, fechaRef);
+
+    // Órdenes calculadas con una sesión anterior que siguen sin ejecutarse: se
+    // retiran, porque ahora hay un análisis más reciente.
+    bool obsoleta(Orden o) =>
+        mercadoDeSimbolo(o.simbolo) == mercado && o.fechaSenal.isBefore(fechaRef);
+    for (final o in c.ordenes.where(obsoleta).toList()) {
+      _avisar(c, nuevos, 'info', 'Retiro la orden de compra de ${o.empresa}',
+          'Se calculó con el cierre del ${fmtFecha(o.fechaSenal)} y ya hay un análisis más reciente.');
+    }
+    c.ordenes.removeWhere(obsoleta);
+    c.ordenesSombra.removeWhere(obsoleta);
 
     // Análisis técnico de todos los valores, de uno en uno (poca memoria)
     final analisis = <Map<String, dynamic>>[];
@@ -1271,9 +1314,19 @@ class Motor {
       } catch (_) {}
     }
     if (resultados.isEmpty) return null;
+    // Y comprueba en el histórico cómo habrían ido las compras por subida fuerte
+    final subidas = <String, Map<String, dynamic>>{};
+    for (final m in ['espana', 'eeuu']) {
+      progreso?.call('Comprobando en el histórico las compras por subida fuerte...');
+      try {
+        final r = await ejecutarPruebaSubidas({...base, 'mercado': m});
+        if (r['error'] == null) subidas[m] = r;
+      } catch (_) {}
+    }
     al.guardarJson('entrenamiento_auto', {
       'fecha': DateTime.now().millisecondsSinceEpoch,
       'resultados': resultados,
+      'subidasFuertes': subidas,
     });
 
     // Se combinan las dos bolsas, cada una según su número de operaciones
@@ -1331,6 +1384,18 @@ class Motor {
             '${numero((r['aciertosPct'] as num).toDouble(), 0)} % de aciertos.';
       }
 
+      String lineaSubidas(String m) {
+        final r = subidas[m];
+        if (r == null || ((r['operaciones'] as num?) ?? 0) == 0) return '';
+        final media = (r['mediaPct'] as num).toDouble();
+        return '${m == 'espana' ? 'bolsa española' : 'Nasdaq'} ${media >= 0 ? '+' : ''}'
+            '${numero(media, 2)} % de media por operación '
+            '(${numero((r['aciertosPct'] as num).toDouble(), 0)} % de aciertos en '
+            '${r['operaciones']} operaciones)';
+      }
+
+      final lineasSubidas =
+          [lineaSubidas('espana'), lineaSubidas('eeuu')].where((l) => l.isNotEmpty).toList();
       final cambios = Aprendizaje.cambiosDePesos(antes, c.pesos, minimo: 0.01);
       final texto = [
         'He repasado el histórico desde 2005 con los datos de hoy: $valores valores y '
@@ -1339,6 +1404,9 @@ class Motor {
         'Umbral de compra: ${numero(umbralAntes, 2)} → ${numero(c.umbral, 2)}. '
             'Precio de compra: cierre − ${numero(c.retroceso, 2)} × ATR.',
         'Resultado de estas reglas en ese periodo. ${linea('espana')} ${linea('eeuu')}'.trim(),
+        if (lineasSubidas.isNotEmpty)
+          'Comprar las subidas fuertes (3 % o más con volumen) en ese periodo: '
+              '${lineasSubidas.join('; ')}.',
         'Las reglas nuevas se aplican desde el próximo análisis.',
       ].join('\n');
       c.anotar('entrenamiento', 'Entrenamiento automático diario', texto);

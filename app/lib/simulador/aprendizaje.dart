@@ -58,12 +58,22 @@ class Aprendizaje {
       if (d.abs() >= minimo) difs.add(MapEntry(k, d));
     }
     difs.sort((a, b) => b.value.abs().compareTo(a.value.abs()));
-    String num(double x) => x.toStringAsFixed(2).replaceAll('.', ',');
-    return [
-      for (final e in difs.take(maximo))
-        '${e.value > 0 ? 'Más' : 'Menos'} peso a «${nombreCorto[e.key] ?? e.key}»: '
-            '${num(antes[e.key] ?? 0)} → ${num(despues[e.key] ?? 0)}'
-    ];
+    String num(double x) => x.toStringAsFixed(2).replaceAll('.', ',').replaceAll('-', '−');
+    String frase(String clave) {
+      final a = antes[clave] ?? 0, d = despues[clave] ?? 0;
+      final nombre = '«${nombreCorto[clave] ?? clave}»';
+      final String verbo;
+      if (a < 0 && d < 0) {
+        verbo = d > a ? 'Penalizo menos $nombre' : 'Penalizo más $nombre';
+      } else if (a >= 0 && d >= 0) {
+        verbo = d > a ? 'Doy más peso a $nombre' : 'Doy menos peso a $nombre';
+      } else {
+        verbo = d > a ? '$nombre pasa de restar a sumar' : '$nombre pasa de sumar a restar';
+      }
+      return '$verbo (${num(a)} → ${num(d)})';
+    }
+
+    return [for (final e in difs.take(maximo)) frase(e.key)];
   }
 
   /// Un resultado imposible (multiplicar o dividir el precio por 3 en pocos

@@ -291,33 +291,74 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
 
   /// Compras por subida fuerte: en prueba hasta que demuestren que funcionan.
   List<Widget> _subidasFuertes(Cartera c) {
-    final ops = c.operacionesRuptura;
-    final abiertas = [...c.posiciones, ...c.posicionesSombra].where((p) => p.ruptura).length;
-    final media =
-        ops.isEmpty ? 0.0 : ops.map((o) => o.resultadoPct).reduce((a, b) => a + b) / ops.length;
-    final aciertos = ops.isEmpty ? 0.0 : ops.where((o) => o.acierto).length / ops.length * 100;
+    final historico =
+        widget.almacen.leerJson('entrenamiento_auto')?['subidasFuertes'] as Map?;
+
+    Widget bolsa(String clave, String nombre, bool eeuu) {
+      final h = historico?[clave] as Map?;
+      final ops = c.operacionesRupturaEn(eeuu);
+      final abiertas = [...c.posiciones, ...c.posicionesSombra]
+          .where((p) => p.ruptura && p.enDolares == eeuu)
+          .length;
+      final media =
+          ops.isEmpty ? 0.0 : ops.map((o) => o.resultadoPct).reduce((a, b) => a + b) / ops.length;
+      final mediaHist = (h?['mediaPct'] as num?)?.toDouble();
+      final String estado;
+      if (mediaHist == null) {
+        estado = 'En prueba (falta el repaso del histórico).';
+      } else if (mediaHist <= 0) {
+        estado = 'Solo en simulación: en el histórico esta regla pierde dinero en esta bolsa.';
+      } else if (c.rupturasProbadasEn(eeuu)) {
+        estado = 'Activadas en la cartera: funcionan en el histórico y en simulación.';
+      } else {
+        estado = 'En prueba: pasarán a la cartera con 20 simulaciones cerradas y resultado positivo.';
+      }
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+                child: Dato(
+                    'Histórico desde 2005',
+                    mediaHist == null ? '—' : '${signo(mediaHist)}${pct(mediaHist)} por op.',
+                    color: mediaHist == null ? null : colorDe(mediaHist))),
+            Expanded(
+                child: Dato(
+                    'Aciertos en el histórico',
+                    h == null
+                        ? '—'
+                        : '${numero((h['aciertosPct'] as num).toDouble(), 0)} % de ${h['operaciones']}')),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+                child: Dato('En simulación ahora', '${ops.length} cerradas · $abiertas abiertas')),
+            Expanded(
+                child: Dato('Resultado medio', ops.isEmpty ? '—' : '${signo(media)}${pct(media)}',
+                    color: ops.isEmpty ? null : colorDe(media))),
+          ]),
+          const SizedBox(height: 6),
+          Text(estado, style: const TextStyle(fontSize: 12, color: gris)),
+        ]),
+      );
+    }
+
     return [
       const Seccion('Compras por subida fuerte'),
       Card(
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Dato('Cerradas', '${ops.length}')),
-              Expanded(child: Dato('Aciertos', ops.isEmpty ? '—' : pct(aciertos))),
-              Expanded(
-                  child: Dato('Resultado medio', ops.isEmpty ? '—' : '${signo(media)}${pct(media)}',
-                      color: ops.isEmpty ? null : colorDe(media))),
-            ]),
-            const SizedBox(height: 10),
-            Text(
-                c.rupturasProbadas
-                    ? 'Activadas en la cartera: han dado resultado positivo en simulación.'
-                    : 'En prueba: cuando un valor sube un 3 % o más rompiendo el máximo de la '
-                        'víspera con volumen, lo compro en simulación ($abiertas abiertas ahora). '
-                        'Pasarán a la cartera cuando haya al menos 15 cerradas con resultado '
-                        'medio positivo.',
-                style: const TextStyle(fontSize: 12, color: gris)),
+            const Text(
+                'Cuando un valor sube un 3 % o más rompiendo el máximo de la víspera con volumen, '
+                'lo compro en simulación (sin usar tu capital) y mido el resultado. Solo pasan a la '
+                'cartera si la regla funciona en el histórico y en la simulación.',
+                style: TextStyle(fontSize: 12, color: gris)),
+            const SizedBox(height: 12),
+            bolsa('espana', 'Bolsa española', false),
+            bolsa('eeuu', 'Nasdaq', true),
           ]),
         ),
       ),

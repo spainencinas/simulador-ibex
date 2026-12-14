@@ -113,7 +113,9 @@ void main() {
     c.pesos['rsi_sano'] = (c.pesos['rsi_sano'] ?? 0) + 0.2;
     final cambios = Aprendizaje.cambiosDePesos(antes, c.pesos);
     expect(cambios, hasLength(1));
-    expect(cambios.first, contains('RSI sano'));
+    expect(cambios.first, 'Doy más peso a «RSI sano» (1,00 → 1,20)');
+    expect(Aprendizaje.cambiosDePesos({'bajo_mm200': -3.0}, {'bajo_mm200': -2.5}).first,
+        'Penalizo menos «Bajo media 200» (−3,00 → −2,50)');
     c.anotar('entrenamiento', 'Entrenamiento automático diario', cambios.join('. '));
     c.ultimoEntrenamiento = DateTime(2026, 12, 14, 22, 30);
     final copia =
@@ -122,6 +124,7 @@ void main() {
     expect(copia.diario.first['t'], 'Entrenamiento automático diario');
     expect(copia.ultimoEntrenamiento, DateTime(2026, 12, 14, 22, 30));
     expect(copia.pesos['vela_alcista'], pesosIniciales['vela_alcista']);
-    expect(copia.rupturasProbadas, isFalse);
+    expect(copia.rupturasProbadasEn(false), isFalse);
+    expect(copia.rupturasProbadasEn(true), isFalse);
   });
 }
