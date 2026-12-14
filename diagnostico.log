@@ -1,0 +1,27 @@
+00:00 +0: loading /home/runner/work/simulador-ibex/simulador-ibex/app/test_red/diagnostico_test.dart
+00:00 +0: diagnóstico
+Ahora: Madrid 2026-12-15 00:09:02.000 · Nueva York 2026-12-14 18:09:02.000
+ÚLTIMA SESIÓN SAN.MC: 7 días → 3 velas, última 11/12 c=10.342 | 20 días → 12 velas, última 11/12 c=10.342 | 420 días → 292 velas, última 11/12 c=10.342 | completo → última 11/12
+ÚLTIMA SESIÓN ^IBEX: 7 días → 3 velas, última 11/12 c=19042.400 | 20 días → 12 velas, última 11/12 c=19042.400 | 420 días → 292 velas, última 11/12 c=19042.400 | completo → última 11/12
+ÚLTIMA SESIÓN EAT.MC: 7 días → 3 velas, última 11/12 c=1.930 | 20 días → 12 velas, última 11/12 c=1.930 | 420 días → 292 velas, última 11/12 c=1.930 | completo → última 11/12
+(añadida a mano la sesión del 14/12, que Yahoo no da ahora mismo)
+
+=== AmRest (EAT.MC): 293 sesiones, dividendos recientes: []
+7/12: a 1.950 max 1.950 min 1.844 c 1.928 (+0.94 %) vol 2785 · negociado medio 20d 43026 · RSI 37
+     puntuación -1.0 (umbral inicial 4.5) · cumple: macd_creciente(1.0), bajo_mm200(-3.0), vela_alcista(1.0)
+8/12: a 1.948 max 1.948 min 1.844 c 1.890 (-1.97 %) vol 7299 · negociado medio 20d 42513 · RSI 34
+     puntuación -2.0 (umbral inicial 4.5) · cumple: macd_creciente(1.0), bajo_mm200(-3.0)
+9/12: a 1.930 max 1.930 min 1.856 c 1.898 (+0.42 %) vol 4664 · negociado medio 20d 42808 · RSI 35
+     puntuación -2.0 (umbral inicial 4.5) · cumple: macd_creciente(1.0), bajo_mm200(-3.0)
+10/12: a 1.926 max 1.930 min 1.900 c 1.900 (+0.11 %) vol 2984 · negociado medio 20d 42441 · RSI 36
+     puntuación -2.0 (umbral inicial 4.5) · cumple: macd_creciente(1.0), bajo_mm200(-3.0)
+11/12: a 1.926 max 1.930 min 1.906 c 1.930 (+1.58 %) vol 7398 · negociado medio 20d 29446 · RSI 41
+     puntuación 0.0 (umbral inicial 4.5) · cumple: sobre_mm14(1.0), macd_creciente(1.0), bajo_mm200(-3.0), vela_alcista(1.0)
+14/12: a 1.978 max 2.090 min 1.902 c 2.090 (+8.29 %) vol 22933 · negociado medio 20d 26957 · RSI 60
+     puntuación 0.5 (umbral inicial 4.5) · cumple: sobre_mm14(1.0), rsi_sano(1.0), macd_creciente(1.0), volumen_alto(1.0), bajo_mm200(-3.0), demasiado_estirado(-1.5), vela_alcista(1.0)
+ESCÁNER 10/12: sin subida fuerte
+ESCÁNER 11/12: sin subida fuerte
+ESCÁNER 14/12: Sube un 8,3 % hasta 2,090 € (máximo del día 2,090 €). Volumen 1,5 veces lo normal. Velas y patrones: Estrella de la mañana (caída, pausa y fuerte subida: patrón clásico de giro alcista). Por debajo de su media de 200 sesiones (2,417 €): tendencia de fondo bajista. Media de 50 sesiones en 2,092 € (aún por debajo). RSI 60. Soporte cercano 1,910 €, resistencia 2,092 €.
+   CONCLUSIÓN: Ruptura con volumen, pero dentro de una tendencia de fondo bajista: compra por impulso de más riesgo, con resistencia cerca en 2,092 €.
+   SEÑAL DE COMPRA: true 
+00:01 +1: All tests passed!
