@@ -649,3 +649,189 @@ Map<String, dynamic> probarSubidasFuertes(Map<String, dynamic> args) {
     'erroresDatos': erroresDatos,
   };
 }
+
+/// Mide, señal a señal, cómo salen las operaciones según la forma de entrar al día
+/// siguiente de la señal: en el precio previsto (orden limitada por debajo del cierre) o
+/// al momento, cuando el valor no baja a ese precio y se va hacia arriba.
+///
+/// A diferencia del entrenamiento, aquí no hay capital, ni huecos en la cartera, ni
+/// aprendizaje por el camino: cada señal se sigue por separado con las reglas iniciales.
+/// Así se comparan las dos formas de entrar con miles de casos y sin que el orden de las
+/// operaciones cambie el resultado.
+///
+/// [variantes] = lista de [mínimo, máximo, retraso] en ATR para la compra al momento.
+Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
+  final ruta = args['ruta'] as String;
+  final desde = DateTime((args['anioDesde'] as int?) ?? 2005);
+  final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
+  final umbral = (args['umbral'] as num?)?.toDouble() ?? umbralInicial;
+  final retroceso = (args['retroceso'] as num?)?.toDouble() ?? retrocesoInicial;
+  final variantes = [
+    for (final v in ((args['variantes'] as List?) ??
+        [
+          [Riesgo.escapeMinAtr, Riesgo.escapeMaxAtr, Riesgo.escapeRetrasoAtr]
+        ]))
+      [for (final x in v as List) (x as num).toDouble()]
+  ];
+  final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
+  final usd = mercado == Mercado.eeuu;
+  final almacen = Almacen(ruta);
+  final indice = almacen.leerSerieCompleta(indiceDe(mercado));
+  if (indice == null || indice.velas.length < 300) {
+    return {'error': 'Falta el histórico del ${nombreDe(indiceDe(mercado))}.'};
+  }
+  final calendario = [for (final v in indice.velas) v.fecha];
+  final nG = calendario.length;
+  final indiceGlobal = <int, int>{
+    for (var g = 0; g < nG; g++) calendario[g].millisecondsSinceEpoch: g
+  };
+  final indIndice = Indicadores.de(indice);
+  final bajista = List<bool>.generate(nG,
+      (g) => indIndice.mm200[g] != null && indice.velas[g].cierre < indIndice.mm200[g]!);
+  var gInicio = 0;
+  while (gInicio < nG && calendario[gInicio].isBefore(desde)) {
+    gInicio++;
+  }
+
+  // [casos, aciertos, suma %, suma de cuadrados]
+  List<double> cuenta() => [0, 0, 0, 0];
+  void apuntar(List<double> c, double r) {
+    c[0] += 1;
+    if (r > 0) c[1] += 1;
+    c[2] += r;
+    c[3] += r * r;
+  }
+
+  Map<String, dynamic> resumen(List<double> c) {
+    final n = c[0];
+    final media = n == 0 ? 0.0 : c[2] / n;
+    final varianza = n < 2 ? 0.0 : math.max(0.0, c[3] / n - media * media);
+    return {
+      'casos': n.toInt(),
+      'aciertosPct': n == 0 ? 0.0 : c[1] / n * 100,
+      'mediaPct': media,
+      'errorPct': n < 2 ? 0.0 : math.sqrt(varianza / n), // error típico de la media
+    };
+  }
+
+  final soloLimite = cuenta();
+  final sinEntrar = cuenta(); // lo que hizo el valor en 5 sesiones cuando no se compró
+  final porVariante = [
+    for (final _ in variantes) {'limite': cuenta(), 'alMomento': cuenta(), 'todas': cuenta()}
+  ];
+  var senales = 0;
+
+  for (final s in valoresDe(mercado).keys) {
+    final serie = almacen.leerSerieCompleta(s);
+    if (serie == null || serie.velas.length < 260) continue;
+    final ind = Indicadores.de(serie);
+    final v = serie.velas;
+
+    /// Resultado (%) de comprar en la sesión [i] a [entrada] con ese stop y ese objetivo.
+    double? resultado(int i, double entrada, double stopInicial, double objetivo) {
+      var stop = stopInicial;
+      var sesiones = 0;
+      for (var x = i; x < v.length; x++) {
+        final nueva = x == i;
+        sesiones++;
+        double? salida;
+        if (!nueva && v[x].apertura <= stop) {
+          salida = v[x].apertura;
+        } else if (!nueva && v[x].apertura >= objetivo) {
+          salida = v[x].apertura;
+        } else if (v[x].minimo <= stop) {
+          salida = stop;
+        } else if (!nueva && v[x].maximo >= objetivo) {
+          salida = objetivo;
+        } else if (sesiones >= Riesgo.sesionesMaximas) {
+          salida = v[x].cierre;
+        } else if (v[x].cierre >= entrada + (entrada - stopInicial) && stop < entrada) {
+          stop = entrada;
+        }
+        if (salida != null) {
+          if (Aprendizaje.resultadoSospechoso(entrada, salida)) return null;
+          final venta = salida * (1 - Riesgo.deslizamiento) * (1 - Riesgo.comision);
+          return (venta / (entrada * (1 + Riesgo.comision)) - 1) * 100;
+        }
+      }
+      return null; // sigue abierta al acabar los datos
+    }
+
+    var libreDesde = 0; // una señal por valor cada 5 sesiones, para no contar la misma varias veces
+    for (var i = 200; i < v.length - 1; i++) {
+      if (i < libreDesde || v[i].fecha.isBefore(desde)) continue;
+      final g = indiceGlobal[v[i].fecha.millisecondsSinceEpoch];
+      if (g == null || g < gInicio) continue;
+      final atr = ind.atr14[i];
+      if (atr == null) continue;
+      final c = condicionesEn(serie, ind, i,
+          mercadoBajista: bajista[g], liquidezMin: liquidezMinimaPara(importe));
+      if (c == null || puntuar(c, pesosIniciales) < umbral) continue;
+      final cierre = v[i].cierre;
+      final plan = planOrden(cierre, atr, retroceso, usd: usd);
+      if (plan.entrada <= 0 || plan.stop <= 0) continue;
+      senales++;
+      libreDesde = i + 5;
+      final hoy = v[i + 1];
+      final tocaLimite = hoy.minimo <= plan.entrada;
+      final rLimite = tocaLimite ? resultado(i + 1, plan.entrada, plan.stop, plan.objetivo) : null;
+      if (rLimite != null) apuntar(soloLimite, rLimite);
+      if (!tocaLimite && i + 5 < v.length) {
+        apuntar(sinEntrar, (v[i + 5].cierre / cierre - 1) * 100);
+      }
+      for (var k = 0; k < variantes.length; k++) {
+        final disparo = cierre + variantes[k][0] * atr, tope = cierre + variantes[k][1] * atr;
+        var porLimite = tocaLimite;
+        var alMomento = hoy.apertura <= tope && hoy.maximo >= disparo;
+        if (porLimite && alMomento) {
+          // Las dos cosas el mismo día: se toma la que queda más cerca de la apertura
+          if (hoy.apertura >= disparo) {
+            porLimite = false;
+          } else if (hoy.apertura <= plan.entrada ||
+              hoy.apertura - plan.entrada <= disparo - hoy.apertura) {
+            alMomento = false;
+          } else {
+            porLimite = false;
+          }
+        }
+        if (porLimite) {
+          if (rLimite != null) {
+            apuntar(porVariante[k]['limite']!, rLimite);
+            apuntar(porVariante[k]['todas']!, rLimite);
+          }
+          continue;
+        }
+        if (!alMomento) continue;
+        final visto =
+            math.min(hoy.maximo, math.max(hoy.apertura, disparo) + variantes[k][2] * atr);
+        final entrada = visto * (1 + Riesgo.deslizamiento);
+        final stop = entrada - Riesgo.multiplicadorAtrStop * atr;
+        if (stop <= 0) continue;
+        final r = resultado(
+            i + 1, entrada, stop, entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop));
+        if (r == null) continue;
+        apuntar(porVariante[k]['alMomento']!, r);
+        apuntar(porVariante[k]['todas']!, r);
+      }
+    }
+  }
+
+  return {
+    'mercado': mercado == Mercado.eeuu ? 'eeuu' : 'espana',
+    'desde': desde.year,
+    'senales': senales,
+    'soloLimite': resumen(soloLimite),
+    'sinEntrar5': resumen(sinEntrar),
+    'variantes': [
+      for (var k = 0; k < variantes.length; k++)
+        {
+          'min': variantes[k][0],
+          'max': variantes[k][1],
+          'retraso': variantes[k][2],
+          'limite': resumen(porVariante[k]['limite']!),
+          'alMomento': resumen(porVariante[k]['alMomento']!),
+          'todas': resumen(porVariante[k]['todas']!),
+        }
+    ],
+  };
+}
