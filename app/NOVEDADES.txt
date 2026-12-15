@@ -1,9 +1,9 @@
-Versión 0.7.1
+Versión 0.7.2
 
-- Nueva pestaña Foco: leo sin parar la prensa económica (Expansión, Cinco Días, Intereconomía, New York Times, CNBC y más de 40 fuentes) y los comunicados a la CNMV. Cuando una noticia puede mover un valor lo pongo en el foco: contratos y concursos, OPAs, resultados, sanciones, accidentes, cambios de recomendación...
-- También de rebote: si una empresa gana un contrato, su competidora entra en el foco (Talgo y CAF, por ejemplo); y los tipos de interés, el petróleo o los aranceles, con los valores a los que afectan.
-- Cada valor en el foco lleva la noticia, cómo está el valor (tendencia, soportes, volumen) y un plan con precio de compra, stop y objetivo fijados de antemano.
-- Con datos: en Foco hay una tabla con lo que hizo la bolsa española tras cada tipo de noticia entre 2019 y 2026. Y la app apunta qué pasa después de cada noticia nueva para seguir aprendiendo (lo reciente pesa más).
-- Si sale una noticia mala de un valor, retiro su orden de compra; si son resultados peores o problemas graves de deuda, vendo lo que tenga.
-- Radar de movimientos fuertes: tras cada cierre, los valores con más papeletas de moverse un 3 % o más al día siguiente, con la probabilidad de subida y de caída, y la cuenta de sus aciertos.
-- El escáner y el ranking están ahora dentro de Foco.
+- Leo mejor las noticias. Corregidos tres fallos que salieron con noticias reales:
+  · Una recomendación tiene que venir de un analista o de una casa de análisis. Ya no cuento como recomendación lo que dice un directivo de su propia empresa, ni frases como «empieza a vender pisos».
+  · Lo que solo «podría» pasar (una OPA que se estudia, una compra que se negocia) sale marcado como «sin confirmar» hasta que otro medio lo da por hecho.
+  · El sentido del petróleo, los tipos de interés o los aranceles lo leo de la palabra que llevan pegada y no de otra parte del titular; y un «no» o un «descarta» delante lo anula.
+- Si de un mismo valor salen a la vez una noticia buena y otra mala, no simulo la compra.
+- Reconozco frases que se me escapaban por llevar «al» o «del» (revisa al alza, entra o sale del Ibex...) y distingo quién compra y a quién en «lanza una opa por...».
+- La tabla de lo que hizo la bolsa tras cada tipo de noticia (2019-2026) está recalculada con estas reglas.

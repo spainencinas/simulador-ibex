@@ -39,7 +39,15 @@ void main() {
   Motor preparar() {
     final dir = Directory.systemTemp.createTempSync('motor_noticias');
     final al = Almacen(dir.path);
-    for (final (s, p) in [('TLGO.MC', 4.0), ('CAF.MC', 40.0), ('ELE.MC', 25.0), ('^IBEX', 15000.0)]) {
+    for (final (s, p) in [
+      ('TLGO.MC', 4.0),
+      ('CAF.MC', 40.0),
+      ('ELE.MC', 25.0),
+      ('SAB.MC', 3.4),
+      ('BBVA.MC', 15.0),
+      ('LOG.MC', 30.0),
+      ('^IBEX', 15000.0)
+    ]) {
       al.guardarSerie(serie(s, hoy, 320, p, semilla: s.length));
     }
     return Motor(al);
@@ -122,5 +130,54 @@ void main() {
     expect(c.ordenes, isEmpty);
     expect(avisos.any((a) => a.titulo.contains('Retiro la orden de compra de CAF')), isTrue);
     expect(avisos.any((a) => a.titulo.contains('Endesa') && (a.tipo == 'stop' || a.tipo == 'venta')), isTrue);
+  });
+
+  test('lo que dice un directivo de su propia empresa no es una recomendación, y con noticias '
+      'enfrentadas no compra', () async {
+    final motor = preparar();
+    final c = Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
+    await motor.probarNoticias(c, ahora, [
+      t('El presidente de Banco Sabadell ve un sólido potencial de revalorización en la acción',
+          'Expansión'),
+      t('JPMorgan alaba a BBVA y descarta a Banco Sabadell', 'Cinco Días'),
+      t('Citi ve un potencial del 25% en Banco Sabadell', 'Bolsamanía'),
+    ]);
+    final foco = Vigilancia(motor.al).entradas();
+    final sabadell = foco.where((e) => e.simbolo == 'SAB.MC').toList();
+    // Dos entradas: la rebaja de JPMorgan y la mejora de Citi. Lo del presidente no cuenta.
+    expect({for (final e in sabadell) e.tipo}, {'recomendacion_rebaja', 'recomendacion_mejora'});
+    final mejora = sabadell.firstWhere((e) => e.tipo == 'recomendacion_mejora');
+    expect(mejora.medios, ['Bolsamanía']);
+    expect(mejora.simulacion, contains('a la vez hay una noticia en contra'));
+    // BBVA solo tiene la noticia buena: esa sí se simula
+    expect([for (final p in c.posicionesSombra) p.simbolo], ['BBVA.MC']);
+    expect(c.posiciones, isEmpty);
+  });
+
+  test('una OPA que solo «podría» llegar queda marcada como sin confirmar hasta que otro medio '
+      'la da por hecha', () async {
+    final motor = preparar();
+    final c = Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
+    await motor.probarNoticias(
+        c, ahora, [t('Un fondo podría presentar una oferta por Logista', 'Expansión')]);
+    var logista = Vigilancia(motor.al).entradas().firstWhere((e) => e.simbolo == 'LOG.MC');
+    expect(logista.tipo, 'opa');
+    expect(logista.posible, isTrue);
+    expect(logista.nombre, 'OPA o compra de la empresa (sin confirmar)');
+    expect(logista.conclusion, startsWith('Ojo: todavía no es un hecho firme'));
+    // Se simula igualmente (fuera de la cartera), dejando claro que no está confirmada
+    expect(c.posicionesSombra.single.motivos.first,
+        '+ Noticia: OPA o compra de la empresa (sin confirmar)');
+
+    await motor.probarNoticias(c, ahora.add(const Duration(minutes: 30)), [
+      Titular('Un fondo lanza una opa sobre Logista a 35 euros por acción', '',
+          'https://ejemplo.test/y', 'Cinco Días', 'es', ahora.add(const Duration(minutes: 20)))
+    ]);
+    logista = Vigilancia(motor.al).entradas().firstWhere((e) => e.simbolo == 'LOG.MC');
+    expect(logista.posible, isFalse);
+    expect(logista.nombre, 'OPA o compra de la empresa');
+    expect(logista.conclusion, isNot(contains('Ojo:')));
+    expect(logista.medios, ['Expansión', 'Cinco Días']);
+    expect(c.posicionesSombra.length, 1); // no compra dos veces
   });
 }

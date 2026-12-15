@@ -33,8 +33,27 @@ cifras (`radar_paridad.py`).
 `generar.py` saca de él `conocimiento.json`, el archivo Dart que lleva la app
 y los ejemplos de `app/test/datos/titulares_oro.json`, con los que se
 comprueba que la app entiende los titulares igual que este código. (Los
-titulares de prensa de esos ejemplos van en «esqueleto»: las palabras que el
-vigilante no mira están cambiadas por «x».)
+titulares de prensa de esos ejemplos van en «esqueleto»: solo quedan el nombre
+de la empresa y las palabras que deciden lo que se entiende; todo lo demás
+está cambiado por «x».)
+
+Afinado con noticias reales (versión 0.7.2, `exp_recom.py`):
+
+- Una recomendación tiene que venir de un analista. Las frases que cualquiera
+  puede decir («apuesta por», «ve potencial en», «a comprar»…) solo cuentan si
+  el titular nombra a una casa de análisis, y el nombre de la propia empresa no
+  vale como tal. Sin analista nombrado el precio no se movía: +0,02 % el día de
+  la noticia (22 casos). Con las reglas limpias: +1,07 % entre el día de la
+  noticia y el siguiente (45 casos, pocos).
+- Lo que «podría» pasar («estudia», «negocia», «could», «mulls»…) se marca
+  como posible, pero no pierde fuerza: una OPA en condicional movió el precio
+  igual que una firme (+0,85 % frente a +0,77 % el día de la noticia; 58 y 246
+  casos).
+- El sentido de un factor (petróleo, tipos, aranceles) se toma de la frase que
+  tiene pegada: gana la más cercana, no se salta un «y», «con», «mientras»…, y
+  un «no» o un «descarta» justo antes la anula.
+- «al» y «del» se parten en «a el» y «de el» también en las frases de las
+  reglas (28 frases que los llevaban no coincidían nunca).
 
 ## Qué hizo la bolsa tras cada tipo de noticia (`recoger_titulares.py`, `estudio.py`)
 

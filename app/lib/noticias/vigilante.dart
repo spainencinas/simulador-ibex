@@ -21,6 +21,12 @@ const _acentos = {
   'Ú': 'U', 'Ù': 'U', 'Ü': 'U', 'Û': 'U', 'Ñ': 'N', 'Ç': 'C',
 };
 
+// "al" = "a el", "del" = "de el": en el texto y en las frases de las reglas
+const _contracciones = {
+  'al': ['a', 'el'],
+  'del': ['de', 'el'],
+};
+
 bool _valido(int c) =>
     (c >= 0x61 && c <= 0x7a) || (c >= 0x41 && c <= 0x5a) || (c >= 0x30 && c <= 0x39) || c == 0x26;
 
@@ -42,14 +48,9 @@ List<String> palabras(String texto) {
     if (actual.isEmpty) return;
     final w = actual.toString();
     actual.clear();
-    if (w == 'al') {
-      out
-        ..add('a')
-        ..add('el');
-    } else if (w == 'del') {
-      out
-        ..add('de')
-        ..add('el');
+    final partes = _contracciones[w];
+    if (partes != null) {
+      out.addAll(partes);
     } else {
       out.add(w);
     }
@@ -80,7 +81,15 @@ class PatronTexto {
   PatronTexto(this.texto) {
     for (final p in texto.split(' ')) {
       if (p.isEmpty) continue;
-      if (p == '_') {
+      final partes = _contracciones[p];
+      if (partes != null) {
+        // Igual que en el texto: "al" = "a el", "del" = "de el"
+        for (final w in partes) {
+          _tipo.add(0);
+          _w.add(w);
+          _sensible.add(false);
+        }
+      } else if (p == '_') {
         _tipo.add(2);
         _w.add('');
         _sensible.add(false);
@@ -155,8 +164,14 @@ class Hecho {
   final bool ya;
   /// De quién le viene el efecto (la empresa rival, el sector o el factor).
   final String de;
+  /// El titular habla en condicional ("podría", "estudia", "negocia"...): todavía no ha pasado.
+  final bool posible;
   const Hecho(this.simbolo, this.tipo, this.nombre, this.signo, this.via, this.fuerza, this.ya,
-      this.de);
+      this.de,
+      [this.posible = false]);
+
+  /// El nombre del hecho tal como se enseña: avisa si aún no está confirmado.
+  String get nombreMostrado => posible ? '$nombre (sin confirmar)' : nombre;
 
   Map<String, dynamic> toJson() => {
         'simbolo': simbolo,
@@ -167,6 +182,7 @@ class Hecho {
         'fuerza': fuerza,
         'ya': ya,
         'de': de,
+        'posible': posible,
       };
 }
 
@@ -188,8 +204,11 @@ class _Regla {
   /// (la que compra, no la comprada). Null si no le pasa nada.
   final String? tipoAntes, nombreAntes;
   final int signoAntes;
+  /// La regla solo vale si el titular trae alguna marca de este grupo (p. ej.
+  /// 'analista': que se nombre a una casa de análisis). Null = vale siempre.
+  final String? con;
   _Regla(this.tipo, this.nombre, this.clase, this.signo, this.rivales, this.peso, this.ya,
-      this.es, this.en, this.orden, this.tipoAntes, this.nombreAntes, this.signoAntes);
+      this.es, this.en, this.orden, this.tipoAntes, this.nombreAntes, this.signoAntes, this.con);
 }
 
 /// Mejor hecho encontrado para una empresa dentro de un titular.
@@ -198,7 +217,8 @@ class _Candidato {
   final String tipo, nombre;
   final int signo;
   final double peso;
-  _Candidato(this.d, this.tipo, this.nombre, this.signo, this.peso);
+  final bool posible;
+  _Candidato(this.d, this.tipo, this.nombre, this.signo, this.peso, this.posible);
   bool mejorQue(_Candidato? o) => o == null || d < o.d || (d == o.d && peso > o.peso);
 }
 
@@ -232,6 +252,8 @@ const _vetos = {'regulatorio_negativo', 'operacion_frustrada'};
 const _deContrato = {'contrato_ganado', 'contrato_pendiente', 'contrato_perdido'};
 // Palabra justo antes del nombre que indica que no se habla de la empresa
 const _anulaAntes = {'ex', 'former', 'exjefe', 'exconsejero', 'exdirectivo', 'expresidente', 'exceo'};
+// Hechos que ya son de por sí "pendientes": no hace falta avisar de que no están confirmados
+const _siemprePendiente = {'contrato_pendiente'};
 // La empresa que va detrás de "por"/"by" es quien hace la acción, no quien la recibe
 const _agente = {'por', 'by'};
 // Distancia máxima (en palabras) entre la empresa y la frase, según la clase de regla
@@ -288,6 +310,8 @@ class Vigilante {
   final List<_Regla> _reglas = [];
   late final List<PatronTexto> _perdedor, _ruido;
   late final Map<String, Set<String>> _tonoPos, _tonoNeg;
+  final Map<String, List<PatronTexto>> _marcas = {};
+  late final Set<String> _condicional, _macroRelleno, _macroCorte, _macroNo;
 
   /// Qué hizo la bolsa española después de cada tipo de noticia en la prensa
   /// de 2019 a 2026 (medido en la investigación; frente al IBEX 35). Por tipo:
@@ -377,10 +401,20 @@ class Vigilante {
           n++,
           antes?['tipo'] as String?,
           antes?['nombre'] as String?,
-          ((antes?['signo'] as num?) ?? 0).toInt()));
+          ((antes?['signo'] as num?) ?? 0).toInt(),
+          r['con'] as String?));
     }
     _perdedor = _patrones(c['perdedor']);
     _ruido = _patrones(c['ruido']);
+    ((c['marcas'] as Map<String, dynamic>?) ?? const {}).forEach((k, v) {
+      _marcas[k] = _patrones(v);
+    });
+    Set<String> conjunto(dynamic lista) => ((lista as List?) ?? const []).cast<String>().toSet();
+    _condicional = conjunto(c['condicional']);
+    final macro = (c['macro'] as Map<String, dynamic>?) ?? const {};
+    _macroRelleno = conjunto(macro['relleno']);
+    _macroCorte = conjunto(macro['corte']);
+    _macroNo = conjunto(macro['negacion']);
     historico = {
       for (final e in ((c['historico'] as Map<String, dynamic>?) ?? const {}).entries)
         e.key: (e.value as Map).cast<String, dynamic>()
@@ -470,9 +504,30 @@ class Vigilante {
     return out;
   }
 
-  List<_Frase> _frases(List<String> may, List<String> minus, String idioma) {
+  /// Dónde aparece cada grupo de marcas (analistas...) en el titular.
+  Map<String, List<List<int>>> _marcasEn(List<String> may, List<String> minus) => {
+        for (final e in _marcas.entries)
+          e.key: [
+            for (final p in e.value) ...p.buscar(may, minus),
+          ]
+      };
+
+  /// ¿Hay un "podría", "estudia", "could"... entre [desde] y [hasta]?
+  bool _condicionalEn(List<String> may, List<String> minus, int desde, int hasta) {
+    for (var k = desde < 0 ? 0 : desde; k < hasta; k++) {
+      final w = minus[k];
+      // "may" solo cuenta en minúscula (el verbo, no el mes)
+      if (_condicional.contains(w) && !(w == 'may' && may[k] != 'may')) return true;
+    }
+    return false;
+  }
+
+  List<_Frase> _frases(List<String> may, List<String> minus, String idioma,
+      Map<String, List<List<int>>> marcas) {
     final todas = <_Frase>[];
     for (final r in _reglas) {
+      // La regla pide una marca (un analista...) y el titular no la trae
+      if (r.con != null && (marcas[r.con] ?? const []).isEmpty) continue;
       for (final p in (idioma == 'en' ? r.en : r.es)) {
         for (final par in p.buscar(may, minus)) {
           todas.add(_Frase(r, par[0], par[1]));
@@ -529,7 +584,8 @@ class Vigilante {
     if (_ruido.any((p) => p.aparece(may, minus))) return const [];
     final emp =
         empresas(may, minus, mayCtx: mayCtx, minusCtx: minusCtx, economica: economica);
-    final fr = _frases(may, minus, idioma);
+    final marcas = _marcasEn(may, minus);
+    final fr = _frases(may, minus, idioma, marcas);
     final perd = <List<int>>[];
     for (final p in _perdedor) {
       perd.addAll(p.buscar(may, minus));
@@ -556,14 +612,14 @@ class Vigilante {
     final out = <String, Hecho>{};
 
     void poner(String simbolo, String tipo, String nombre, int signo, String via, double fuerza,
-        [bool ya = false, String de = '']) {
+        [bool ya = false, String de = '', bool posible = false]) {
       final f = (fuerza * 1000).round() / 1000;
       final previo = out[simbolo];
       if (previo != null) {
         final a = _ordenVia[via]!, b = _ordenVia[previo.via]!;
         if (a < b || (a == b && f <= previo.fuerza)) return;
       }
-      out[simbolo] = Hecho(simbolo, tipo, nombre, signo, via, f, ya, de);
+      out[simbolo] = Hecho(simbolo, tipo, nombre, signo, via, f, ya, de, posible);
     }
 
     final unico = {for (final e in emp) e.$1}.length == 1;
@@ -578,6 +634,10 @@ class Vigilante {
         final r = x.regla;
         var tipo = r.tipo, nombre = r.nombre;
         var signo = r.signo;
+        // La única marca es el nombre de la propia empresa: no vale
+        if (r.con != null && !(marcas[r.con] ?? const []).any((m) => m[1] <= i || m[0] >= f)) {
+          continue;
+        }
         int d;
         if (r.clase == 'sujeto') {
           if (x.ini >= f) {
@@ -593,8 +653,9 @@ class Vigilante {
           if (x.fin <= i) {
             if (!objetos[kx]!.contains(ke)) continue;
             d = i - x.fin;
-            if (i > 0 && _agente.contains(minus[i - 1])) {
-              // "la compra de X por Telefónica": Telefónica es quien compra
+            if (i > x.fin && _agente.contains(minus[i - 1])) {
+              // "la compra de X por Telefónica": Telefónica es quien compra (pero en
+              // "oferta por Logista" el "por" es de la frase y Logista es la comprada)
               if (r.tipoAntes == null) continue;
               tipo = r.tipoAntes!;
               nombre = r.nombreAntes!;
@@ -614,7 +675,15 @@ class Vigilante {
           d = x.ini >= f ? x.ini - f : (x.fin <= i ? i - x.fin : 0);
           if (d > (encabeza ? 40 : _alcance['libre']!)) continue;
         }
-        final cand = _Candidato(d, tipo, nombre, signo, r.peso);
+        // "podría", "estudia"... justo antes de la frase (sin saltar otra frase): no es firme
+        var previa = 0;
+        for (final q in fr) {
+          if (q.fin <= x.ini && q.fin > previa) previa = q.fin;
+        }
+        final posible = !r.ya &&
+            !_siemprePendiente.contains(tipo) &&
+            _condicionalEn(may, minus, x.ini - 6 > previa ? x.ini - 6 : previa, x.fin);
+        final cand = _Candidato(d, tipo, nombre, signo, r.peso, posible);
         if (r.ya) {
           if (cand.mejorQue(mejorYa)) mejorYa = cand;
         } else if (cand.mejorQue(mejor)) {
@@ -630,10 +699,11 @@ class Vigilante {
           mejor.signo != mejorYa.signo &&
           mejorYa.d < mejor.d) {
         // El precio ya dice lo contrario que la regla y está más cerca: manda el precio
-        mejor = _Candidato(mejor.d, mejor.tipo, mejor.nombre, mejorYa.signo, mejor.peso);
+        mejor = _Candidato(
+            mejor.d, mejor.tipo, mejor.nombre, mejorYa.signo, mejor.peso, mejor.posible);
       }
       if (mejor != null && veto != null && _vetables.contains(mejor.tipo)) {
-        mejor = _Candidato(mejor.d, veto.tipo, veto.nombre, -1, veto.peso);
+        mejor = _Candidato(mejor.d, veto.tipo, veto.nombre, -1, veto.peso, false);
       }
       if (esPerdedor && (hayContrato || mejor != null)) {
         if (hayContrato) {
@@ -642,9 +712,9 @@ class Vigilante {
           final m = mejor!;
           if (m.signo > 0) {
             poner(simbolo, '${m.tipo}_rival', '${m.nombre} (para un rival)', -1, 'empresa',
-                m.peso * 0.7, ya);
+                m.peso * 0.7, ya, '', m.posible);
           } else {
-            poner(simbolo, m.tipo, m.nombre, m.signo, 'empresa', m.peso, ya);
+            poner(simbolo, m.tipo, m.nombre, m.signo, 'empresa', m.peso, ya, '', m.posible);
           }
         }
         continue;
@@ -654,7 +724,8 @@ class Vigilante {
         poner(simbolo, 'mencion', 'Se habla de la empresa', tono(minus, idioma), 'empresa', 0.2);
         continue;
       }
-      poner(simbolo, mejor.tipo, mejor.nombre, mejor.signo, 'empresa', mejor.peso, ya);
+      poner(simbolo, mejor.tipo, mejor.nombre, mejor.signo, 'empresa', mejor.peso, ya, '',
+          mejor.posible);
     }
 
     // Efecto sobre los rivales del mismo sector
@@ -674,7 +745,7 @@ class Vigilante {
         for (final rival in t.valores) {
           if (nombrados.contains(rival) || out.containsKey(rival)) continue;
           poner(rival, '${h.tipo}_rival', '${h.nombre} (de un rival)', h.signo * ef, 'rival',
-              h.fuerza * 0.5, false, h.simbolo);
+              h.fuerza * 0.5, false, h.simbolo, h.posible);
         }
       }
     }
@@ -710,13 +781,51 @@ class Vigilante {
       }
     }
 
-    // Factores macro (tipos de interés, petróleo, aranceles)
+    // Factores macro (tipos de interés, petróleo, aranceles): la palabra del factor y,
+    // pegada a ella, la frase que dice hacia dónde va. Manda la más cercana; un "no", "sin"
+    // o "descarta" justo antes la anula, y no se salta un "y", "con", "mientras"... ("el
+    // petróleo al alza y la inflación a la baja" habla de dos cosas distintas).
     for (final fac in _factores) {
-      if (!fac.palabras.any((p) => p.aparece(may, minus))) continue;
-      final sube = fac.sube.any((p) => p.aparece(may, minus));
-      final baja = fac.baja.any((p) => p.aparece(may, minus));
-      if (sube == baja) continue;
-      final sentido = sube ? 1 : -1;
+      final donde = <List<int>>[];
+      for (final p in fac.palabras) {
+        donde.addAll(p.buscar(may, minus));
+      }
+      if (donde.isEmpty) continue;
+      int? distancia(List<PatronTexto> pats) {
+        int? mejor;
+        for (final p in pats) {
+          for (final x in p.buscar(may, minus)) {
+            final pi = x[0], pf = x[1];
+            var negada = false;
+            for (var k = pi - 2 < 0 ? 0 : pi - 2; k < pi; k++) {
+              if (_macroNo.contains(minus[k])) negada = true;
+            }
+            if (negada) continue;
+            for (final par in donde) {
+              final ti = par[0], tf = par[1];
+              var d = 0;
+              if (!(pi < tf && ti < pf)) {
+                // No se pisan: se cuentan las palabras con significado que hay en medio
+                final detras = pi >= tf;
+                final desde = detras ? tf : pf, hasta = detras ? pi : ti;
+                var corte = false;
+                for (var k = desde; k < hasta; k++) {
+                  final w = minus[k];
+                  if (_macroCorte.contains(w)) corte = true;
+                  if (!_macroRelleno.contains(w)) d++;
+                }
+                if (corte || d > (detras ? 3 : 2)) continue;
+              }
+              if (mejor == null || d < mejor) mejor = d;
+            }
+          }
+        }
+        return mejor;
+      }
+
+      final dSube = distancia(fac.sube), dBaja = distancia(fac.baja);
+      if (dSube == dBaja) continue; // ni sube ni baja, o las dos cosas igual de cerca
+      final sentido = dBaja == null || (dSube != null && dSube < dBaja) ? 1 : -1;
       fac.efecto.forEach((s, e) {
         if (out.containsKey(s)) return;
         poner(s, 'macro_${fac.id}_${sentido > 0 ? 'sube' : 'baja'}',

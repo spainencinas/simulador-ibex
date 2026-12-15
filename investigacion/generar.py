@@ -37,6 +37,8 @@ def vocabulario(d: dict) -> tuple[set, list]:
     for r in d['reglas']:
         frases += r['es'] + r['en']
     frases += d['perdedor'] + d['ruido']
+    for marcas in d.get('marcas', {}).values():
+        frases += marcas
     palabras, prefijos = set(), []
     for fr in frases:
         for w in fr.split():
@@ -118,6 +120,42 @@ for e in ejemplos:
 rng = random.Random(5)
 ejemplos = ejemplos[:propios] + [e for e in ejemplos[propios:]
                                  if any(h['tipo'] != 'mencion' for h in e['h']) or rng.random() < 0.25]
+
+
+def reducir(titulo: str, idioma: str, eco: bool) -> str:
+    """Cambia por «x» también las palabras que el vigilante conoce pero que no influyen en lo
+    que entiende de este titular: solo quedan las que, si faltan, cambian el resultado."""
+    trozos, actual = [], []
+    for ch in titulo:
+        if vigilante._ACENTOS.get(ch, ch) in vigilante._VALIDOS:
+            actual.append(ch)
+        else:
+            if actual:
+                trozos.append([''.join(actual), True])
+                actual = []
+            trozos.append([ch, False])
+    if actual:
+        trozos.append([''.join(actual), True])
+    base = v.analizar(titulo, '', idioma, eco)
+    for t in trozos:
+        if not t[1] or t[0] == 'x':
+            continue
+        guardada, t[0] = t[0], 'x'
+        if v.analizar(''.join(x[0] for x in trozos), '', idioma, eco) != base:
+            t[0] = guardada
+    return ''.join(x[0] for x in trozos)
+
+
+reducidos, vistos = [], set()
+for e in ejemplos[propios:]:
+    e['t'] = reducir(e['t'], e['i'], e['e'])
+    clave = (e['t'], e['i'], e['e'])
+    if clave in vistos or not e['h']:
+        continue
+    vistos.add(clave)
+    assert v.analizar(e['t'], e['r'], e['i'], e['e']) == e['h']
+    reducidos.append(e)
+ejemplos = ejemplos[:propios] + reducidos
 os.makedirs(f'{REPO}/app/test/datos', exist_ok=True)
 json.dump(ejemplos, open(f'{REPO}/app/test/datos/titulares_oro.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 con = sum(1 for e in ejemplos if any(h['tipo'] != 'mencion' for h in e['h']))

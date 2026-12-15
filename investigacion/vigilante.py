@@ -16,6 +16,7 @@ _ACENTOS = {
     'Í': 'I', 'Ì': 'I', 'Ï': 'I', 'Î': 'I', 'Ó': 'O', 'Ò': 'O', 'Ö': 'O', 'Ô': 'O', 'Õ': 'O',
     'Ú': 'U', 'Ù': 'U', 'Ü': 'U', 'Û': 'U', 'Ñ': 'N', 'Ç': 'C',
 }
+_CONTRACCIONES = {'al': ['a', 'el'], 'del': ['de', 'el']}
 _VALIDOS = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&')
 
 
@@ -38,10 +39,8 @@ def palabras(texto: str) -> list[str]:
     # "al" = "a el", "del" = "de el": así las frases de las reglas valen para ambas formas
     final = []
     for w in out:
-        if w == 'al':
-            final += ['a', 'el']
-        elif w == 'del':
-            final += ['de', 'el']
+        if w in _CONTRACCIONES:
+            final += _CONTRACCIONES[w]
         else:
             final.append(w)
     return final
@@ -55,7 +54,10 @@ class Patron:
         self.texto = frase
         self.partes = []
         for p in frase.split():
-            if p == '_':
+            if p in _CONTRACCIONES:
+                # igual que en el texto: "al" = "a el", "del" = "de el"
+                self.partes += [(0, w) for w in _CONTRACCIONES[p]]
+            elif p == '_':
                 self.partes.append((2, ''))
             elif p.endswith('*') and len(p) > 1:
                 self.partes.append((1, _sin_acentos(p[:-1])))
@@ -114,6 +116,8 @@ _VETOS = {'regulatorio_negativo', 'operacion_frustrada'}
 _DE_CONTRATO = {'contrato_ganado', 'contrato_pendiente', 'contrato_perdido'}
 # Palabra justo antes del nombre que indica que no se habla de la empresa
 _ANULA_ANTES = {'ex', 'former', 'exjefe', 'exconsejero', 'exdirectivo', 'expresidente', 'exceo'}
+# Hechos que ya son de por sí "pendientes": no hace falta avisar de que no están confirmados
+_SIEMPRE_PENDIENTE = {'contrato_pendiente'}
 # La empresa que va detrás de "por"/"by" es quien hace la acción, no quien la recibe
 _AGENTE = {'por', 'by'}
 # Distancia máxima (en palabras) entre la empresa y la frase, según la clase de regla
@@ -155,6 +159,12 @@ class Vigilante:
             self.reglas.append((r, [Patron(x) for x in r['es']], [Patron(x) for x in r['en']]))
         self.perdedor = [Patron(x) for x in conocimiento['perdedor']]
         self.ruido = [Patron(x) for x in conocimiento['ruido']]
+        self.marcas = {k: [Patron(x) for x in v] for k, v in conocimiento.get('marcas', {}).items()}
+        self.condicional = set(conocimiento.get('condicional', []))
+        macro = conocimiento.get('macro', {})
+        self.macro_relleno = set(macro.get('relleno', []))
+        self.macro_corte = set(macro.get('corte', []))
+        self.macro_no = set(macro.get('negacion', []))
 
     # -- empresas nombradas
     def empresas(self, may, minus, may_ctx=None, minus_ctx=None, economica=False) -> list[tuple[str, int, int]]:
@@ -185,9 +195,17 @@ class Vigilante:
         return out
 
     # -- frases de hechos
-    def frases(self, may, minus, idioma: str) -> list[tuple[dict, int, int]]:
+    def marcas_en(self, may, minus) -> dict:
+        """Dónde aparece cada grupo de marcas (analistas…) en el titular."""
+        return {k: [par for p in pats for par in p.buscar(may, minus)] for k, pats in self.marcas.items()}
+
+    def frases(self, may, minus, idioma: str, marcas: dict | None = None) -> list[tuple[dict, int, int]]:
+        if marcas is None:
+            marcas = self.marcas_en(may, minus)
         todas = []
         for n, (r, es, en) in enumerate(self.reglas):
+            if r.get('con') and not marcas.get(r['con']):
+                continue  # la regla pide una marca (un analista…) y el titular no la trae
             for p in (en if idioma == 'en' else es):
                 for (i, f) in p.buscar(may, minus):
                     todas.append((r, i, f, n))
@@ -203,6 +221,14 @@ class Vigilante:
             out.append((r, i, f))
         out.sort(key=lambda x: x[1])
         return out
+
+    def condicional_en(self, may, minus, desde: int, hasta: int) -> bool:
+        """¿Hay un "podría", "estudia", "could"… entre [desde] y [hasta]?"""
+        for k in range(max(0, desde), hasta):
+            w = minus[k]
+            if w in self.condicional and not (w == 'may' and may[k] != 'may'):
+                return True
+        return False
 
     def tono(self, minus: list[str], idioma: str) -> int:
         t = self.c['tono']['en' if idioma == 'en' else 'es']
@@ -226,7 +252,8 @@ class Vigilante:
         if any(p.aparece(may, minus) for p in self.ruido):
             return []
         emp = self.empresas(may, minus, may_ctx, minus_ctx, economica)
-        fr = self.frases(may, minus, idioma)
+        marcas = self.marcas_en(may, minus)
+        fr = self.frases(may, minus, idioma, marcas)
         perd = []
         for p in self.perdedor:
             perd.extend(p.buscar(may, minus))
@@ -240,24 +267,26 @@ class Vigilante:
         objetos = [_cadena(emp, pf, False) if r['clase'] == 'objeto' else None for r, pi, pf in fr]
         out: dict[str, dict] = {}
 
-        def poner(simbolo, tipo, nombre, signo, via, fuerza, ya=False, de=''):
+        def poner(simbolo, tipo, nombre, signo, via, fuerza, ya=False, de='', posible=False):
             previo = out.get(simbolo)
             orden = {'empresa': 3, 'rival': 2, 'sector': 1, 'macro': 0}
             f = int(fuerza * 1000 + 0.5) / 1000
             if previo is None or (orden[via], f) > (orden[previo['via']], previo['fuerza']):
                 out[simbolo] = {'simbolo': simbolo, 'tipo': tipo, 'nombre': nombre, 'signo': signo,
-                                'via': via, 'fuerza': f, 'ya': ya, 'de': de}
+                                'via': via, 'fuerza': f, 'ya': ya, 'de': de, 'posible': posible}
 
         unico = len({s for s, _, _ in emp}) == 1
         for ke, (simbolo, i, f) in enumerate(emp):
             # ¿viene justo detrás de "frente a", "en detrimento de"…? Es quien pierde
             es_perdedor = any(0 <= i - pf <= 2 for (_, pf) in perd)
             encabeza = unico and i == 0 and 0 < cabecera <= f + 3
-            mejor = None      # (clave, tipo, nombre, signo, peso)
+            mejor = None      # (clave, tipo, nombre, signo, peso, posible)
             mejor_ya = None
             for kx, (r, pi, pf) in enumerate(fr):
                 tipo, nombre, signo = r['tipo'], r['nombre'], r['signo']
                 clase = r['clase']
+                if r.get('con') and not any(mf <= i or mi >= f for mi, mf in marcas[r['con']]):
+                    continue  # la única marca es el nombre de la propia empresa
                 if clase == 'sujeto':
                     if pi >= f:
                         # la empresa va antes de la frase: tiene que ser su sujeto
@@ -275,8 +304,9 @@ class Vigilante:
                         if ke not in objetos[kx]:
                             continue
                         d = i - pf
-                        if i > 0 and minus[i - 1] in _AGENTE:
-                            # "la compra de X por Telefónica": Telefónica es quien compra
+                        if i > pf and minus[i - 1] in _AGENTE:
+                            # "la compra de X por Telefónica": Telefónica es quien compra (pero en
+                            # "oferta por Logista" el "por" es de la frase y Logista es la comprada)
                             if not r.get('antes'):
                                 continue
                             tipo, nombre, signo = r['antes']['tipo'], r['antes']['nombre'], r['antes']['signo']
@@ -293,7 +323,11 @@ class Vigilante:
                     if d > (40 if encabeza else _ALCANCE[clase]):
                         continue
                 clave = (d, -r['peso'])
-                cand = (clave, tipo, nombre, signo, r['peso'])
+                # "podría", "estudia"… justo antes de la frase (sin saltar otra frase): no es firme
+                previa = max((qf for _, _, qf in fr if qf <= pi), default=0)
+                posible = (not r['ya'] and tipo not in _SIEMPRE_PENDIENTE
+                           and self.condicional_en(may, minus, max(pi - 6, previa), pf))
+                cand = (clave, tipo, nombre, signo, r['peso'], posible)
                 if r['ya']:
                     if mejor_ya is None or clave < mejor_ya[0]:
                         mejor_ya = cand
@@ -305,26 +339,27 @@ class Vigilante:
                 mejor = mejor_ya
             elif ya and mejor_ya[3] != 0 and mejor[3] != mejor_ya[3] and mejor_ya[0][0] < mejor[0][0]:
                 # El precio ya dice lo contrario que la regla y está más cerca: manda el precio
-                mejor = (mejor[0], mejor[1], mejor[2], mejor_ya[3], mejor[4])
+                mejor = (mejor[0], mejor[1], mejor[2], mejor_ya[3], mejor[4], mejor[5])
             if mejor is not None and veto is not None and mejor[1] in _VETABLES:
-                mejor = (mejor[0], veto['tipo'], veto['nombre'], -1, veto['peso'])
+                mejor = (mejor[0], veto['tipo'], veto['nombre'], -1, veto['peso'], False)
             if es_perdedor and (hay_contrato or mejor is not None):
                 if hay_contrato:
                     poner(simbolo, 'contrato_perdido', 'Contrato perdido o anulado', -1, 'empresa', 1.0)
                 else:
-                    _, tipo, nombre, signo, peso = mejor
+                    _, tipo, nombre, signo, peso, posible = mejor
                     if signo > 0:
-                        poner(simbolo, tipo + '_rival', nombre + ' (para un rival)', -1, 'empresa', peso * 0.7, ya)
+                        poner(simbolo, tipo + '_rival', nombre + ' (para un rival)', -1, 'empresa', peso * 0.7, ya,
+                              '', posible)
                     else:
-                        poner(simbolo, tipo, nombre, signo, 'empresa', peso, ya)
+                        poner(simbolo, tipo, nombre, signo, 'empresa', peso, ya, '', posible)
                 continue
             if mejor is None:
                 # Sin hecho reconocido: queda como mención, con el tono de las palabras
                 tono = self.tono(minus, idioma)
                 poner(simbolo, 'mencion', 'Se habla de la empresa', tono, 'empresa', 0.2)
                 continue
-            _, tipo, nombre, signo, peso = mejor
-            poner(simbolo, tipo, nombre, signo, 'empresa', peso, ya)
+            _, tipo, nombre, signo, peso, posible = mejor
+            poner(simbolo, tipo, nombre, signo, 'empresa', peso, ya, '', posible)
 
         # Efecto sobre los rivales del mismo sector
         directos = list(out.values())
@@ -341,7 +376,7 @@ class Vigilante:
                     if rival in nombrados or rival in out:
                         continue
                     poner(rival, h['tipo'] + '_rival', h['nombre'] + ' (de un rival)', h['signo'] * ef,
-                          'rival', h['fuerza'] * 0.5, False, h['simbolo'])
+                          'rival', h['fuerza'] * 0.5, False, h['simbolo'], h['posible'])
 
         # Hechos de todo un sector sin nombrar a ninguna empresa: solo los que cada sector
         # admite, y con la frase del hecho pegada a la palabra del sector
@@ -368,15 +403,40 @@ class Vigilante:
                     poner(s, r['tipo'] + '_sector', r['nombre'] + ' en su sector', signo, 'sector',
                           r['peso'] * 0.4, False, t['id'])
 
-        # Factores macro (tipos, petróleo, aranceles)
+        # Factores macro (tipos, petróleo, aranceles): la palabra del factor y, pegada a ella,
+        # la frase que dice hacia dónde va. Manda la más cercana; un "no", "sin" o "descarta"
+        # justo antes la anula, y no se salta un "y", "con", "mientras"… ("el petróleo al alza
+        # y la inflación a la baja" habla de dos cosas distintas).
         for fac, pal, sube, baja in self.factores:
-            if not any(p.aparece(may, minus) for p in pal):
+            donde = [par for p in pal for par in p.buscar(may, minus)]
+            if not donde:
                 continue
-            s_up = any(p.aparece(may, minus) for p in sube)
-            s_dn = any(p.aparece(may, minus) for p in baja)
-            if s_up == s_dn:
-                continue
-            sentido = 1 if s_up else -1
+
+            def distancia(pats):
+                mejor = None
+                for p in pats:
+                    for pi, pf in p.buscar(may, minus):
+                        if any(w in self.macro_no for w in minus[max(0, pi - 2):pi]):
+                            continue
+                        for ti, tf in donde:
+                            if pi < tf and ti < pf:
+                                d = 0          # se pisan: "bajada de tipos"
+                            else:
+                                detras = pi >= tf
+                                entre = minus[tf:pi] if detras else minus[pf:ti]
+                                if any(w in self.macro_corte for w in entre):
+                                    continue
+                                d = sum(1 for w in entre if w not in self.macro_relleno)
+                                if d > (3 if detras else 2):
+                                    continue
+                            if mejor is None or d < mejor:
+                                mejor = d
+                return mejor
+
+            d_up, d_dn = distancia(sube), distancia(baja)
+            if d_up == d_dn:
+                continue  # ni sube ni baja, o las dos cosas igual de cerca
+            sentido = 1 if d_dn is None or (d_up is not None and d_up < d_dn) else -1
             for s, e in fac['efecto'].items():
                 if s in out:
                     continue

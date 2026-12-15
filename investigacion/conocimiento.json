@@ -2280,6 +2280,7 @@
     "escala",
     "maximos",
     "se encarece",
+    "a el alza",
     "surges",
     "soars",
     "jumps",
@@ -2302,6 +2303,7 @@
     "se hunde",
     "minimos",
     "se abarata",
+    "a la baja",
     "plunges",
     "tumbles",
     "slumps",
@@ -2343,10 +2345,14 @@
     "sube los aranceles",
     "eleva los aranceles",
     "amenaza",
+    "amenaza con",
+    "amenaza con nuevos",
     "imposes",
+    "impose",
     "new tariffs",
     "raises tariffs",
     "threatens",
+    "threatens to impose",
     "hikes tariffs",
     "slaps"
    ],
@@ -2757,8 +2763,7 @@
     "absorcion",
     "recibe _ oferta",
     "recibe _ ofertas",
-    "pretendiente*",
-    "prima del"
+    "pretendiente*"
    ],
    "en": [
     "takeover",
@@ -2973,23 +2978,15 @@
     "sube _ recomendacion de",
     "recomienda comprar",
     "aconseja comprar",
-    "alaba a",
-    "apuesta por",
-    "se decanta por",
-    "prefiere a",
-    "favoritas",
     "sobrepondera",
     "sobreponderar",
-    "mejora a",
-    "eleva a",
-    "potencial a",
-    "ve potencial en",
-    "da potencial a",
     "inicia _ cobertura de",
-    "confia en",
     "mejora _ consejo sobre",
     "mejora _ valoracion de",
-    "eleva _ valoracion de"
+    "eleva _ valoracion de",
+    "mejora _ calificacion de",
+    "eleva _ calificacion de",
+    "sube _ calificacion de"
    ],
    "en": [
     "upgrades",
@@ -3015,14 +3012,37 @@
    "nombre": "Mejora de recomendación",
    "signo": 1,
    "peso": 0.7,
+   "clase": "objeto",
+   "es": [
+    "alaba a",
+    "apuesta por",
+    "se decanta por",
+    "prefiere a",
+    "favoritas",
+    "mejora a",
+    "eleva a",
+    "potencial a",
+    "ve potencial en",
+    "ve _ potencial en",
+    "da potencial a",
+    "confia en"
+   ],
+   "en": [],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false,
+   "con": "analista"
+  },
+  {
+   "tipo": "recomendacion_mejora",
+   "nombre": "Mejora de recomendación",
+   "signo": 1,
+   "peso": 0.7,
    "clase": "sujeto",
    "es": [
     "precio objetivo _ al alza",
     "recibe _ mejora",
-    "potencial del _ %",
-    "potencial de revalorizacion",
     "consejo de compra",
-    "a comprar",
     "a sobreponderar"
    ],
    "en": [
@@ -3037,6 +3057,23 @@
    "rivales": 0,
    "horizonte": 3,
    "ya": false
+  },
+  {
+   "tipo": "recomendacion_mejora",
+   "nombre": "Mejora de recomendación",
+   "signo": 1,
+   "peso": 0.7,
+   "clase": "sujeto",
+   "es": [
+    "potencial del _ %",
+    "potencial de revalorizacion",
+    "a comprar"
+   ],
+   "en": [],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false,
+   "con": "analista"
   },
   {
    "tipo": "recomendacion_rebaja",
@@ -3055,13 +3092,14 @@
     "baja _ recomendacion de",
     "recomienda vender",
     "aconseja vender",
-    "descarta a",
-    "rebaja a",
     "infrapondera",
     "infraponderar",
     "recorta _ valoracion de",
     "rebaja _ valoracion de",
-    "rebaja _ consejo sobre"
+    "rebaja _ consejo sobre",
+    "rebaja _ calificacion de",
+    "recorta _ calificacion de",
+    "baja _ calificacion de"
    ],
    "en": [
     "downgrades",
@@ -3083,14 +3121,27 @@
    "nombre": "Rebaja de recomendación",
    "signo": -1,
    "peso": 0.7,
+   "clase": "objeto",
+   "es": [
+    "descarta a",
+    "rebaja a"
+   ],
+   "en": [],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false,
+   "con": "analista"
+  },
+  {
+   "tipo": "recomendacion_rebaja",
+   "nombre": "Rebaja de recomendación",
+   "signo": -1,
+   "peso": 0.7,
    "clase": "sujeto",
    "es": [
     "precio objetivo _ a la baja",
     "recibe _ rebaja",
-    "a vender",
-    "a infraponderar",
-    "sobrevalorada",
-    "sobrevalorado"
+    "a infraponderar"
    ],
    "en": [
     "downgraded",
@@ -3104,6 +3155,23 @@
    "rivales": 0,
    "horizonte": 3,
    "ya": false
+  },
+  {
+   "tipo": "recomendacion_rebaja",
+   "nombre": "Rebaja de recomendación",
+   "signo": -1,
+   "peso": 0.7,
+   "clase": "sujeto",
+   "es": [
+    "a vender",
+    "sobrevalorada",
+    "sobrevalorado"
+   ],
+   "en": [],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false,
+   "con": "analista"
   },
   {
    "tipo": "sancion",
@@ -3564,7 +3632,9 @@
     "tope a",
     "limite a",
     "recorte de la retribucion",
-    "intervencion del"
+    "intervencion del gobierno",
+    "intervencion del estado",
+    "intervencion del regulador"
    ],
    "en": [
     "windfall tax",
@@ -3634,7 +3704,14 @@
     "reestructurar _ deuda",
     "no puede pagar",
     "rescate",
-    "al borde de",
+    "al borde de la quiebra",
+    "al borde del concurso",
+    "al borde del preconcurso",
+    "al borde del colapso",
+    "al borde del abismo",
+    "al borde de la bancarrota",
+    "al borde de la liquidacion",
+    "al borde de la insolvencia",
     "causa de disolucion",
     "liquidacion"
    ],
@@ -4200,6 +4277,191 @@
    ]
   }
  },
+ "marcas": {
+  "analista": [
+   "analistas",
+   "analista",
+   "expertos",
+   "broker",
+   "brokers",
+   "consenso",
+   "recomendacion",
+   "recomendaciones",
+   "precio objetivo",
+   "firma de analisis",
+   "casa de analisis",
+   "casas de analisis",
+   "banco de inversion",
+   "bancos de inversion",
+   "las firmas",
+   "gestoras",
+   "jpmorgan",
+   "jp morgan",
+   "goldman",
+   "morgan stanley",
+   "citi",
+   "citigroup",
+   "ubs",
+   "barclays",
+   "deutsche",
+   "bofa",
+   "bank of america",
+   "hsbc",
+   "jefferies",
+   "berenberg",
+   "kepler",
+   "bernstein",
+   "alantra",
+   "oddo",
+   "exane",
+   "bnp",
+   "societe generale",
+   "rbc",
+   "bestinver",
+   "gaesco",
+   "intermoney",
+   "mirabaud",
+   "xtb",
+   "credit suisse",
+   "renta 4",
+   "bankinter",
+   "alphavalue",
+   "morningstar",
+   "moody",
+   "fitch",
+   "singular bank",
+   "norbolsa",
+   "mediobanca",
+   "stifel",
+   "natixis",
+   "santander cib",
+   "caixabank bpi",
+   "sabadell analisis"
+  ]
+ },
+ "condicional": [
+  "podria",
+  "podrian",
+  "estudia",
+  "estudian",
+  "sopesa",
+  "sopesan",
+  "baraja",
+  "barajan",
+  "plantea",
+  "plantean",
+  "tantea",
+  "tantean",
+  "explora",
+  "exploran",
+  "negocia",
+  "negocian",
+  "rumor",
+  "rumores",
+  "posible",
+  "posibles",
+  "eventual",
+  "quiere",
+  "quieren",
+  "pretende",
+  "pretenden",
+  "aspira",
+  "could",
+  "might",
+  "may",
+  "mulls",
+  "mulling",
+  "considers",
+  "considering",
+  "weighs",
+  "weighing",
+  "explores",
+  "exploring",
+  "reportedly",
+  "rumored",
+  "rumoured",
+  "rumors",
+  "possible",
+  "potential",
+  "wants",
+  "eyes",
+  "eyeing"
+ ],
+ "macro": {
+  "relleno": [
+   "el",
+   "la",
+   "los",
+   "las",
+   "de",
+   "un",
+   "una",
+   "su",
+   "sus",
+   "precio",
+   "precios",
+   "barril",
+   "the",
+   "of",
+   "a",
+   "an",
+   "price",
+   "prices",
+   "its"
+  ],
+  "corte": [
+   "y",
+   "e",
+   "o",
+   "ni",
+   "pero",
+   "mientras",
+   "aunque",
+   "pese",
+   "tras",
+   "por",
+   "con",
+   "ante",
+   "que",
+   "cuando",
+   "and",
+   "but",
+   "while",
+   "as",
+   "after",
+   "amid",
+   "despite",
+   "on",
+   "over",
+   "with",
+   "by",
+   "because"
+  ],
+  "negacion": [
+   "no",
+   "sin",
+   "ni",
+   "descarta",
+   "descartan",
+   "aleja",
+   "alejan",
+   "frena",
+   "frenan",
+   "enfria",
+   "enfrian",
+   "retrasa",
+   "retrasan",
+   "aplaza",
+   "aplazan",
+   "not",
+   "without",
+   "rules",
+   "ruled",
+   "delays",
+   "delay",
+   "unlikely"
+  ]
+ },
  "historico": {
   "negocio": {
    "casos": 832,
@@ -4223,11 +4485,11 @@
    "apertura3": -0.25
   },
   "opa": {
-   "casos": 281,
-   "reaccion": 0.87,
-   "deriva3": -0.89,
+   "casos": 286,
+   "reaccion": 0.86,
+   "deriva3": -0.9,
    "favor3": 39.0,
-   "apertura3": -0.48
+   "apertura3": -0.47
   },
   "ya_sube": {
    "casos": 166,
@@ -4252,10 +4514,10 @@
   },
   "contrato_pendiente": {
    "casos": 150,
-   "reaccion": 0.08,
-   "deriva3": -0.19,
+   "reaccion": 0.09,
+   "deriva3": -0.12,
    "favor3": 46.0,
-   "apertura3": -0.03
+   "apertura3": -0.0
   },
   "laboral": {
    "casos": 146,
@@ -4272,18 +4534,18 @@
    "apertura3": 0.46
   },
   "compra_empresa": {
-   "casos": 140,
-   "reaccion": 1.1,
-   "deriva3": -0.47,
+   "casos": 127,
+   "reaccion": 1.24,
+   "deriva3": -0.46,
    "favor3": 43.0,
-   "apertura3": -0.67
+   "apertura3": -0.7
   },
   "ya_baja": {
-   "casos": 111,
-   "reaccion": -5.94,
-   "deriva3": -1.26,
+   "casos": 109,
+   "reaccion": -6.15,
+   "deriva3": -1.23,
    "favor3": 60.0,
-   "apertura3": -1.04
+   "apertura3": -1.01
   },
   "recompra": {
    "casos": 96,
@@ -4293,18 +4555,18 @@
    "apertura3": -0.08
   },
   "ampliacion": {
-   "casos": 84,
-   "reaccion": -1.98,
+   "casos": 86,
+   "reaccion": -1.95,
    "deriva3": -0.29,
-   "favor3": 60.0,
-   "apertura3": -0.86
+   "favor3": 59.0,
+   "apertura3": -0.87
   },
   "insolvencia": {
-   "casos": 70,
-   "reaccion": 1.14,
-   "deriva3": -1.42,
+   "casos": 75,
+   "reaccion": 0.78,
+   "deriva3": -1.43,
    "favor3": 64.0,
-   "apertura3": -1.32
+   "apertura3": -1.57
   },
   "legal_favorable": {
    "casos": 69,
@@ -4321,25 +4583,25 @@
    "apertura3": -0.03
   },
   "accidente": {
-   "casos": 64,
-   "reaccion": -0.16,
-   "deriva3": 0.35,
+   "casos": 65,
+   "reaccion": -0.19,
+   "deriva3": 0.33,
    "favor3": 55.0,
-   "apertura3": 0.08
-  },
-  "recomendacion_mejora": {
-   "casos": 54,
-   "reaccion": 0.32,
-   "deriva3": -0.09,
-   "favor3": 46.0,
-   "apertura3": -0.33
+   "apertura3": 0.02
   },
   "regulatorio_negativo": {
-   "casos": 44,
-   "reaccion": -1.32,
+   "casos": 45,
+   "reaccion": -1.33,
    "deriva3": -0.02,
-   "favor3": 50.0,
-   "apertura3": 0.25
+   "favor3": 51.0,
+   "apertura3": 0.24
+  },
+  "recomendacion_mejora": {
+   "casos": 45,
+   "reaccion": 1.07,
+   "deriva3": -0.06,
+   "favor3": 49.0,
+   "apertura3": -0.04
   }
  }
 }

@@ -374,15 +374,16 @@ FACTORES = [
                 'MVC.MC': -1}},
     {'id': 'petroleo', 'nombre': 'Precio del petróleo',
      'palabras': ['petroleo', 'brent', 'crudo', 'barril', 'oil', 'crude'],
-     'sube': ['se dispara', 'sube', 'repunta', 'escala', 'maximos', 'se encarece', 'surges', 'soars', 'jumps',
+     'sube': ['se dispara', 'sube', 'repunta', 'escala', 'maximos', 'se encarece', 'a el alza', 'surges', 'soars', 'jumps',
               'rallies', 'spikes', 'climbs', 'rises', 'surge', 'soar', 'jump', 'rally', 'spike', 'climb', 'rise'],
-     'baja': ['se desploma', 'cae', 'baja', 'se hunde', 'minimos', 'se abarata', 'plunges', 'tumbles', 'slumps',
+     'baja': ['se desploma', 'cae', 'baja', 'se hunde', 'minimos', 'se abarata', 'a la baja', 'plunges', 'tumbles', 'slumps',
               'sinks', 'drops', 'falls', 'slides', 'plunge', 'tumble', 'slump', 'sink', 'drop', 'fall', 'slide'],
      'efecto': {'REP.MC': 1, 'TRE.MC': 1, 'TUB.MC': 1, 'IAG.MC': -1}},
     {'id': 'aranceles', 'nombre': 'Aranceles',
      'palabras': ['arancel', 'aranceles', 'tariff', 'tariffs', 'guerra comercial', 'trade war'],
      'sube': ['impone', 'impondra', 'anuncia', 'nuevos aranceles', 'sube los aranceles', 'eleva los aranceles',
-              'amenaza', 'imposes', 'new tariffs', 'raises tariffs', 'threatens', 'hikes tariffs', 'slaps'],
+              'amenaza', 'amenaza con', 'amenaza con nuevos', 'imposes', 'impose', 'new tariffs',
+              'raises tariffs', 'threatens', 'threatens to impose', 'hikes tariffs', 'slaps'],
      'baja': ['retira', 'suspende', 'rebaja los aranceles', 'elimina', 'pausa', 'acuerdo comercial', 'tregua',
               'exencion', 'lifts tariffs', 'cuts tariffs', 'pauses', 'trade deal', 'truce', 'exempt*',
               'rolls back'],
@@ -399,11 +400,14 @@ FACTORES = [
 REGLAS: list[dict] = []
 
 
-def R(tipo, nombre, signo, peso, clase='libre', es=(), en=(), rivales=0, horizonte=3, ya=False, antes=None):
+def R(tipo, nombre, signo, peso, clase='libre', es=(), en=(), rivales=0, horizonte=3, ya=False, antes=None,
+      con=None):
     r = {'tipo': tipo, 'nombre': nombre, 'signo': signo, 'peso': peso, 'clase': clase,
          'es': list(es), 'en': list(en), 'rivales': rivales, 'horizonte': horizonte, 'ya': ya}
     if antes:  # en reglas 'objeto': qué le pasa a la empresa que va ANTES de la frase
         r['antes'] = {'tipo': antes[0], 'nombre': antes[1], 'signo': antes[2]}
+    if con:    # la regla solo vale si el titular trae alguna de las MARCAS de ese grupo
+        r['con'] = con
     REGLAS.append(r)
 
 
@@ -463,7 +467,7 @@ R('opa', 'OPA o compra de la empresa', 1, 1.0, 'objeto', rivales=0, horizonte=5,
       'buyout of', 'take private', 'takeover bid for', 'merger with', 'in talks to buy', 'in talks to acquire'])
 R('opa', 'OPA o compra de la empresa', 1, 0.8, 'libre', rivales=0, horizonte=5,
   es=['opa', 'opas', 'contraopa', 'oferta publica de adquisicion', 'fusion', 'se fusiona*', 'fusionarse',
-      'absorcion', 'recibe _ oferta', 'recibe _ ofertas', 'pretendiente*', 'prima del'],
+      'absorcion', 'recibe _ oferta', 'recibe _ ofertas', 'pretendiente*'],
   en=['takeover', 'buyout', 'merger', 'takeover target', 'receives _ offer', 'takeover interest'])
 R('resultados_buenos', 'Resultados mejores', 1, 0.9, 'sujeto',
   es=['gana un _ % mas', 'gano un _ % mas', 'gana _ millones', 'gano _ millones', 'beneficio record',
@@ -502,31 +506,43 @@ R('resultados_malos', 'Resultados peores', -1, 0.9, 'sujeto',
 R('recomendacion_mejora', 'Mejora de recomendación', 1, 0.7, 'objeto',
   es=['eleva _ precio objetivo de', 'sube _ precio objetivo de', 'mejora _ precio objetivo de',
       'mejora _ recomendacion de', 'mejora _ recomendacion sobre', 'eleva _ recomendacion de',
-      'sube _ recomendacion de', 'recomienda comprar', 'aconseja comprar', 'alaba a', 'apuesta por',
-      'se decanta por', 'prefiere a', 'favoritas', 'sobrepondera', 'sobreponderar', 'mejora a', 'eleva a',
-      'potencial a', 've potencial en', 'da potencial a', 'inicia _ cobertura de', 'confia en',
-      'mejora _ consejo sobre', 'mejora _ valoracion de', 'eleva _ valoracion de'],
+      'sube _ recomendacion de', 'recomienda comprar', 'aconseja comprar', 'sobrepondera', 'sobreponderar',
+      'inicia _ cobertura de', 'mejora _ consejo sobre', 'mejora _ valoracion de', 'eleva _ valoracion de',
+      'mejora _ calificacion de', 'eleva _ calificacion de', 'sube _ calificacion de'],
   en=['upgrades', 'upgrade', 'raises price target on', 'raises _ target on', 'lifts price target on',
       'boosts price target on', 'bullish on', 'initiates _ buy', 'reiterates buy', 'top pick', 'buy rating on',
       'overweight on', 'outperform on'])
+# Frases que cualquiera puede decir (un directivo de la propia empresa, un cliente…): solo
+# cuentan como recomendación si el titular nombra a un analista o a una casa de análisis.
+# En el histórico, sin analista nombrado el precio no se movió (+0,02 % el día de la noticia,
+# 22 casos); con las reglas ya limpias, +1,07 % entre el día de la noticia y el siguiente
+# (45 casos).
+R('recomendacion_mejora', 'Mejora de recomendación', 1, 0.7, 'objeto', con='analista',
+  es=['alaba a', 'apuesta por', 'se decanta por', 'prefiere a', 'favoritas', 'mejora a', 'eleva a',
+      'potencial a', 've potencial en', 've _ potencial en', 'da potencial a', 'confia en'])
 R('recomendacion_mejora', 'Mejora de recomendación', 1, 0.7, 'sujeto',
-  es=['precio objetivo _ al alza', 'recibe _ mejora', 'potencial del _ %', 'potencial de revalorizacion',
-      'consejo de compra', 'a comprar', 'a sobreponderar'],
+  es=['precio objetivo _ al alza', 'recibe _ mejora', 'consejo de compra', 'a sobreponderar'],
   en=['upgraded', 'price target raised', 'gets upgrade', 'target raised', 'upgraded to buy',
       'upgraded to overweight', 'upgraded to outperform'])
+R('recomendacion_mejora', 'Mejora de recomendación', 1, 0.7, 'sujeto', con='analista',
+  es=['potencial del _ %', 'potencial de revalorizacion', 'a comprar'])
 R('recomendacion_rebaja', 'Rebaja de recomendación', -1, 0.7, 'objeto',
   es=['rebaja _ precio objetivo de', 'recorta _ precio objetivo de', 'baja _ precio objetivo de',
       'reduce _ precio objetivo de', 'rebaja _ recomendacion de', 'rebaja _ recomendacion sobre',
       'recorta _ recomendacion de', 'baja _ recomendacion de', 'recomienda vender', 'aconseja vender',
-      'descarta a', 'rebaja a', 'infrapondera', 'infraponderar', 'recorta _ valoracion de',
-      'rebaja _ valoracion de', 'rebaja _ consejo sobre'],
+      'infrapondera', 'infraponderar', 'recorta _ valoracion de', 'rebaja _ valoracion de',
+      'rebaja _ consejo sobre', 'rebaja _ calificacion de', 'recorta _ calificacion de',
+      'baja _ calificacion de'],
   en=['downgrades', 'downgrade', 'cuts price target on', 'lowers price target on', 'cuts _ target on',
       'bearish on', 'sell rating on', 'underweight on', 'underperform on'])
+R('recomendacion_rebaja', 'Rebaja de recomendación', -1, 0.7, 'objeto', con='analista',
+  es=['descarta a', 'rebaja a'])
 R('recomendacion_rebaja', 'Rebaja de recomendación', -1, 0.7, 'sujeto',
-  es=['precio objetivo _ a la baja', 'recibe _ rebaja', 'a vender', 'a infraponderar', 'sobrevalorada',
-      'sobrevalorado'],
+  es=['precio objetivo _ a la baja', 'recibe _ rebaja', 'a infraponderar'],
   en=['downgraded', 'price target cut', 'target cut', 'downgraded to sell', 'downgraded to neutral',
       'downgraded to underweight', 'downgraded to hold'])
+R('recomendacion_rebaja', 'Rebaja de recomendación', -1, 0.7, 'sujeto', con='analista',
+  es=['a vender', 'sobrevalorada', 'sobrevalorado'])
 R('sancion', 'Sanción, demanda o investigación', -1, 0.9, 'objeto',
   es=['multa a', 'multan a', 'sanciona a', 'sancionan a', 'expedienta a', 'penaliza a', 'reclama a',
       'demanda a', 'denuncia a', 'acusa a', 'investiga a', 'imputa a', 'condena a', 'multa de _ a',
@@ -593,7 +609,8 @@ R('bajistas', 'Apuestas bajistas contra el valor', -1, 0.7, 'libre',
   en=['short sellers', 'short seller', 'short interest', 'bets against', 'betting against', 'short report'])
 R('regulatorio_negativo', 'Rechazo o revés regulatorio', -1, 0.7, 'libre',
   es=['impuesto a', 'impuestazo', 'gravamen', 'nuevo impuesto', 'sube el impuesto', 'tasa a', 'tope a',
-      'limite a', 'recorte de la retribucion', 'intervencion del'],
+      'limite a', 'recorte de la retribucion', 'intervencion del gobierno', 'intervencion del estado',
+      'intervencion del regulador'],
   en=['windfall tax', 'new tax on', 'tax on', 'price cap', 'crackdown on'])
 R('recompra', 'Recompra de acciones o entrada de inversores', 1, 0.7, 'libre',
   es=['recompra de acciones', 'programa de recompra', 'recomprara', 'recompra', 'amortiza acciones',
@@ -604,7 +621,9 @@ R('recompra', 'Recompra de acciones o entrada de inversores', 1, 0.7, 'libre',
       'insider buying', 'boosts stake', 'buys shares'])
 R('insolvencia', 'Problemas graves de deuda', -1, 1.0, 'libre', horizonte=5,
   es=['concurso de acreedores', 'preconcurso', 'quiebra', 'suspension de pagos', 'impago', 'impagos',
-      'reestructuracion de deuda', 'reestructurar _ deuda', 'no puede pagar', 'rescate', 'al borde de',
+      'reestructuracion de deuda', 'reestructurar _ deuda', 'no puede pagar', 'rescate', 'al borde de la quiebra', 'al borde del concurso',
+      'al borde del preconcurso', 'al borde del colapso', 'al borde del abismo', 'al borde de la bancarrota',
+      'al borde de la liquidacion', 'al borde de la insolvencia',
       'causa de disolucion', 'liquidacion'],
   en=['bankruptcy', 'chapter 11', 'insolvency', 'default', 'going concern', 'debt restructuring', 'bailout'])
 R('indice_entra', 'Entrada en un índice', 1, 0.7, 'libre',
@@ -663,6 +682,45 @@ PERDEDOR = ['frente a', 'en detrimento de', 'se impone a', 'arrebata a', 'gana a
             'ahead of', 'instead of', 'en lugar de', 'y no a', 'en vez de', 'en sustitucion de', 'sustituye a',
             'reemplaza a', 'releva a', 'sustituira a', 'replaces', 'replacing']
 
+# Marcas que piden algunas reglas (campo 'con'). 'analista': casas de análisis, bancos de
+# inversión y palabras del oficio. La marca no vale si es el nombre de la propia empresa
+# de la que se habla ("el presidente del Sabadell ve potencial en la acción").
+MARCAS = {
+    'analista': ['analistas', 'analista', 'expertos', 'broker', 'brokers', 'consenso', 'recomendacion',
+                 'recomendaciones', 'precio objetivo', 'firma de analisis', 'casa de analisis',
+                 'casas de analisis', 'banco de inversion', 'bancos de inversion', 'las firmas', 'gestoras',
+                 'jpmorgan', 'jp morgan', 'goldman', 'morgan stanley', 'citi', 'citigroup', 'ubs', 'barclays',
+                 'deutsche', 'bofa', 'bank of america', 'hsbc', 'jefferies', 'berenberg', 'kepler', 'bernstein',
+                 'alantra', 'oddo', 'exane', 'bnp', 'societe generale', 'rbc', 'bestinver', 'gaesco',
+                 'intermoney', 'mirabaud', 'xtb', 'credit suisse', 'renta 4', 'bankinter', 'alphavalue',
+                 'morningstar', 'moody', 'fitch', 'singular bank', 'norbolsa', 'mediobanca', 'stifel',
+                 'natixis', 'santander cib', 'caixabank bpi', 'sabadell analisis'],
+}
+
+# Palabras que dejan el hecho en "posible": todavía no ha pasado. En el histórico el precio
+# reacciona igual a lo posible que a lo firme (OPA: +0,85 % frente a +0,77 % el día de la
+# noticia), así que no se le quita fuerza: solo se avisa de que no está confirmado.
+# 'may' solo cuenta en minúscula (el verbo, no el mes).
+CONDICIONAL = ['podria', 'podrian', 'estudia', 'estudian', 'sopesa', 'sopesan', 'baraja', 'barajan', 'plantea',
+               'plantean', 'tantea', 'tantean', 'explora', 'exploran', 'negocia', 'negocian', 'rumor',
+               'rumores', 'posible', 'posibles', 'eventual', 'quiere', 'quieren', 'pretende', 'pretenden',
+               'aspira', 'could', 'might', 'may', 'mulls', 'mulling', 'considers', 'considering', 'weighs',
+               'weighing', 'explores', 'exploring', 'reportedly', 'rumored', 'rumoured', 'rumors', 'possible',
+               'potential', 'wants', 'eyes', 'eyeing']
+
+# Lectura de los factores macro: palabras que no cuentan como distancia, palabras que
+# separan dos ideas del titular y negaciones que anulan la frase que viene detrás.
+MACRO = {
+    'relleno': ['el', 'la', 'los', 'las', 'de', 'un', 'una', 'su', 'sus', 'precio', 'precios', 'barril', 'the',
+                'of', 'a', 'an', 'price', 'prices', 'its'],
+    'corte': ['y', 'e', 'o', 'ni', 'pero', 'mientras', 'aunque', 'pese', 'tras', 'por', 'con', 'ante', 'que',
+              'cuando', 'and', 'but', 'while', 'as', 'after', 'amid', 'despite', 'on', 'over', 'with', 'by',
+              'because'],
+    'negacion': ['no', 'sin', 'ni', 'descarta', 'descartan', 'aleja', 'alejan', 'frena', 'frenan', 'enfria',
+                 'enfrian', 'retrasa', 'retrasan', 'aplaza', 'aplazan', 'not', 'without', 'rules', 'ruled',
+                 'delays', 'delay', 'unlikely'],
+}
+
 # Titulares que no son noticia de la empresa aunque la nombren.
 RUIDO = ['convocatoria de junta', 'operaciones efectuadas a el amparo', 'transacciones sobre acciones propias',
          'contrato de liquidez', 'contratos de liquidez', 'derechos de voto', 'horoscopo', 'loteria', 'quiniela', 'receta', 'programacion tv', 'el tiempo', 'santoral',
@@ -700,7 +758,8 @@ TONO = {
 
 def como_dict() -> dict:
     d = {'version': 1, 'empresas': EMPRESAS, 'temas': TEMAS, 'factores': FACTORES, 'reglas': REGLAS,
-         'perdedor': PERDEDOR, 'ruido': RUIDO, 'tono': TONO}
+         'perdedor': PERDEDOR, 'ruido': RUIDO, 'tono': TONO, 'marcas': MARCAS, 'condicional': CONDICIONAL,
+         'macro': MACRO}
     # Qué hizo la bolsa española tras cada tipo de noticia (estudio.py), si ya está medido
     import os
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'historico_noticias.json')

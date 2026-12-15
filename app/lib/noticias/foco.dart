@@ -50,6 +50,7 @@ class EntradaFoco {
   double fuerzaBase; // fuerza del hecho antes de sumar que lo cuenten varios medios
   bool ya; // la noticia ya hablaba de un movimiento del precio
   bool oficial; // viene de un comunicado a la CNMV
+  bool posible; // el titular habla en condicional: todavía no es un hecho firme
   final DateTime desde;
   DateTime ultima;
   final List<Map<String, dynamic>> titulares; // {t, f, e, d}
@@ -77,6 +78,7 @@ class EntradaFoco {
     required this.ultima,
     double? fuerzaBase,
     this.oficial = false,
+    this.posible = false,
     List<Map<String, dynamic>>? titulares,
     List<String>? medios,
     this.precioRef,
@@ -122,6 +124,7 @@ class EntradaFoco {
         'base': fuerzaBase,
         'ya': ya,
         'oficial': oficial,
+        if (posible) 'posible': true,
         'desde': desde.millisecondsSinceEpoch,
         'ultima': ultima.millisecondsSinceEpoch,
         'titulares': titulares,
@@ -156,6 +159,7 @@ class EntradaFoco {
         fuerzaBase: _dn(j['base']),
         ya: j['ya'] == true,
         oficial: j['oficial'] == true,
+        posible: j['posible'] == true,
         desde: _f(j['desde']),
         ultima: _f(j['ultima']),
         titulares: [
@@ -267,6 +271,10 @@ const _nombreVia = {
   'sector': 'Noticia que afecta a su sector',
   'macro': 'Factor general',
 };
+
+const _sinConfirmar = ' (sin confirmar)';
+const _avisoPosible = 'Ojo: todavía no es un hecho firme (el titular habla de algo que «podría» pasar, '
+    'que se «estudia» o se «negocia»): puede no llegar a ocurrir. ';
 
 class Vigilancia {
   final Almacen al;
@@ -531,7 +539,7 @@ class Vigilancia {
         if (t.oficial) 'o': true,
         'h': [
           for (final h in (conHecho.isNotEmpty ? conHecho : directos).take(6))
-            {'s': h.simbolo, 'tipo': h.tipo, 'n': h.nombre, 'g': h.signo, 'v': h.via}
+            {'s': h.simbolo, 'tipo': h.tipo, 'n': h.nombreMostrado, 'g': h.signo, 'v': h.via}
         ],
       });
     }
@@ -543,13 +551,15 @@ class Vigilancia {
       }
       if (h.fuerza < 0.3) continue;
       _apuntar(h.simbolo, h.tipo, h.nombre, h.signo, h.via, h.de, h.fuerza, h.ya, t.oficial, t.fuente,
-          fecha, ficha, entradas, nuevas);
+          fecha, ficha, entradas, nuevas,
+          posible: h.posible);
     }
   }
 
   void _apuntar(String simbolo, String tipo, String nombre, int signo, String via, String de,
       double fuerza, bool ya, bool oficial, String medio, DateTime fecha,
-      Map<String, dynamic> ficha, List<EntradaFoco> entradas, List<EntradaFoco> nuevas) {
+      Map<String, dynamic> ficha, List<EntradaFoco> entradas, List<EntradaFoco> nuevas,
+      {bool posible = false}) {
     EntradaFoco? e;
     for (final x in entradas) {
       if (x.simbolo == simbolo &&
@@ -564,13 +574,14 @@ class Vigilancia {
       e = EntradaFoco(
         simbolo: simbolo,
         tipo: tipo,
-        nombre: nombre,
+        nombre: posible ? '$nombre$_sinConfirmar' : nombre,
         signo: signo,
         via: via,
         de: de,
         fuerza: fuerza * (oficial ? 1.2 : 1.0),
         ya: ya,
         oficial: oficial,
+        posible: posible,
         desde: fecha,
         ultima: fecha,
         titulares: [ficha],
@@ -581,6 +592,12 @@ class Vigilancia {
       return;
     }
     // La misma noticia en más medios: gana fuerza
+    if (e.posible && !posible) {
+      // Otro medio ya lo da por hecho: deja de ser «sin confirmar»
+      e.posible = false;
+      e.nombre = nombre;
+      e.conclusion = e.conclusion.replaceFirst(_avisoPosible, '');
+    }
     if (fecha.isAfter(e.ultima)) e.ultima = fecha;
     if (!e.medios.contains(medio)) e.medios.add(medio);
     if (e.titulares.length < 6) e.titulares.add(ficha);
@@ -641,6 +658,7 @@ class Vigilancia {
 
     final atr = est.atr;
     final t = StringBuffer();
+    if (e.posible) t.write(_avisoPosible);
     if (!e.directa) {
       final origen = e.via == 'rival' ? nombreDe(e.de) : Vigilante.propio.nombreDeOrigen(e.de);
       t.write('${_nombreVia[e.via] ?? 'Efecto indirecto'} ($origen). ');

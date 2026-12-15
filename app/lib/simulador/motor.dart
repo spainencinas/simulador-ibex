@@ -1007,6 +1007,7 @@ class Motor {
     if (r.nuevas.isEmpty) return;
 
     // Simulación de compra con las noticias favorables, recientes y con nombre propio
+    final todas = Vigilancia.entradasDe(vig.leerTodo());
     for (final e in r.nuevas) {
       final fresca = ahora.difference(e.desde).inHours < 4;
       if (e.directa &&
@@ -1016,6 +1017,22 @@ class Motor {
           fresca &&
           e.entrada != null &&
           e.tipo != 'atencion') {
+        // Si a la vez hay una noticia en contra del mismo valor, no se compra: la prensa
+        // no se pone de acuerdo y no hay ventaja en adivinar quién tiene razón
+        final contra = todas
+            .where((x) =>
+                x.simbolo == e.simbolo &&
+                x.directa &&
+                x.signo < 0 &&
+                x.fuerza >= 0.5 &&
+                !x.cerrada &&
+                ahora.difference(x.ultima).inHours < 24)
+            .toList();
+        if (contra.isNotEmpty) {
+          e.simulacion = 'No simulo la compra: a la vez hay una noticia en contra '
+              '(${contra.first.nombre.toLowerCase()}).';
+          continue;
+        }
         try {
           e.simulacion = _comprarPorNoticia(e, c, ahora, nuevos);
         } catch (err) {
