@@ -77,6 +77,32 @@ jobs:
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Titulares $GITHUB_SHA" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" datos-output
 
+  analizar:
+    # Revisión rápida del código y pruebas, sin compilar la app
+    if: contains(github.event.head_commit.message, '[analizar]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: Analizar y probar
+        shell: bash
+        run: |
+          cd app
+          flutter pub get > /dev/null
+          { flutter analyze --no-fatal-infos --no-fatal-warnings; echo "ANALISIS=$?"; flutter test; echo "PRUEBAS=$?"; } 2>&1 | tee ../analizar.log || true
+      - name: Dejar el informe en la rama investigacion-output
+        shell: bash
+        run: |
+          mkdir salida && cp analizar.log salida/investigacion.log
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          cd salida && git init -q && git checkout -q -b investigacion-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Análisis $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
+
   investigacion:
     if: contains(github.event.head_commit.message, '[investigacion]')
     runs-on: ubuntu-latest

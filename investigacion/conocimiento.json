@@ -198,7 +198,8 @@
   },
   "BBVA.MC": {
    "alias": [
-    "bbva"
+    "bbva",
+    "banco bilbao vizcaya argentaria"
    ]
   },
   "CABK.MC": {
@@ -243,7 +244,9 @@
     "iberia",
     "british airways",
     "vueling",
-    "aer lingus"
+    "aer lingus",
+    "international consolidated airlines group",
+    "international airlines group"
    ],
    "excluye": [
     "peninsula iberica",
@@ -270,6 +273,7 @@
   "ITX.MC": {
    "alias": [
     "inditex",
+    "industria de diseno textil",
     "Zara",
     "massimo dutti",
     "bershka",
@@ -630,7 +634,8 @@
   },
   "CEV.MC": {
    "alias": [
-    "cevasa"
+    "cevasa",
+    "compania espanola de viviendas en alquiler"
    ]
   },
   "CIE.MC": {
@@ -662,7 +667,7 @@
   },
   "DESA.MC": {
    "alias": [
-    "dispositivos de sujecion",
+    "desarrollos especiales de sistemas de anclaje",
     "DESA"
    ],
    "contexto": [
@@ -676,6 +681,7 @@
    "alias": [
     "supermercados dia",
     "grupo dia",
+    "distribuidora internacional de alimentacion",
     "DIA"
    ],
    "contexto": [
@@ -872,6 +878,7 @@
    "alias": [
     "grupo san jose",
     "grupo sanjose",
+    "grupo empresarial san jose",
     "constructora san jose",
     "sanjose constructora"
    ]
@@ -1020,7 +1027,8 @@
   },
   "NXT.MC": {
    "alias": [
-    "nextil"
+    "nextil",
+    "nueva expresion textil"
    ]
   },
   "NEA.MC": {
@@ -1036,7 +1044,8 @@
   "OHLA.MC": {
    "alias": [
     "ohla",
-    "OHL"
+    "OHL",
+    "obrascon huarte lain"
    ],
    "consulta": "OHLA constructora"
   },
@@ -1083,7 +1092,8 @@
   "PRS.MC": {
    "alias": [
     "Prisa",
-    "grupo prisa"
+    "grupo prisa",
+    "promotora de informaciones"
    ],
    "excluye": [
     "sin prisa",
@@ -1577,7 +1587,7 @@
   {
    "id": "construccion",
    "nombre": "Construcción y concesiones",
-   "relacion": "rivales",
+   "relacion": "sector",
    "palabras": [
     "obra publica",
     "licitacion*",
@@ -2264,7 +2274,14 @@
     "rallies",
     "spikes",
     "climbs",
-    "rises"
+    "rises",
+    "surge",
+    "soar",
+    "jump",
+    "rally",
+    "spike",
+    "climb",
+    "rise"
    ],
    "baja": [
     "se desploma",
@@ -2279,7 +2296,14 @@
     "sinks",
     "drops",
     "falls",
-    "slides"
+    "slides",
+    "plunge",
+    "tumble",
+    "slump",
+    "sink",
+    "drop",
+    "fall",
+    "slide"
    ],
    "efecto": {
     "REP.MC": 1,
@@ -2399,7 +2423,30 @@
     "renueva _ contrato",
     "amplia _ contrato",
     "se asegura _ contrato",
-    "gana _ puja"
+    "gana _ puja",
+    "adjudicarse",
+    "tras ganar _ contrato",
+    "tras lograr _ contrato",
+    "tras firmar _ contrato",
+    "tras cerrar _ contrato",
+    "se hace con",
+    "logra _ adjudicacion",
+    "entra en _ con _ contrato",
+    "gana a",
+    "se impone a",
+    "arrebata a",
+    "adjudicacion de _ contrato",
+    "la adjudicacion de",
+    "firma de _ contrato",
+    "formalizacion de _ contrato",
+    "ha resultado adjudicataria",
+    "ha sido adjudicataria",
+    "le ha sido adjudicado",
+    "gana _ concesion",
+    "logra _ concesion",
+    "se adjudica _ concesion",
+    "adjudicacion de _ pedido",
+    "nuevo pedido"
    ],
    "en": [
     "wins _ contract",
@@ -2521,7 +2568,16 @@
     "candidata*",
     "candidato a",
     "precalificad*",
-    "pugna*"
+    "pugna*",
+    "apunta a _ contrato",
+    "apunta a _ pedido",
+    "a por _ contrato",
+    "opta a",
+    "en la carrera por",
+    "ultima _ contrato",
+    "negocia _ contrato",
+    "negocia _ pedido",
+    "cerca de _ contrato"
    ],
    "en": [
     "bids for",
@@ -2576,7 +2632,7 @@
     "withdraws from",
     "pulls out of"
    ],
-   "rivales": 1,
+   "rivales": -1,
    "horizonte": 3,
    "ya": false
   },
@@ -2595,18 +2651,7 @@
     "anula _ contrato",
     "anula _ adjudicacion",
     "resuelve _ contrato",
-    "penaliza a",
-    "sanciona a",
-    "multa a",
-    "reclama a",
     "en detrimento de",
-    "frente a",
-    "se impone a",
-    "arrebata a",
-    "gana a",
-    "por delante de",
-    "bate a",
-    "supera a",
     "deja sin"
    ],
    "en": [
@@ -2619,7 +2664,7 @@
     "ahead of",
     "snubs"
    ],
-   "rivales": 1,
+   "rivales": -1,
    "horizonte": 3,
    "ya": false
   },
@@ -2671,7 +2716,12 @@
    ],
    "rivales": 0,
    "horizonte": 5,
-   "ya": false
+   "ya": false,
+   "antes": {
+    "tipo": "compra_empresa",
+    "nombre": "Compra otra empresa",
+    "signo": 0
+   }
   },
   {
    "tipo": "opa",
@@ -3042,6 +3092,46 @@
    "tipo": "sancion",
    "nombre": "Sanción, demanda o investigación",
    "signo": -1,
+   "peso": 0.9,
+   "clase": "objeto",
+   "es": [
+    "multa a",
+    "multan a",
+    "sanciona a",
+    "sancionan a",
+    "expedienta a",
+    "penaliza a",
+    "reclama a",
+    "demanda a",
+    "denuncia a",
+    "acusa a",
+    "investiga a",
+    "imputa a",
+    "condena a",
+    "multa de _ a",
+    "sancion de _ a",
+    "sancion a",
+    "multa para",
+    "sancion para"
+   ],
+   "en": [
+    "fines",
+    "sues",
+    "probes",
+    "investigates",
+    "charges",
+    "accuses",
+    "raids",
+    "penalizes"
+   ],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false
+  },
+  {
+   "tipo": "sancion",
+   "nombre": "Sanción, demanda o investigación",
+   "signo": -1,
    "peso": 0.8,
    "clase": "libre",
    "es": [
@@ -3357,6 +3447,66 @@
    "ya": false
   },
   {
+   "tipo": "bajistas",
+   "nombre": "Apuestas bajistas contra el valor",
+   "signo": -1,
+   "peso": 0.7,
+   "clase": "libre",
+   "es": [
+    "bajistas elevan",
+    "los bajistas",
+    "apuesta contra",
+    "apuestan contra",
+    "apuesta bajista",
+    "apuestas bajistas",
+    "ataque bajista",
+    "fondos bajistas",
+    "posiciones bajistas",
+    "cortos contra",
+    "se ponen cortos"
+   ],
+   "en": [
+    "short sellers",
+    "short seller",
+    "short interest",
+    "bets against",
+    "betting against",
+    "short report"
+   ],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false
+  },
+  {
+   "tipo": "regulatorio_negativo",
+   "nombre": "Rechazo o revés regulatorio",
+   "signo": -1,
+   "peso": 0.7,
+   "clase": "libre",
+   "es": [
+    "impuesto a",
+    "impuestazo",
+    "gravamen",
+    "nuevo impuesto",
+    "sube el impuesto",
+    "tasa a",
+    "tope a",
+    "limite a",
+    "recorte de la retribucion",
+    "intervencion del"
+   ],
+   "en": [
+    "windfall tax",
+    "new tax on",
+    "tax on",
+    "price cap",
+    "crackdown on"
+   ],
+   "rivales": 0,
+   "horizonte": 3,
+   "ya": false
+  },
+  {
    "tipo": "recompra",
    "nombre": "Recompra de acciones o entrada de inversores",
    "signo": 1,
@@ -3545,8 +3695,11 @@
     "sale a bolsa",
     "salida a bolsa",
     "saca a bolsa",
+    "salir a bolsa",
     "vende _ por _ millones",
-    "desinvierte"
+    "desinvierte",
+    "refinancia",
+    "refinanciacion de"
    ],
    "en": [
     "launches",
@@ -3692,9 +3845,22 @@
   "instead of",
   "en lugar de",
   "y no a",
-  "en vez de"
+  "en vez de",
+  "en sustitucion de",
+  "sustituye a",
+  "reemplaza a",
+  "releva a",
+  "sustituira a",
+  "replaces",
+  "replacing"
  ],
  "ruido": [
+  "convocatoria de junta",
+  "operaciones efectuadas a el amparo",
+  "transacciones sobre acciones propias",
+  "contrato de liquidez",
+  "contratos de liquidez",
+  "derechos de voto",
   "horoscopo",
   "loteria",
   "quiniela",
@@ -3713,5 +3879,182 @@
   "donde ver",
   "horario y donde",
   "alineaciones"
- ]
+ ],
+ "tono": {
+  "es": {
+   "pos": [
+    "sube",
+    "suben",
+    "subida",
+    "dispara",
+    "disparan",
+    "record",
+    "beneficio",
+    "beneficios",
+    "gana",
+    "ganan",
+    "mejora",
+    "mejoran",
+    "eleva",
+    "elevan",
+    "crece",
+    "crecen",
+    "crecimiento",
+    "aumenta",
+    "alza",
+    "alcista",
+    "repunta",
+    "rebota",
+    "comprar",
+    "sobreponderar",
+    "recompra",
+    "supera",
+    "superan",
+    "adjudica",
+    "contrato",
+    "acuerdo",
+    "adquiere",
+    "maximos",
+    "revaloriza",
+    "optimismo",
+    "impulsa",
+    "lidera",
+    "potencial",
+    "exito",
+    "refuerza",
+    "avanza"
+   ],
+   "neg": [
+    "cae",
+    "caen",
+    "caida",
+    "desploma",
+    "desploman",
+    "hunde",
+    "hunden",
+    "perdida",
+    "perdidas",
+    "pierde",
+    "pierden",
+    "recorta",
+    "recortan",
+    "rebaja",
+    "rebajan",
+    "baja",
+    "bajista",
+    "multa",
+    "sancion",
+    "investigacion",
+    "demanda",
+    "litigio",
+    "despidos",
+    "deuda",
+    "advierte",
+    "alerta",
+    "infraponderar",
+    "vender",
+    "minimos",
+    "desplome",
+    "crisis",
+    "quiebra",
+    "concurso",
+    "decepciona",
+    "peor",
+    "riesgo",
+    "retrasa",
+    "suspende",
+    "dimite",
+    "huelga",
+    "fraude",
+    "accidente",
+    "cierra"
+   ]
+  },
+  "en": {
+   "pos": [
+    "surge",
+    "surges",
+    "soar",
+    "soars",
+    "jump",
+    "jumps",
+    "rally",
+    "rallies",
+    "beat",
+    "beats",
+    "record",
+    "upgrade",
+    "upgraded",
+    "upgrades",
+    "raises",
+    "raised",
+    "growth",
+    "strong",
+    "profit",
+    "gain",
+    "gains",
+    "outperform",
+    "bullish",
+    "partnership",
+    "deal",
+    "wins",
+    "approval",
+    "approved",
+    "expands",
+    "boost",
+    "boosts",
+    "buyback",
+    "higher",
+    "climbs",
+    "rises"
+   ],
+   "neg": [
+    "fall",
+    "falls",
+    "drop",
+    "drops",
+    "plunge",
+    "plunges",
+    "slump",
+    "slumps",
+    "tumble",
+    "tumbles",
+    "miss",
+    "misses",
+    "downgrade",
+    "downgraded",
+    "cut",
+    "cuts",
+    "loss",
+    "losses",
+    "lawsuit",
+    "sued",
+    "probe",
+    "investigation",
+    "fined",
+    "recall",
+    "layoffs",
+    "weak",
+    "warning",
+    "warns",
+    "underperform",
+    "bearish",
+    "decline",
+    "declines",
+    "sinks",
+    "crash",
+    "antitrust",
+    "ban",
+    "lower",
+    "slides",
+    "selloff",
+    "bubble",
+    "fraud",
+    "delay",
+    "delays",
+    "suspends",
+    "halts"
+   ]
+  }
+ }
 }

@@ -1,0 +1,1937 @@
+[
+{
+"t": "Talgo se adjudica formalmente el 'macro contrato' del AVE de Renfe",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "TLGO.MC"
+}
+]
+},
+{
+"t": "CAF y Talgo se disputan el 'contrato ferroviario del siglo' de Renfe",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La española Talgo gana el pedido de 30 trenes de alta velocidad de Renfe",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "TLGO.MC"
+}
+]
+},
+{
+"t": "Renfe adjudica a Talgo 30 trenes AVE por 1.218 M€ frente a CAF",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Se elevan a 41 los muertos tras el descarrilamiento de dos trenes en Adamuz (Córdoba)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ferroviario"
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ferroviario"
+}
+]
+},
+{
+"t": "JPMorgan alaba a BBVA, CaixaBank y Bankinter y descarta a Sabadell",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La sueca SJ adjudica a CAF un pedido de 300 millones en trenes regionales",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "CAF.MC"
+}
+]
+},
+{
+"t": "CAF apunta a un contrato de Metro Madrid por valor de 600 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Talgo reduce un 59% las pérdidas y consolida una cartera de pedidos de más de 6.200 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Grifols y Acerinox fichan 6 gigantes de Wall Street para salir a Bolsa en EEUU",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "GRF.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Santander: sale el jefe global de Tecnología del área de Consumo",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAN.MC",
+"tipo": "directiva",
+"nombre": "Cambio en la dirección",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Santander: sale el jefe global de Tecnología del área de Consumo",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Nvidia suspende envíos a China: ¿qué esperar de la acción?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El BCE baja los tipos de interés un cuarto de punto",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ANE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CLNX.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "COL.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ELE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ENG.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "GRE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "HOME.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "IBE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MAP.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MRL.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MVC.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "RED.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SLR.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+}
+]
+},
+{
+"t": "El petróleo se dispara un 6% tras el ataque",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IAG.MC",
+"tipo": "macro_petroleo_sube",
+"nombre": "Precio del petróleo: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "REP.MC",
+"tipo": "macro_petroleo_sube",
+"nombre": "Precio del petróleo: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "TRE.MC",
+"tipo": "macro_petroleo_sube",
+"nombre": "Precio del petróleo: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "TUB.MC",
+"tipo": "macro_petroleo_sube",
+"nombre": "Precio del petróleo: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+}
+]
+},
+{
+"t": "Nvidia offers Amazon one-year payment window for AI chips, FT reports",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AMZN",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "NVDA",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Trump imposes new tariffs on chips",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AAPL",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "ACX.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "AMD",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "APAM.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "CIE.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "COST",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "GEST.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "GRF.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "ITX.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "MU",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "NVDA",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "OLE.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "PDD",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "QCOM",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "TSLA",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "VIS.MC",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+},
+{
+"simbolo": "WMT",
+"tipo": "macro_aranceles_sube",
+"nombre": "Aranceles: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "aranceles"
+}
+]
+},
+{
+"t": "AMD shares jump after OpenAI deal",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AMD",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "La CAF sanciona a la selección de Senegal",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Indra se dispara un 8% en bolsa tras adjudicarse un contrato de Defensa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IDR.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "El día que el AVE llegó a Sevilla",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Renfe adjudicará en enero el contrato de los nuevos trenes de alta velocidad",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_pendiente_sector",
+"nombre": "Concurso o contrato pendiente en su sector",
+"signo": 0,
+"via": "sector",
+"fuerza": 0.32,
+"ya": false,
+"de": "ferroviario"
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_pendiente_sector",
+"nombre": "Concurso o contrato pendiente en su sector",
+"signo": 0,
+"via": "sector",
+"fuerza": 0.32,
+"ya": false,
+"de": "ferroviario"
+}
+]
+},
+{
+"t": "BBVA lanza una opa sobre Banco Sabadell",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La CNMC multa a Telefónica con 6 millones por incumplir sus compromisos",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Iberdrola gana un 12% más hasta septiembre y eleva sus previsiones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IBE.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Grifols se desploma un 25% tras el informe de Gotham",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "GRF.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Moody's rebaja la recomendación de Cellnex a vender",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CLNX.MC",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Goldman Sachs eleva el precio objetivo de Inditex hasta los 60 euros",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ITX.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sacyr gana a Ferrovial y ACS la concesión de una autopista en Chile",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SCYR.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "OHLA anuncia una ampliación de capital de 150 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "ampliacion",
+"nombre": "Ampliación de capital o venta de acciones",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La FDA aprueba el nuevo fármaco de PharmaMar contra el cáncer de pulmón",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PHM.MC",
+"tipo": "legal_favorable",
+"nombre": "Aprobación o fallo favorable",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Huelga de pilotos en Iberia para Navidad",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IAG.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Duro Felguera solicita el preconcurso de acreedores",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "insolvencia",
+"nombre": "Problemas graves de deuda",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Solaria entrará en el Ibex 35 en sustitución de Meliá",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SLR.MC",
+"tipo": "indice_entra",
+"nombre": "Entrada en un índice",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MEL.MC",
+"tipo": "indice_entra_rival",
+"nombre": "Entrada en un índice (para un rival)",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.49,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "PUIG BRANDS, S.A.: Convocatoria de Junta o Asamblea. La Sociedad anuncia la convocatoria de Junta General Extraordinaria",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "TALGO, S.A.: Sobre negocio y situación financiera. La sociedad comunica la adjudicación de un contrato para el suministro de trenes",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "TLGO.MC"
+}
+]
+},
+{
+"t": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.: Programas de recompra de acciones, estabilización y autocartera. La Sociedad remite información sobre las operaciones efectuadas al amparo de su programa de recompra de acciones",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "El Ebro se desborda a su paso por Zaragoza",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Ebro Foods eleva un 8% su beneficio",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EBRO.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sin prisa pero sin pausa: así avanza la reforma",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Prisa refinancia su deuda con Pimco",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PRS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Sabadell golea al Nàstic en la Nova Creu Alta",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El Santander más solidario: la ciudad se vuelca con los damnificados",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acciona Energía vende activos eólicos por 500 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona y Ferrovial pujan por la ampliación del aeropuerto",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Meta de inflación del 2%: el BCE mantiene el rumbo",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Meta shares fall after earnings miss",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "META",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Apple beats estimates as iPhone sales surge",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AAPL",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Intel wins $3 billion Pentagon contract",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "INTC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Intel chief warns of threats after intel report",
+"r": "",
+"i": "en",
+"e": false,
+"h": []
+},
+{
+"t": "Microsoft to acquire cybersecurity firm for $5 billion",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Tesla recalls 200,000 vehicles over software fault",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "TSLA",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Fed cuts rates by a quarter point",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ANE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CLNX.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "COL.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ELE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ENG.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "GRE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "HOME.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "IBE.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MAP.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MRL.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MVC.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "RED.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SLR.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "macro_tipos_baja",
+"nombre": "Tipos de interés: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+}
+]
+},
+{
+"t": "Oil prices plunge as OPEC raises output",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "IAG.MC",
+"tipo": "macro_petroleo_baja",
+"nombre": "Precio del petróleo: a la baja",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "REP.MC",
+"tipo": "macro_petroleo_baja",
+"nombre": "Precio del petróleo: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "TRE.MC",
+"tipo": "macro_petroleo_baja",
+"nombre": "Precio del petróleo: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+},
+{
+"simbolo": "TUB.MC",
+"tipo": "macro_petroleo_baja",
+"nombre": "Precio del petróleo: a la baja",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "petroleo"
+}
+]
+},
+{
+"t": "Morgan Stanley upgrades Micron to overweight",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MU",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Broadcom downgraded to neutral at Citi",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AVGO",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Cyberattack hits major hospital chain, CrowdStrike shares rise",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Indra opta al megacontrato de defensa aérea de 2.000 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IDR.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Técnicas Reunidas logra un contrato de 700 millones en Arabia Saudí",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TRE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ferrovial se queda sin el contrato del metro de Sídney",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "FER.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aena presenta resultados récord y sube el dividendo un 20%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los bajistas elevan su apuesta contra Solaria",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SLR.MC",
+"tipo": "bajistas",
+"nombre": "Apuestas bajistas contra el valor",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Gobierno aprueba el impuesto a la banca",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+}
+]
+},
+{
+"t": "Accidente de tren en Toledo: al menos 12 heridos tras un choque",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ferroviario"
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ferroviario"
+}
+]
+},
+{
+"t": "Naturgy recibe una oferta de Taqa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "NTGY.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Telefónica vende su filial en Argentina por 1.200 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Elecnor se dispara un 9% tras anunciar un dividendo extraordinario",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ENO.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": true,
+"de": ""
+}
+]
+}
+]
