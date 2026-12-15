@@ -1,0 +1,78 @@
+name: Investigación
+
+# Dos trabajos que no compilan ni publican la app:
+#  - "[datos]" en el mensaje del commit: baja el histórico completo y lo deja
+#    cifrado en la rama datos-output (solo se puede abrir con la clave privada
+#    de quien investiga; los datos de Yahoo no se publican).
+#  - "[investigacion]": mide el predictor de subidas fuertes con el histórico
+#    y deja el informe en la rama investigacion-output.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  datos:
+    if: contains(github.event.head_commit.message, '[datos]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: Exportar el histórico
+        shell: bash
+        run: |
+          cd app
+          flutter pub get > /dev/null
+          SALIDA="$RUNNER_TEMP/datos" flutter test test_red/exportar_test.dart --reporter expanded 2>&1 | tee ../exportar.log || true
+      - name: Cifrar y dejar en la rama datos-output
+        shell: bash
+        run: |
+          mkdir salida
+          tar -C "$RUNNER_TEMP" -czf datos.tar.gz datos
+          openssl rand -hex 32 > clave.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:clave.txt -in datos.tar.gz -out salida/datos.tar.gz.enc
+          openssl pkeyutl -encrypt -pubin -inkey investigacion/publica.pem -pkeyopt rsa_padding_mode:oaep -in clave.txt -out salida/clave.enc
+          rm -f clave.txt datos.tar.gz
+          grep -E "velas|SIN DATOS|EXPORTADOS|reintento|passed|failed" exportar.log > salida/exportar.log || true
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          ls -la salida
+          cd salida && git init -q && git checkout -q -b datos-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Datos $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" datos-output
+
+  investigacion:
+    if: contains(github.event.head_commit.message, '[investigacion]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: Medir el predictor
+        shell: bash
+        run: |
+          cd app
+          flutter pub get > /dev/null
+          if [ -f test_red/investigacion_test.dart ]; then
+            timeout 50m flutter test test_red/investigacion_test.dart --reporter expanded 2>&1 | tee ../investigacion.log || true
+          else
+            echo "No hay prueba de investigación" > ../investigacion.log
+          fi
+      - name: Dejar el informe en la rama investigacion-output
+        shell: bash
+        run: |
+          mkdir salida && cp investigacion.log salida/
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          cd salida && git init -q && git checkout -q -b investigacion-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Investigación $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
