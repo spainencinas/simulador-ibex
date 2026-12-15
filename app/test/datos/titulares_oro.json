@@ -1,6 +1,6 @@
 [
 {
-"t": "Talgo se adjudica formalmente el 'macro contrato' del AVE de Renfe",
+"t": "Talgo se adjudica el macrocontrato de trenes AVE de Renfe",
 "r": "",
 "i": "es",
 "e": false,
@@ -28,7 +28,7 @@
 ]
 },
 {
-"t": "CAF y Talgo se disputan el 'contrato ferroviario del siglo' de Renfe",
+"t": "CAF y Talgo se disputan el gran contrato ferroviario de Renfe",
 "r": "",
 "i": "es",
 "e": false,
@@ -56,7 +56,7 @@
 ]
 },
 {
-"t": "La española Talgo gana el pedido de 30 trenes de alta velocidad de Renfe",
+"t": "Talgo gana el pedido de 30 trenes de alta velocidad de Renfe",
 "r": "",
 "i": "es",
 "e": false,
@@ -112,7 +112,7 @@
 ]
 },
 {
-"t": "Se elevan a 41 los muertos tras el descarrilamiento de dos trenes en Adamuz (Córdoba)",
+"t": "Suben a 41 los muertos por el descarrilamiento de dos trenes en Córdoba",
 "r": "",
 "i": "es",
 "e": false,
@@ -140,55 +140,7 @@
 ]
 },
 {
-"t": "JPMorgan alaba a BBVA, CaixaBank y Bankinter y descarta a Sabadell",
-"r": "",
-"i": "es",
-"e": true,
-"h": [
-{
-"simbolo": "BBVA.MC",
-"tipo": "recomendacion_mejora",
-"nombre": "Mejora de recomendación",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.7,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "BKT.MC",
-"tipo": "recomendacion_mejora",
-"nombre": "Mejora de recomendación",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.7,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "CABK.MC",
-"tipo": "recomendacion_mejora",
-"nombre": "Mejora de recomendación",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.7,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "SAB.MC",
-"tipo": "recomendacion_rebaja",
-"nombre": "Rebaja de recomendación",
-"signo": -1,
-"via": "empresa",
-"fuerza": 0.7,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "La sueca SJ adjudica a CAF un pedido de 300 millones en trenes regionales",
+"t": "Una operadora sueca adjudica a CAF un pedido de 300 millones en trenes regionales",
 "r": "",
 "i": "es",
 "e": false,
@@ -216,7 +168,7 @@
 ]
 },
 {
-"t": "CAF apunta a un contrato de Metro Madrid por valor de 600 millones",
+"t": "CAF apunta a un contrato de metro por valor de 600 millones",
 "r": "",
 "i": "es",
 "e": false,
@@ -234,7 +186,7 @@
 ]
 },
 {
-"t": "Talgo reduce un 59% las pérdidas y consolida una cartera de pedidos de más de 6.200 millones",
+"t": "Talgo reduce un 59% las pérdidas y mantiene una cartera de pedidos récord",
 "r": "",
 "i": "es",
 "e": false,
@@ -246,77 +198,6 @@
 "signo": 1,
 "via": "empresa",
 "fuerza": 0.9,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Grifols y Acerinox fichan 6 gigantes de Wall Street para salir a Bolsa en EEUU",
-"r": "",
-"i": "es",
-"e": true,
-"h": [
-{
-"simbolo": "ACX.MC",
-"tipo": "negocio",
-"nombre": "Acuerdo, inversión o lanzamiento",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.4,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "GRF.MC",
-"tipo": "negocio",
-"nombre": "Acuerdo, inversión o lanzamiento",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.4,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Santander: sale el jefe global de Tecnología del área de Consumo",
-"r": "",
-"i": "es",
-"e": true,
-"h": [
-{
-"simbolo": "SAN.MC",
-"tipo": "directiva",
-"nombre": "Cambio en la dirección",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.4,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Santander: sale el jefe global de Tecnología del área de Consumo",
-"r": "",
-"i": "es",
-"e": false,
-"h": []
-},
-{
-"t": "Nvidia suspende envíos a China: ¿qué esperar de la acción?",
-"r": "",
-"i": "es",
-"e": false,
-"h": [
-{
-"simbolo": "NVDA",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": -1,
-"via": "empresa",
-"fuerza": 0.2,
 "ya": false,
 "de": ""
 }
@@ -575,34 +456,6 @@
 "fuerza": 0.4,
 "ya": false,
 "de": "petroleo"
-}
-]
-},
-{
-"t": "Nvidia offers Amazon one-year payment window for AI chips, FT reports",
-"r": "",
-"i": "en",
-"e": false,
-"h": [
-{
-"simbolo": "AMZN",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "NVDA",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
 }
 ]
 },
@@ -1935,7 +1788,101 @@
 ]
 },
 {
-"t": "La autoridad de competencia británica prohíbe la compra de Netomnia por Telefónica",
+"t": "x alaba a BBVA, CaixaBank y Bankinter y descarta a Sabadell",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Grifols y Acerinox x x x de x x para salir a Bolsa en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "GRF.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Santander: sale el x global de Tecnología del x de Consumo",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAN.MC",
+"tipo": "directiva",
+"nombre": "Cambio en la dirección",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x de x x prohíbe la compra de x por Telefónica",
 "r": "",
 "i": "es",
 "e": false,
@@ -1953,71 +1900,7 @@
 ]
 },
 {
-"t": "Los vuelos extra por el accidente de Urda suman 300.000 pasajeros a la red de Aena en noviembre",
-"r": "",
-"i": "es",
-"e": false,
-"h": [
-{
-"simbolo": "AENA.MC",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": -1,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "SpaceX Faces Fresh Competition as Ex-Google CEO Eric Schmidt Lands Massive Amazon Rocket Deal",
-"r": "",
-"i": "en",
-"e": false,
-"h": [
-{
-"simbolo": "AMZN",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-},
-{
-"simbolo": "SPCX",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "SWI Compute Selects GIGABYTE as Primary OEM for Its NVIDIA-Accelerated AI Cloud in Europe",
-"r": "",
-"i": "en",
-"e": false,
-"h": [
-{
-"simbolo": "NVDA",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Acciona pasa a la final para hacerse con la ampliación del tren ligero de Sídney",
+"t": "Acciona pasa a la final para hacerse con la ampliación del tren x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2035,7 +1918,7 @@
 ]
 },
 {
-"t": "TELEFONICA, S.A.: Otra información relevante. Telefónica ha resultado adjudicataria provisional de derechos de emisión en exclusiva de la Segunda División.",
+"t": "TELEFONICA, x.A.: x x x. Telefónica ha resultado adjudicataria x de derechos de emisión en x de la x x.",
 "r": "",
 "i": "es",
 "e": true,
@@ -2053,7 +1936,7 @@
 ]
 },
 {
-"t": "Microsoft Outage Affects Cloud Services, a Month After Major Disruption",
+"t": "Microsoft Outage x Cloud Services, a x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -2071,7 +1954,7 @@
 ]
 },
 {
-"t": "Nvidia halts China shipments of AI chips that comply with U.S. export rules, sources say",
+"t": "Nvidia halts x x of AI chips x x with x.x. export x, x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -2089,7 +1972,7 @@
 ]
 },
 {
-"t": "El Gobierno navarro elige a Federico Conchillo como vocal en Azkoyen en plena opa de Jainaga",
+"t": "El x x elige a x x como x en Azkoyen en x opa de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2107,7 +1990,7 @@
 ]
 },
 {
-"t": "Bruselas bloquea la fusión de Iberia y Air Europa",
+"t": "x bloquea la fusión de Iberia y Air x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2125,25 +2008,7 @@
 ]
 },
 {
-"t": "El exconsejero delegado de Indra ficha por una tecnológica alemana",
-"r": "",
-"i": "es",
-"e": false,
-"h": [
-{
-"simbolo": "IDR.MC",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "TELEFONICA, S.A.: Otra información relevante. Telefónica ha resultado adjudicataria provisional de derechos de emisión en exclusiva de la Segunda Divi",
+"t": "TELEFONICA, x.A.: x x x. Telefónica ha resultado adjudicataria x de derechos de emisión en x de la x x",
 "r": "",
 "i": "es",
 "e": true,
@@ -2161,7 +2026,7 @@
 ]
 },
 {
-"t": "Iberdrola lanza Marketplace para hacer negocio con la IA",
+"t": "Iberdrola lanza x para x x con la IA",
 "r": "",
 "i": "es",
 "e": false,
@@ -2179,7 +2044,7 @@
 ]
 },
 {
-"t": "Redsys reconoce un ciberataque durante el Cyber Monday sobre medio millón de tarjetas bancarias",
+"t": "x x un ciberataque x el x x sobre medio x de x bancarias",
 "r": "",
 "i": "es",
 "e": false,
@@ -2217,14 +2082,14 @@
 ]
 },
 {
-"t": "La explosión de la burbuja de los chips destruye más de siete billones de valor de mercado",
+"t": "La explosión de la burbuja de los chips x más de x x de x de mercado",
 "r": "",
 "i": "es",
 "e": false,
 "h": []
 },
 {
-"t": "Logista compra el negocio de transporte aéreo y marítimo de Sesé",
+"t": "Logista compra el x de transporte x y x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2242,7 +2107,7 @@
 ]
 },
 {
-"t": "Renta 4 ve al Ibex en 2027 en los 22.000 puntos y apuesta por el Santander, Acerinox, Bankinter, Indra y Enagás",
+"t": "Renta 4 ve al Ibex en x en los x.x x y apuesta por el Santander, Acerinox, Bankinter, Indra y Enagás",
 "r": "",
 "i": "es",
 "e": false,
@@ -2300,7 +2165,7 @@
 ]
 },
 {
-"t": "Telefónica se adjudica los derechos de emisión de la Segunda División de fútbol hasta 2032 por 175 millones",
+"t": "Telefónica se adjudica los derechos de emisión de la x x de fútbol x x por x millones",
 "r": "",
 "i": "es",
 "e": false,
@@ -2318,32 +2183,7 @@
 ]
 },
 {
-"t": "Aena capta viajeros del tren tras el siniestro de Urda en un arranque frío de la temporada de invierno",
-"r": "",
-"i": "es",
-"e": false,
-"h": [
-{
-"simbolo": "AENA.MC",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Reale estudia la compra de aseguradoras en Europa y Latinoamérica y analiza cuatro candidatas",
-"r": "",
-"i": "es",
-"e": false,
-"h": []
-},
-{
-"t": "Acciona se coloca como finalista en la obra de 1.800 millones para ampliar el tren ligero de Sídney",
+"t": "Acciona se coloca como finalista en la obra de x.x millones para ampliar el tren x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2361,7 +2201,7 @@
 ]
 },
 {
-"t": "Redsys detecta un ciberataque en 'Black Friday' que se salda con el robo de datos de 500.000 tarjetas",
+"t": "x x un ciberataque en 'Black Friday' x se x con el x de datos de 500.x x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2399,28 +2239,14 @@
 ]
 },
 {
-"t": "Pfizer, Lilly y AbbVie se juegan 11.000M por la caducidad de patentes de fármacos contra el cáncer y la diabetes en 2027",
+"t": "La FDA aprueba x de x para la x de x",
 "r": "",
 "i": "es",
 "e": false,
 "h": []
 },
 {
-"t": "Reino Unido elige a Anduril para desarrollar drones de combate que operarán junto a sus helicópteros Apache",
-"r": "",
-"i": "es",
-"e": false,
-"h": []
-},
-{
-"t": "La FDA aprueba Khondaya de Novartis para la enfermedad de Sjögren",
-"r": "",
-"i": "es",
-"e": false,
-"h": []
-},
-{
-"t": "Ciberataque Redsys: 500.000 tarjetas bancarias en riesgo en España en pleno Black Friday",
+"t": "Ciberataque x: 500.x x bancarias en riesgo en España en x Black Friday",
 "r": "",
 "i": "es",
 "e": false,
@@ -2458,7 +2284,7 @@
 ]
 },
 {
-"t": "Ibex 35 a 19.000 puntos: Repsol, Telefónica y Solaria sostienen el índice e Indra lidera las caídas",
+"t": "Ibex x a x.x x: Repsol, Telefónica y Solaria x el x x Indra lidera las caídas",
 "r": "",
 "i": "es",
 "e": false,
@@ -2506,7 +2332,7 @@
 ]
 },
 {
-"t": "Grupo Insur invertirá 137 millones en Parque Hilara: 383 viviendas y Torre Insur en la antigua Hytasa de Sevilla",
+"t": "Grupo Insur invertirá x millones en x x: x viviendas y x Insur en la x x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2524,7 +2350,7 @@
 ]
 },
 {
-"t": "Bruselas aprueba las sanciones UE a Irán por el ciberataque que saboteó 700 supermercados en Francia",
+"t": "x aprueba las sanciones x a x por el ciberataque x x x supermercados en x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2562,7 +2388,7 @@
 ]
 },
 {
-"t": "Vodafone y Telefónica se reparten un contrato millonario en Barcelona",
+"t": "x y Telefónica se x un contrato millonario en x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2580,7 +2406,7 @@
 ]
 },
 {
-"t": "Una pequeña actualización de China impulsa las acciones de Tesla 5% al alza tras el colapso de la fusión con SpaceX",
+"t": "x x x de x impulsa las acciones de Tesla x% al alza tras el colapso de la fusión con SpaceX",
 "r": "",
 "i": "es",
 "e": false,
@@ -2608,7 +2434,7 @@
 ]
 },
 {
-"t": "Oryzon se dispara casi un 5% en Bolsa tras anunciar datos positivos de su fármaco para la leucemia mieloide",
+"t": "Oryzon se dispara x un x% en Bolsa tras x datos positivos de su fármaco para la x x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2626,7 +2452,7 @@
 ]
 },
 {
-"t": "Resumen semanal: HSBC eleva el precio objetivo de Amgen y la empresa declara un dividendo para el primer trimestre",
+"t": "x x: x eleva el precio objetivo de Amgen y la empresa x un dividendo para el x x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2644,7 +2470,7 @@
 ]
 },
 {
-"t": "Oryzon se dispara en Bolsa tras lograr una respuesta del 94% con su fármaco contra la leucemia",
+"t": "Oryzon se dispara en Bolsa tras lograr x respuesta del x% con su fármaco contra la x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2662,7 +2488,7 @@
 ]
 },
 {
-"t": "Acciona, preseleccionada para ampliar el tren ligero de Sídney",
+"t": "Acciona, preseleccionada para ampliar el tren x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2680,7 +2506,7 @@
 ]
 },
 {
-"t": "La autoridad británica de Competencia prohíbe a Telefónica y sus socios adquirir Netomnia",
+"t": "La x x de x prohíbe a Telefónica y x x x x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2698,7 +2524,7 @@
 ]
 },
 {
-"t": "PSOE y fotovoltaicas denuncian que el impuesto al sector deja a la Comunidad fuera del mapa de la industria",
+"t": "x y fotovoltaicas x x el impuesto al x deja a la x fuera del x de la industria",
 "r": "",
 "i": "es",
 "e": false,
@@ -2766,7 +2592,7 @@
 ]
 },
 {
-"t": "Un ciberataque a Redsys roba los datos de 500.000 tarjetas de bancos españoles en pleno Black Friday",
+"t": "Un ciberataque a x x los datos de 500.x x de bancos x en x Black Friday",
 "r": "",
 "i": "es",
 "e": false,
@@ -2804,14 +2630,7 @@
 ]
 },
 {
-"t": "Del abastecimiento de los supermercados al reparto de comida a domicilio: las huelgas cercan el consumo en plena campaña navideña",
-"r": "",
-"i": "es",
-"e": false,
-"h": []
-},
-{
-"t": "Redsys reconoce un ciberataque a 500.000 tarjetas en el Cyber Monday, pero sin daños a clientes",
+"t": "x x un ciberataque a 500.x x en el x x, x sin x a x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2849,14 +2668,14 @@
 ]
 },
 {
-"t": "El accidente de Urda eleva en 300.000 los pasajeros de avión en apenas un mes",
+"t": "El accidente de x eleva en x.x los pasajeros de x en x un x",
 "r": "",
 "i": "es",
 "e": false,
 "h": []
 },
 {
-"t": "El Gobierno confía en convalidar in extremis el impuesto a la banca",
+"t": "El x confía en x in x el impuesto a la banca",
 "r": "",
 "i": "es",
 "e": false,
@@ -2924,7 +2743,7 @@
 ]
 },
 {
-"t": "Redsys reconoce un ciberataque que afectó a cientos de miles de tarjetas de crédito",
+"t": "x x un ciberataque x x a x de x de x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2962,7 +2781,7 @@
 ]
 },
 {
-"t": "Reino Unido prohíbe la compra de Netomnia por Telefónica por problemas de competencia",
+"t": "x x prohíbe la compra de x por Telefónica por x de x",
 "r": "",
 "i": "es",
 "e": false,
@@ -2980,7 +2799,7 @@
 ]
 },
 {
-"t": "Maryland Declares Emergency Amid Cyberattack on Unemployment Systems",
+"t": "x x x x Cyberattack on x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3018,25 +2837,7 @@
 ]
 },
 {
-"t": "Netflix Is Said to Strike $3.5 Billion World Cup Deal as It Expands Live Sports",
-"r": "",
-"i": "en",
-"e": false,
-"h": [
-{
-"simbolo": "NFLX",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "State Unemployment Benefits Systems Are Hit in Cyberattack",
+"t": "x x x x x x in Cyberattack",
 "r": "",
 "i": "en",
 "e": false,
@@ -3074,14 +2875,7 @@
 ]
 },
 {
-"t": "Defense Tech Start-Up Strikes Deal With Army to Re-Engineer Military Parts",
-"r": "",
-"i": "en",
-"e": false,
-"h": []
-},
-{
-"t": "Nvidia shares erase all gains since Jensen Huang returned as CEO",
+"t": "Nvidia shares erase all gains x Jensen Huang x x CEO",
 "r": "",
 "i": "en",
 "e": false,
@@ -3099,7 +2893,7 @@
 ]
 },
 {
-"t": "Google dives deeper into AI agents, while Disney welcomes TikTok videos",
+"t": "Google dives x into AI x, x x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3117,7 +2911,7 @@
 ]
 },
 {
-"t": "India's largest airline cancels hundreds of flights amid global Microsoft outage",
+"t": "x'x x x cancels x of x x global Microsoft outage",
 "r": "",
 "i": "en",
 "e": false,
@@ -3135,7 +2929,7 @@
 ]
 },
 {
-"t": "Meta outage disrupts Instagram, Facebook and WhatsApp",
+"t": "Meta outage x Instagram, Facebook x WhatsApp",
 "r": "",
 "i": "en",
 "e": false,
@@ -3153,7 +2947,7 @@
 ]
 },
 {
-"t": "Microsoft president warns lack of public trust could hold back AI innovation",
+"t": "Microsoft x warns x of x x x hold back AI x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3171,7 +2965,7 @@
 ]
 },
 {
-"t": "Cyberattack onslaught has companies shuffling staff and racing to hire",
+"t": "Cyberattack x x x x x x racing to x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3209,7 +3003,7 @@
 ]
 },
 {
-"t": "Broadcom beats on earnings and issues strong guidance as AI chip sales soar 245%",
+"t": "Broadcom beats on earnings x issues strong guidance x AI chip sales soar x%",
 "r": "",
 "i": "en",
 "e": false,
@@ -3227,7 +3021,7 @@
 ]
 },
 {
-"t": "Investors are missing the bigger picture in CrowdStrike's deal to buy Zscaler",
+"t": "x x x the x x in CrowdStrike'x deal to buy x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3245,7 +3039,7 @@
 ]
 },
 {
-"t": "'Who and what comes next': Analysts expect Nvidia investor uncertainty despite earnings beat",
+"t": "'x x x x x': x x Nvidia x x x earnings beat",
 "r": "",
 "i": "en",
 "e": false,
@@ -3263,7 +3057,7 @@
 ]
 },
 {
-"t": "After SpaceX-Tesla Merger Talks Fail, Musk’s Biggest Fans Are Feeling Betrayed",
+"t": "x SpaceX-Tesla Merger Talks Fail, x’x x x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3291,14 +3085,7 @@
 ]
 },
 {
-"t": "Trump Media group’s merger with nuclear fusion company approved",
-"r": "",
-"i": "en",
-"e": false,
-"h": []
-},
-{
-"t": "Meta resolves outage after Instagram, Facebook and WhatsApp go down",
+"t": "Meta x outage x Instagram, Facebook x WhatsApp go down",
 "r": "",
 "i": "en",
 "e": false,
@@ -3316,7 +3103,7 @@
 ]
 },
 {
-"t": "Ryanair and Jet2 hit by data breach on 575,000 passengers",
+"t": "x x x x by data breach on x,x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3354,7 +3141,7 @@
 ]
 },
 {
-"t": "SpaceX plan to buy Texas state park faces key hearing amid wildlife fears",
+"t": "SpaceX x to buy Texas x x x x x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3372,7 +3159,7 @@
 ]
 },
 {
-"t": "Microsoft Stock Just Fell 20% From Its Record High for the 15th Time Since 1986. History Says What Came Next.",
+"t": "Microsoft Stock x Fell x% From x Record High for the x Time x x. x x x x x.",
 "r": "",
 "i": "en",
 "e": false,
@@ -3390,25 +3177,7 @@
 ]
 },
 {
-"t": "Nvidia Reportedly Extends AI Chip Payment Terms For Top Customers – Stops Sale Of Approved Chips To Chinese Customers",
-"r": "",
-"i": "en",
-"e": false,
-"h": [
-{
-"simbolo": "NVDA",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 1,
-"via": "empresa",
-"fuerza": 0.2,
-"ya": false,
-"de": ""
-}
-]
-},
-{
-"t": "Nvidia halts China shipments of AI chips that comply with U.S. rules- Reuters",
+"t": "Nvidia halts x x of AI chips x x with x.x. x- x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3426,7 +3195,7 @@
 ]
 },
 {
-"t": "Satya Nadella's Microsoft outage hit 51,000 IndiGo flyers",
+"t": "Satya Nadella'x Microsoft outage x x,x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3444,7 +3213,7 @@
 ]
 },
 {
-"t": "Dow Jones Futures: S&P 500, Nasdaq, Nvidia Sell Off But Anthropic, SpaceX, Tesla Rally; Oracle Climbs On Earnings",
+"t": "x x x: S&P 500, Nasdaq, Nvidia Sell Off x Anthropic, SpaceX, Tesla Rally; x Climbs On Earnings",
 "r": "",
 "i": "en",
 "e": false,
@@ -3482,7 +3251,7 @@
 ]
 },
 {
-"t": "Lam Research (LRCX) Commits $25 Million To Semiconductor Partnership",
+"t": "Lam Research (x) x $x x To Semiconductor Partnership",
 "r": "",
 "i": "en",
 "e": false,
@@ -3500,7 +3269,7 @@
 ]
 },
 {
-"t": "Shopify (SHOP) Rolls Out 25 International Storefronts For Shopify Plus",
+"t": "Shopify (x) Rolls Out x International x For Shopify x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3518,7 +3287,7 @@
 ]
 },
 {
-"t": "Stock Market Today, Dec. 14: Netflix Falls on Analyst Price Target Cut and Heavy Sports Rights Spending",
+"t": "Stock x x, x. x: Netflix Falls on x Price Target Cut x x x x Spending",
 "r": "",
 "i": "en",
 "e": false,
@@ -3536,7 +3305,7 @@
 ]
 },
 {
-"t": "T-Mobile US (TMUS) Expands Into AI Delivery Robots And Connected Cars",
+"t": "T-Mobile US (x) Expands Into AI x x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3554,14 +3323,7 @@
 ]
 },
 {
-"t": "Michael Burry Says US Firms ‘Very Much In Bed’ With China But Pay No Valuation Penalty; Shorts CRBG On AI Data Center Exposure",
-"r": "",
-"i": "en",
-"e": false,
-"h": []
-},
-{
-"t": "Meta's Instagram, Facebook, WhatsApp recover after outage hits thousands of users",
+"t": "Meta'x Instagram, Facebook, WhatsApp x x outage hits x of x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3579,7 +3341,7 @@
 ]
 },
 {
-"t": "Google launches Gemini AI assistant to handle emails and errands",
+"t": "Google launches x AI x to x x x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3597,7 +3359,7 @@
 ]
 },
 {
-"t": "EXCLUSIVE: India warns Walmart unit Myntra, Tiger Global of penalties in e-commerce probe",
+"t": "x: x warns Walmart x x, x Global of x in x-x probe",
 "r": "",
 "i": "en",
 "e": false,
@@ -3615,7 +3377,7 @@
 ]
 },
 {
-"t": "EXCLUSIVE: Nvidia halts China shipments of AI chips that comply with US export rules, sources say",
+"t": "x: Nvidia halts x x of AI chips x x with US export x, x x",
 "r": "",
 "i": "en",
 "e": false,
@@ -3627,6 +3389,9247 @@
 "signo": -1,
 "via": "empresa",
 "fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief sube x un x% x la x OPA de ACS para x el 100% del grupo",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Banco de España multa con x,x x al Sabadell por vender x hipotecas y seguros",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x vender el 100% de Acciona Energía tras x las x ofertas",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox y ArcelorMittal x de x: ¿x ve el mercado?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Reig Jofre x x a su x de x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "RJF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Se x x x en Banco de x y Banco Caja x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Torres (BBVA) 'x' el equipo de la x OPA sobre el Sabadell a la x del x-x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x: x x de x x, OPA sobre Azkoyen y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AZK.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se hunde x el fracaso de la venta de Acciona Energía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Tubacex x A : y x x x su x x global en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TUB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Dragados (ACS) logra un contrato para x x en x x del metro de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell ganó x.x millones x x, un x% menos, y x un dividendo de x x por acción",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x se encargará de la x de las x x de ArcelorMittal",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x con \"toda x\" x OPA sobre Hochtief y descarta la venta de su x x Turner",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía se dispara un x% en Bolsa tras x interés de x y x en x x compra",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x y x x x oferta por el 100% de Acciona Energía",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal reduce su beneficio a la x, x x sin x x previsiones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus x un dividendo de x,x x por acción el x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "\"x x de x x, x x la x de x no x el cierre\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "eDreams x x x las x sobre el crecimiento y se dispara en bolsa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EDR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Arteche adquiere el 100% de la x x x por x,x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ART.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x, x de Airbus x: «x x x x no x x x y x x para la seguridad»",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Florentino Pérez (ACS) gana un contrato de x millones para el x de x Natural de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x reduce su participación en Sabadell por x del 3% tras x a x la opa de BBVA",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "ampliacion",
+"nombre": "Ampliación de capital o venta de acciones",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica en x x red de x eólica x de x x.x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox dispara su beneficio x los x millones; el x aumenta un x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus x un dividendo de x,x x x por acción a x del resultado de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Talgo se x en su acuerdo con Renfe y eleva las ventas un x% x los x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "¿Por x las acciones de Acerinox se hunden x un 4%?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "El x x x a x: \"Las x x x más como los fondos\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "ACCIONA Energía suministrará x 100% x a x x y centros de investigación de x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía se adjudica por x millones el x de x a x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x con \"toda x\" x opa sobre Hochtief y descarta la venta de Turner",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Antena 3, x del x, consigue x más visto de la TV con Antena 3 x y 'El x', x en x Time",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal eleva ventas un x%, x su beneficio se desploma un x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell reduce un x% su beneficio x x tras ganar x.x millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de x negocia la compra de Talgo x a x y el x x x del veto a x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las x de armamento más x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x investiga por su x x hay x de x x en su x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Hochtief x en la ampliación de la red eléctrica de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "RED.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El acero x las x x, el x y la x de x primas",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Los x x x.x x en sanciones del Ayuntamiento a Acciona por x x x del contrato de x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x por el x x x ha sido x en Mediaset España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona estudia x su x x tras no x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x de ArcelorMittal: x de x opa x x x la siderurgia asturiana",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica un contrato eléctrico de x millones para x de x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona x ofertas para x x en Energía, x cotiza por 7.x millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Dragados (ACS) logra un contrato para x x x del metro de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "IAG y Amadeus se x al x de la guerra en x x: ¿x gana x pierde más?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IAG.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sabadell se x: el x x x compra un 7% del banco y x un consejero",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Prosegur lanza x x x para x el empleo de x en España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PSG.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El banco x x compra un 7 % del Sabadell",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x (Coca-Cola), nuevo presidente del Grupo de x de Transporte de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Abre un nuevo supermercado en x con horario de x a x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "OHLA x el x de x millones en x x tras x el x recurso en un litigio x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "AEDAS Homes inicia la entrega de x, su gran x de viviendas en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x 'x' medio x de la x pública de capital riesgo por el x de Arteche a x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ART.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox x el x de x el dividendo extraordinario con x al x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "“Cómo x a x OPA x”, de Banco Sabadell, Gran x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal: ¿x x? x a máximos x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "El beneficio de las farmacéuticas x un x% x x y un 11% en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x de supermercados el x de x, Día de x: x, x, x, x, x, DIA...",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "DIA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus: x x apuesta por más ingresos y x x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acciona ultima la adquisición de los x del x x al x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x el x x x ('x'): \"Mediaset x x y x la x de x x\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Banco de España multa al Sabadell con x,x millones por x la venta de seguros a las hipotecas",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/ Los x de Airbus x la x del x en la fábrica",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Alantra x como x-x en x operación x de colocación acelerada para Izertis",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IZER.MC",
+"tipo": "ampliacion",
+"nombre": "Ampliación de capital o venta de acciones",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ALNT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x toma la x para hacerse con los x x eólicos de Acciona en España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Nuevo x para la adjudicación a CAF de x trenes de Metro x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "CAF.MC"
+}
+]
+},
+{
+"t": "x x (x x) x x x tras su fusión con Alantra x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ALNT.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona construirá un x fotovoltaico de x x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x rechaza el recurso de x de Acciona por el cártel con ACS, Ferrovial, FCC, OHLA y Sacyr",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ANA.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FCC.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "OHLA.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SCYR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x de las x: x x las x x del nuevo reality de Mediaset",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x «con toda x» x OPA sobre Hochtief y descarta vender Turner",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las acciones de Acciona se desploman tras x resultados",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona gana un contrato de x.x millones en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los x de opa de exclusión x en Acciona Energía: x a los x,x€",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las acciones de ACS x x. ¿x x?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ence adquiere su x planta de x x impulsa la x de x gran x en España",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ENC.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS firma el x contrato con un gran x para x en x su x de centros de datos en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal gana x millones de x x x x por el x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona x preseleccionada para la ampliación de un tren x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox dispara su beneficio x x los x millones en los x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x la opa sobre Hochtief, la x x x más x la x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Atresmedia lanza su nueva x x: x a la x de x más x del x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x y x presentan x x no x de compra de Acciona Energía y se dispara un x% en Bolsa",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Rovi se x en el x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ROVI.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Arcelormittal se dispara x un x% en Bolsa x a x un x,x% su beneficio a x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox recorta un x% su beneficio x x x x x x Medio x x \"x\"",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox gana x millones y eleva un x% su x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal gana un x,x% menos x x, con x.100 millones, por tipos de x x intereses",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de la huelga en Acerinox x: la x de Los x perdió x millones en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Soltec lanza su nuevo x x para el mercado x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SOL.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x, x, x y x presentan ofertas por Acciona Energía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x | La x x de Pharma Mar",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PHM.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Squirrel Media adquiere la x de Vocento en x TV y x Distribución y se x en el x x x x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SQRL.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "VOC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x Capital adjudica a Acciona las obras x de x x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS gana x millones de x x x, un x,x% más, x en el crecimiento de Turner y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona y x quedan fuera del contrato de x de Las x, x en x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se x del x de energía, x de las infraestructuras eléctricas, x las x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona, x, x… Pugna por el contrato x de x de x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox (x) se desploma x a x x beneficios",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía x el x: \"x cerca de x la x del x\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal x x salida de los x x en x en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los accionistas de Airbus x la x del x de Amparo x como consejera",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x, gran x en x el x x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x - x x: x x a x a x le x a x y x la x de su x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "ArcelorMittal : Recibe x recomendación de compra del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x, Viscofan, x y Grupo x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "VIS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Logística x negocia un ERE con x despidos",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las ventas de Dia crecen a un x x al x,x% en x y x x.x millones en España",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x la 3ª x de x x para x el x x y x de las x x los x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acciona x excluir de Bolsa su x de energía x x x de la x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS negocia x la sede x de x por 4.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x da el x x para x a Acciona por los retrasos en el x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal se hunde x de x resultados: ¿x x?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Las x x x x los x en los resultados de Sabadell",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACCIONA construirá x planta de x de x x en x por x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal y Aperam, x dividendos de x; Sabadell y Telefónica, las más x por dividendo",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "APAM.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TEF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de la plantilla de Airbus Puerto Real a x se x a x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x cancela compra de x Airbus x y x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus x a x la x de los x: x le recorta la valoración",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El nuevo x x con más obras en x y x de más de x,x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Amadeus IT Group recorta x previsiones para el x x x x las x en x Medio.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica x planta de x de x en x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal cae un x% en beneficios y x x x del mercado x del acero",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal x un x de x.x$ tras los x a su planta de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS compra el Grupo x, x de la empresa x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS gana el contrato para la x de la x de x x con x rebaja del x,x% del precio",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ezentis desembarca en energía de la x del x de Audax",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EZE.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ADX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox x un dividendo de x,x x el x x de x: x x para x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "British Airways x x al Airbus x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "IAG.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las x x x en Bolsa",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acerinox deja x las pérdidas de hace un x y gana x millones en el x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aena firma con x España un contrato de luz a x x para el x% de su consumo x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "PharmaMar x triplica su beneficio a x,x millones por un crecimiento del x% en ventas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PHM.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aedas Homes hunde un x% su beneficio en el x x, x x,3 millones, en x opa de Neinor",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "HOME.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Tubacex vende el x% de su x de x para gas y crudo al x x de x x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TUB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Metrovacesa invertirá más de x millones en x nueva x en Puerto de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MVC.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El banco x x compra un 7% de Banco Sabadell de x \"x\" y x x x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x Capital adjudica a Acciona la x de las obras de x x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía suministrará x x a x y centros de investigación de x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x cierra el x de la opa a Sabadell x su participación por x del 3%",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Mediaset España lanza el x ‘x x de x’ para x con x.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La nueva x de 'El x' de Mediaset tiene x de x (y un x x)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x se toma la x tras el ERE x x Vocento x sobre x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "VOC.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Alantra x x el relevo de x-x en Indra tras “su x x\" | x x. x las x de España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ALNT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "IDR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Resultados ArcelorMittal: el beneficio x cae un x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "El x adjudica x,4 millones en x a la industria en x para x los x de x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "'x x in the air': dónde y x ver el final de la x x de la x x de Mediaset",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía suministrará x a x y centros de x y x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x millones de multa a Amadeus por x datos de x de pasajeros x para un x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona opta a un contrato de x.x millones en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Airbus logra firmar su x x con x x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Renta 4 Banco dispara su beneficio un x,x% y supera los x.x millones en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "R4.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief, de ACS, gana un contrato x a x x en el x nuclear de x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Vidrala recompra x.x acciones propias por x,x millones de x en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "VID.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las x x x (CAF) x x x más x-x de x y Rescate de x x (x) de Airbus España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "insolvencia",
+"nombre": "Problemas graves de deuda",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus x en Bolsa y sube un x,x% en el x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "EL x DE x x x.x DE x DA LA RAZÓN A x Y REVOCA UN x x DE x A UN x DE AIRBUS EN x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco de España multa a Sabadell: x,x x por venta x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x, nuevo presidente de Duro Felguera",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "directiva",
+"nombre": "Cambio en la dirección",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Un banco x compra el 7% del Sabadell: la x de un x x x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "CIE Automotive x x x millones a su CEO por x los objetivos \"con x\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CIE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las acciones de Amadeus suben un x% tras x resultados",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox supera x previsiones de crecimiento en un x a velocidad de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "PharmaMar se hunde un x% en bolsa al x x de x x contra el cáncer de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PHM.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal gana un x% menos y x el x del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x logístico de Airbus en x retrasa su x a x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Grupo Ezentis compra la x x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EZE.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x, el banco x x ha x en Sabadell para x x OPA como la del BBVA",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/x Europe eleva las previsiones de x para Acciona tras el x de x.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS estudia x x opa por su x x Hochtief",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Ibex x vuelve por x de los x.100 x a x de x de Arcelormittal y Acerinox",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x su x a x de Mediaset y x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Atrys eleva x ingresos un x,7%, x los x,x millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ATRY.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona estudia x opa de exclusión sobre Acciona Energía para x x (x)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Adolfo Domínguez eleva un x% x ventas en x, x x x el x% de x x tiendas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ADZ.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona, finalista para la ampliación del tranvía de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "HOCHTIEF (ACS) se adjudica x planta de x de x para semiconductores en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Florentino Pérez logra un nuevo contrato ferroviario en x para los x x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_sector",
+"nombre": "Contrato o pedido conseguido en su sector",
+"signo": 0,
+"via": "sector",
+"fuerza": 0.4,
+"ya": false,
+"de": "ferroviario"
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado_sector",
+"nombre": "Contrato o pedido conseguido en su sector",
+"signo": 0,
+"via": "sector",
+"fuerza": 0.4,
+"ya": false,
+"de": "ferroviario"
+}
+]
+},
+{
+"t": "Acerinox pierde x millones en x, x eleva su x un 7% tras x x International",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ferrovial se impone a ACS, Sacyr x Acciona y se adjudica x nueva carretera de x de x.x millones de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SCYR.MC",
+"tipo": "contrato_perdido",
+"nombre": "Contrato perdido o anulado",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x hay x: Acciona ultima la compra de las x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x de la IA x al x x y lleva a Amadeus a mínimos",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El beneficio de ArcelorMittal se hunde un x,x% x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Un banco x x al Ibex x, puede x un x% más y su dividendo supera el x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "ArcelorMittal cierra el x x x un x,x% x x, x x ingresos y con la acción x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Nextil multiplica por x su beneficio x y reduce su deuda un x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "NXT.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de Audax compra La x por 100 millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ADX.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x, x para las x x del x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Air x x su x Airbus x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox lidera las caídas en Bolsa x a x por x su beneficio x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Industria x x en x la huelga en Airbus: \"La oferta de la empresa x x y hay x x la inversión del x en Airbus España\"",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x y Banc Sabadell x las x x de x en x en el x del acuerdo con la x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x nueva x de Comunicación y x x de Mediaset España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía: ¿x al Ibex x x x x?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "The x x presenta un ERE x x a x x, un x de x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x x x al rally de Arcelormittal y Acerinox: “Quedan x x”",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Duro Felguera fabricará x para x x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Potencial de más del x% para x acción x se x ‘x x’ en el Ibex x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acerinox x x x a bolsa su x en x y x x 500 millones más de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/x Europe rebaja la x de ArcelorMittal a \"Vender\" y eleva su precio objetivo.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Repsol, Cellnex, Acerinox y Amadeus x más de x.x millones en dividendos en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "AMS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CLNX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "REP.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS se x en la energía nuclear de x x con un contrato de x.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/Bolsa.- Duro Felguera se desploma x un x% tras x x subida del x% en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Talgo gana un megacontrato de x.x millones para x x trenes de alta velocidad para x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "TLGO.MC"
+}
+]
+},
+{
+"t": "ArcelorMittal reduce un x% su beneficio por el x del cierre de su planta en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x: Los ingresos del x x x las x y Renta 4 x x caída de las reservas",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "R4.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal y Acerinox x x subida y caída en bolsa tras x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox sube más de un x% en bolsa tras ganar x millones x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "ACS gana un contrato de x.x millones en x x para x x, la x nuclear más x del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x (BBVA) deja el consejo de Metrovacesa y su x x x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MVC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica un x de x eléctrica en x de x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "FCC y ACS pujan por contratos de x de x.500 millones en x del x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FCC.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "CIRSA y x x x fusión x x x lugar a x de los x x cotizados de Juego del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CIRSA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox deja x las pérdidas x a x x... y al x de x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS dispara su beneficio x los x millones y bate x x al x de los centros de datos",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS estudia x opa sobre Hochtief x en x.x millones y x salida a bolsa de Turner en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x x de x de x x, el x de las x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Los x fondos finalistas se x de la puja por Acciona Energía y x en el x x operación de x.x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x publica la multa de x,x millones del Banco de España al Sabadell",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Azkoyen reduce un x% su beneficio x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AZK.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El contrato del x de Puerto de la x vuelve a x: el Ayuntamiento x x x deja fuera a x de las x ofertas",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x x la razón por la x x no x x x por x en x x para x con x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x se abre a x fusión de Acciona Energía y ve “x x” la venta del 100%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell mejora el precio objetivo de la cotización de Puig Brands x los x,x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PUIG.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x a x x sobre x, Ferrovial, Sacyr, Línea Directa, Prosegur Cash y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CASH.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SCYR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox multiplica por x x beneficios y gana x millones de x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x y x se x de la puja por Acciona Energía por la subida de tipos del BCE",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "AEDAS.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "CLNX.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "COL.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ELE.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "ENG.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "GRE.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "HOME.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "IBE.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MAP.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MRL.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "MVC.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "RED.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "SLR.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": -1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "macro_tipos_sube",
+"nombre": "Tipos de interés: al alza",
+"signo": 1,
+"via": "macro",
+"fuerza": 0.4,
+"ya": false,
+"de": "tipos"
+}
+]
+},
+{
+"t": "Acerinox registra pérdidas de x millones en x x a un x x y x de caja",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x Unicaja nombra a x x x de su nueva x de x, Comunicación y x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "UNI.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x: x en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Aena adjudica por 3,4 millones la x de la nueva x x del Aeropuerto de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "DIA sale a x a x con su x x de los x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "La guerra de x desploma un x,x% el beneficio de ArcelorMittal",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de x x de la x x x nueva x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "AEDAS Homes construirá x x viviendas en x: x x más de 500 x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Naturgy y x x más x x x x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "NTGY.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox gana x millones en el x x y deja x las pérdidas de hace un x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "¿Tiene x las subidas de las acciones de ArcelorMittal tras x resultados?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief (ACS) eleva un x% su beneficio y dispara su cartera x un récord de x.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus cae más de un x% en Bolsa tras el recorte del x% al precio objetivo por x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x x eleva el precio objetivo de Acerinox x x x caídas en bolsa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona cae un x% en bolsa tras x 500 x a su x x y x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Ence confía en un resultado x \"favorable\" para x su planta de celulosa en Pontevedra x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ENC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x con x x x en energía nuclear en x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Metrovacesa x en x la x de x x Fase x en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MVC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las acciones de Amadeus se desploman un x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief (ACS) se adjudica un contrato de x millones de x para x el x de x x...",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x, nueva x de Comunicación y x x de Mediaset España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS supera los x.x millones y aumenta x beneficios un x% x a la x de centros de datos en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x el x industrial tras la venta del x a Vinci en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "La x x el contrato de x de x: Acciona despide a x x en la x de x de x y x x x a la x del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "laboral",
+"nombre": "Huelga o recorte de plantilla",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x (ex Vocento) x por x como nueva x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "ACS asegura x no estudia x opa por su x x Hochtief",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El CEO de Vocento, x x, nuevo consejero x del Grupo Arteche",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ART.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "VOC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x un x de Lingotes Especiales de x tras x un x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "LGT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x para x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x, x, x, Dia, x, x, x y x x x x los x del aceite de oliva, x un x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Audax se dispara en Bolsa tras x x las pérdidas en los x x x del x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ADX.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x impulsa el resultado de Acciona tras x ventas y margen",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía x la x y ve a la x como ‘x de seguridad’",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS sube un 3,x% en bolsa tras contrato en x x y recomendación x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x x y de x x para x la x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Acciona x x opa para x la quiebra de su x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x al Santander como banco con más potencial y condena a Sabadell y Unicaja",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La fábrica de Acerinox en Los x x el x x como x de su x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Reig Jofre nombra a x x x global de la x de x de Tecnologías Farmacéuticas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "RJF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell gana x millones en medio x y x x x un x por la opa del BBVA",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BBVA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x el x x de x su nueva x, ‘x’",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x x mejora su consejo sobre Acerinox x x sin ver potencial en la acción",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Cementos Molins nombra a x x consejero delegado",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CMO.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x Airways: x x del Airbus x con x x.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Global Dominion, x de The x x, x x de nuevo a los inversores",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "DOM.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x para x, x x volar alto en x y Ence",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x x de x de x muertos en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Banco Sabadell y x x su acuerdo en x de x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los bancos, Acerinox y el crudo x al IBEX x al x de los x.x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox cae un x,x % tras x su beneficio: ¿x, x x x?",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica la nueva línea de metro de x por x x.x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Neinor Homes lanza x x x de x viviendas en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "HOME.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus x un beneficio récord y x x millones en dividendos",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Alantra completa la compra del x,x% de x tras x el x,x% x le x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ALNT.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "HBX, x x para x a x x, x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Acciona Energía refuerza su x x en x con un nuevo contrato de x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS y Acciona x a los x en x x el contrato de x.x millones de Ferrovial en la x-x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El ‘x-x’ de opa, x x x, dispara Acciona Energía, x x en el IBEX x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La mina de Berkeley en Salamanca x por x hay x x con los x de arbitraje inversor-x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "BKY.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Airbus: x x x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Atresmedia x logra x x a los x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x x de x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Soltec x en x la planta x x con un x de x x (x)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SOL.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los x del x primario: x tecnológica, x y seguridad",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Por x Banco Sabadell ha x el Gran x a la x: x su x en un x x frente a la OPA de BBVA",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x, x, x, x x... x gana y x pierde en bolsa con x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Banco Sabadell gana x.x millones x x y x dividendo a final de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "HBX Group reduce un 3% x ingresos en su x x x por x Medio",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "HBX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x x de la x de Mediaset España con el x de ‘¡Toma x!’, nuevo programa de x x x por x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las x promotoras pujan por las x x del x x en x y x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Acciona se queda con las x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Montebalito sale de pérdidas x a x su x se desploma un x%",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTB.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "ACS gana un x,x% más y toma x del x,x% x en Hochtief al x x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x adjudica a Acciona x de x solar de x x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x el dividendo de x,x x x x Acerinox en x: x las x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "'Gran x x' abre x de x para su nueva x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x x su x para Banco Sabadell x de la x de x resultados del x x.",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los x x no x a las x más x por x fuera de España",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x acción del Ibex x con potencial y dividendo a la x de la x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x a medio x de x en Los x: El Ayuntamiento de x da x x a la x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x x x x no x consejera x en PharmaMar al x del x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PHM.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica x nueva red eléctrica en x por x millones de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "RED.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amper x la compra de x a x por x x millones para x en x de defensa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMP.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/x Europe x x x x sobre Amadeus IT Group en medio de la x x en x Medio.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aedas Homes lanza x viviendas en x, su x x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "CAF se adjudica un contrato de x millones de x para el x de trenes en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "CAF.MC"
+}
+]
+},
+{
+"t": "x x: \"El consejo de Prisa x x x sobre la x de x x\"",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "La x x (x de x, con sede en x) se hace con el x% de la x Nueva Pescanova",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PVA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Carlos Slim aumenta su participación en Realia x el x% tras comprar a x un x% del capital",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "RLIA.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief, x de ACS, gana un x,x% menos en el x x x mejora x previsiones para x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS se alía con x para x nuevos x de energía nuclear en x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acerinox multiplica su beneficio por x x a su x en x.x. x cae en Bolsa tras x su ...",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "CAF, x los x finalistas del concurso para x x trenes a x por 3.500 millones de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell x su x dividendo de x: x x x accionistas",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS compra x Group para x su x industrial y de infraestructuras x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x x compra un 7% de Sabadell de x \"x\"",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recompra",
+"nombre": "Recompra de acciones o entrada de inversores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los '7 de Acerinox' no x x x a juicio: un acuerdo con x x tras x la empresa x millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x x OPA sobre Hochtief y la venta de Turner",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Talgo consigue un nuevo contrato en x por x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "CAF.MC",
+"tipo": "contrato_ganado_rival",
+"nombre": "Contrato o pedido conseguido (de un rival)",
+"signo": -1,
+"via": "rival",
+"fuerza": 0.5,
+"ya": false,
+"de": "TLGO.MC"
+}
+]
+},
+{
+"t": "Amadeus logra beneficio récord de x.x,x millones en x y x un x de x de x,x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Prosegur lanza la x x x de empleo para x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PSG.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal se desploma un x,x% y x x caídas en Bolsa por la x de los x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell sube el precio objetivo de ACS x de x resultados x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "OHLA encarga a Santander la venta del 100% de x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAN.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "OHLA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Hochtief, x de ACS, gana x x x millones de x, un 11 % más",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Bankinter y x x su x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BKT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Elecnor, a x de x, se adjudica x nuevos contratos en x por x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ENO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía x un x x x de 500 millones a un interés del 7,7%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell mejora su beneficio por acción más de un x% tras x un x% de su capital x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "AmRest nombra a José x como presidente x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EAT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x la compra del 100% del Grupo x a x de Dragados para x su x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x y x x x el x a x x x x y x x x del x x de x, en ATRESMEDIA",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Bankinter eleva el precio objetivo de Sabadell y ve x peor de los x en el x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal sube x un x% en Bolsa x a x un x,x% su beneficio x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x para x y x del dividendo de x,x x de Acerinox",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Nueva Pescanova nombra a x x consejero delegado",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PVA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x se x con el control de ArcelorMittal x Africa (x), x x de cotizar",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Bankinter x Comprar Acerinox, x recorta su objetivo a x,x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Duro Felguera se adjudica un contrato en el x de la x eléctrica de x, x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell mejora en el x x, x gana un x% menos en x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x y el x x x x al rescate de OHLA con 100 millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "insolvencia",
+"nombre": "Problemas graves de deuda",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS se adjudica un contrato nuclear en x x de x x.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal gana x.x millones, un x,x% menos, x al x del x,x% del x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los accionistas de Cirsa dan el visto bueno a la fusión por absorción con x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CIRSA.MC",
+"tipo": "legal_favorable",
+"nombre": "Aprobación o fallo favorable",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amper, cerca de firmar su x adquisición en los x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMP.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x eleva x pérdidas a x,7 millones en x x Acerinox gana x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La Inspección de x x a Prosegur a x x de x y x x a x x fuera del horario x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "PSG.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Amadeus gana x.x millones x x, un x,x% menos x el x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Sabadell ve x en la demanda de hipotecas por x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "“EN x. x x.”: Dia x la x de x x en el x de su nueva x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "ArcelorMittal se x: gana un x,x% menos x x por la guerra en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x/Bolsa.- Cirsa se dispara más de un x% en Bolsa tras x su fusión con x, x cae un 7,x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CIRSA.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x (Acerinox) refuerza su x con x ampliación de capital tras las pérdidas de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ampliacion",
+"nombre": "Ampliación de capital o venta de acciones",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Vidrala gana un x% más y x las ventas por x de los x millones por su x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "VID.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Multa x a Banco Sabadell por x la x sobre créditos x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona x un contrato de x millones para x el x x en A x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Prosegur Cash gana x millones de x x x, un x,x% más",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "CASH.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS x x sobre x x OPA sobre Hochtief y venta de Turner",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Neinor Homes desembarca en el consejo de x de Aedas Homes y nombra presidente a x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "HOME.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "AEDAS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Airtificial se dispara en Bolsa tras x los x pedidos de Indra en defensa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AI.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+},
+{
+"simbolo": "IDR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aedas Homes gana x millones y supera los x.x millones de ingresos",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "En medio de la x del x, x empresa x a x x en el x, x en x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x x x industrial x a la sede de Airbus para x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Airbus x \"un x récord\" para x con las x x tras el x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Atrys recorta un x% los beneficios x a x x ingresos",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ATRY.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x un x de más de x millones de x para el x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "ACS compra el 100% del Grupo x para x su x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona x x millones más para x un x en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox gana x millones de x en el x, x las pérdidas de x millones en el x x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona suministrará x a x x y centros de investigación de x y x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS y Acciona x a los x tras ganar Ferrovial un contrato en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acuerdo x en Coca-Cola: x queda el registro de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x/x.- Banco Sabadell y x x su acuerdo en x de x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x compra el x del Banco Sabadell en la calle San x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona y Acciona Energía caen con x en el Ibex x tras x resultados",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banco Sabadell: nueva x tras la venta de TSB",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal pierde x millones en el x x tras los x x en su planta de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x x de oficinas x a x en x x dar x a x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Amadeus x la compra de la x x por x.x millones y crece en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se alza con un contrato del Metro de x x en x.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x renueva su x x a x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "La x línea de x se x en x: Aedas compra el x solar y x x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Viscofan cierra en x x compra x para x su crecimiento",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "VIS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Mediaset optará al nuevo x x para x a tener x x y x x a Atresmedia, x no x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El beneficio de Sabadell cae a x.x millones x x, un x% menos x un x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona, preseleccionada para la ampliación del tren x de x (x)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Duro Felguera sube en bolsa más de un x% tras x x un x,x%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica por x millones el final de las obras de x x en A x, x x a x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona estudia x OPA sobre Acciona Energía ¿Cómo puede x en bolsa?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sabadell x x millones x en su acuerdo con x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Urbas vende x viviendas en x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "UBS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal supera las previsiones de beneficio x x al x de la x a las x de acero",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Antena 3 gana el x y logra x más visto de la TV con x y 'x'. Máximos para 'laSexta x' y 'Equipo de Investigación'",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica x contratos de operación y x de infraestructuras en x.",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona, finalista para x la x fase del tranvía de x, en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Eléctrica española Acciona x a la x a la x por contrato de energía x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía x un x x de 500 millones al 7,7% con su x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS compra el grupo x para x su x de infraestructuras eléctricas y energía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Florentino Pérez (ACS) x x OPA de x.x millones x x fusión para x el 100% de Hochtief",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Multa de x,x millones al Banco Sabadell por x x en la x de hipotecas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Mediaset compra La Fábrica de la x tras la venta de x y x del x de x acciones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x de x en Pontevedra contra x y ENCE: «x x en la x, x en A x»",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x “x x” x por x y Técnicas Reunidas consigue la adjudicación de x gran x x en x – Técnicas Reunidas",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TRE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS compra la x x, con x millones de x, para x su x de redes eléctricas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x de x Oliu (Banco Sabadell): \"La acción x un x potencial de revalorización\"",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Atresmedia presenta su nueva x de x en la x x a x la x, la x y las x de x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x: x x, la x x española de la x, x en Santander x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x a los x x en x el x x x x, x general y exconsejero delegado de Duro Felguera",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Un x de x x la x de OHLA y x le x x por x x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x adquiere x en Mediaset: x 'x x x' y 'x'",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x eleva el precio de Acerinox y x 'comprar' x la x del acero",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sabadell vuelve a x en beneficios y anuncia un dividendo de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x construirá para Acciona Energía x de las x x fotovoltaicas de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sabadell se x frente a x opa con la venta del 7% al banco x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x Almirall x presenta su x 'x x x x x'",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ALM.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x x in x de x x en los x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "x dividendos del Ibex x en x: x x x de Ferrovial, Telefónica, Puig, ArcelorMittal y Acciona Energía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "FER.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "PUIG.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TEF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Gestamp x a x x x como nuevo x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "GEST.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona se adjudica por x.x millones la x x y x de la Línea x del metro de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Talgo x x nuevos x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TLGO.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Prosegur x se alía con x para x x de compraventa de x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "PSG.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x da la x a Arteche en su x de x Growth a Bolsa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ART.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de la Comunicación en x OPA. El x del Banco Sabadell",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox multiplica por x su beneficio x x, x x un cierre de x más x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x operación de x para x a la compra del x del Banco Sabadell en la calle San x de x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Vuelve x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Meliá x de Mar, el nuevo x x x de la x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MEL.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x del Río x su x, el x x x del x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "x x nuevo CEO de Mediaset",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "directiva",
+"nombre": "Cambio en la dirección",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x (ACS) se adjudica la x de x x de datos en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS estudia x opa sobre Hochtief y x salida a bolsa de Turner en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "“El x x de Acerinox se ampliará a x x el mercado x su x”",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x un x ‘x’ con un x en x x de empresa de Mediaset",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "OPA a Acciona Energía: x y x Bank x la puja y Acciona se dispara más del 3%",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El consejero delegado de Amadeus, x x, ganó 4,x millones en x, un x,x% más",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMS.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox dispara su beneficio x x x millones de x en los x x x y mejora su x un x%",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "¿Por x las acciones de Acerinox se desploman un 4%?",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Amper duplica beneficios en x y x x deuda a x x por x,7 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMP.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Banco de España multa a Banco Sabadell con x,x millones por x de venta x en hipotecas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acerinox: la x bajista x tras x resultados x en riesgo los x,x x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x ‘x’ de Arteche, x x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ART.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aedas Homes x más de x millones en x en los x x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "AEDAS Homes entrega x x viviendas en San Juan de x x en tiempo récord",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AEDAS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía x luz x a x y centros de x y x por x millones",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Un x x por OHLA gana las obras del x x de la línea de alta velocidad x-x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x-x x su x en los x de contratos de Aena a x de la x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x (Elecnor) se adjudica x x eléctricos en x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ENO.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Sabadell reduce el beneficio un x%, x x.x millones, y anuncia un dividendo de x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aena licita por x millones la ampliación del aeropuerto de Bilbao, x x x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x a x para ver a River en la final de la Copa x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El Banco de España multa a Sabadell con x,x millones por la venta x de hipotecas y seguros",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "sancion",
+"nombre": "Sanción, demanda o investigación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ezentis se desploma un x% el día de su x al Mercado x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "EZE.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x- Belleza x, la x x de fútbol y moda",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Metrovacesa y Santander se x para x un x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MVC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ecoener x a x x x como nueva consejera x",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ENER.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x x x x x de x con x x para Aena",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Las bodegas x Torres se x con CaixaBank y Santander para reestructurar su deuda",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CABK.MC",
+"tipo": "insolvencia",
+"nombre": "Problemas graves de deuda",
+"signo": -1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal reduce un x% su beneficio x x por la guerra en x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x los x x con los x Airbus x x la x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona mejora x previsiones de beneficio para x x los 3.100 millones y récord en su cartera de concesiones global",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Dragados, en la x x se adjudica x x de Defensa en x por x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Arcelor, Repsol y Acerinox: las x de los x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "MTS.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "REP.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Viscofan invertirá x millones de x en crecimiento x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "VIS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "José x x sustituye a Carlos x como x general de Atresmedia Televisión",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "A3M.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal firma el x acuerdo de CAE de España con x,x x x de x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Duro Felguera vende su x x por x,3 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona Energía invertirá x x millones en su x x x de x en España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Sabadell reduce el beneficio de x a x un x%, x los x.x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona x los resultados de x, x se dispara tras x previsiones y x su guía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x gana la puja por la eólica de Acciona tras x x millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x del nuevo reality x de Mediaset",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MFEA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x la x más x del x en x: x en x",
+"r": "",
+"i": "es",
+"e": true,
+"h": []
+},
+{
+"t": "Acciona x en x 'x by' en bolsa tras x máximos históricos el x x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACS compra el grupo x para x en x x y de energía",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACS.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Banc Sabadell mejora resultados y se x de x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SAB.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ArcelorMittal se x en bolsa a máximos de x y x Repsol sube más x x en el Ibex x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MTS.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+},
+{
+"simbolo": "REP.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La x x x el x de CIE Automotive y Gestamp en x, x se reduce un x,x% en el x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CIE.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "GEST.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "ACCIONA x, x para x la x de la x de la x de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona estudia x OPA sobre Acciona Energía y encarga a x y a x x la operación",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANE.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x x x, CEO de grupo x, releva a x x en la presidencia de Duro Felguera",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "MDF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ezentis vuelve a x en riesgo la x de mínimos",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "EZE.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "La x de Línea Directa: del x x rojo a la x x de los seguros",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "LDA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x y x 'x in x': Airbus x x x como x de la industria x de España",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Audax x x OPA sobre la x x x en x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ADX.MC",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x de Ence",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ENC.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Deoleo se dispara un x% en bolsa en x x por hacerse con el x de aceite",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OLE.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "x (Acciona) descarta x x opa de exclusión para x su x de energía x de cotizar en bolsa",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "operacion_frustrada",
+"nombre": "Operación frustrada",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El x de x x el contrato de las obras de x x adjudicó a Acciona, x y x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Metrovacesa lanza x x viviendas en x (x)",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "MVC.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Airbus x x nueva línea de x de x de x de la x x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AIR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Vocento dispara x pérdidas x los x,x millones de x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "VOC.MC",
+"tipo": "resultados_malos",
+"nombre": "Resultados peores",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "OHLA construirá el nuevo x de x en x con más de x millones de inversión",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "OHLA.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Reig Jofre lanza un x medicamentoso para la x x de las x",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "RJF.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "x x x | x x | x.x",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Cementos Molins dispara el beneficio un x% x a x los ingresos",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CMO.MC",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
 "ya": false,
 "de": ""
 }

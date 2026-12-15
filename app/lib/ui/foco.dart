@@ -189,9 +189,60 @@ class _VistaNoticiasState extends State<VistaNoticias> {
         ),
       ],
       if (exp.isNotEmpty) ..._experiencia(exp),
+      ..._historico(),
       if (noticias.isNotEmpty) const Seccion('Últimas noticias con efecto en algún valor'),
       for (final n in noticias.take(30)) _FilaNoticia(n: n.cast<String, dynamic>()),
     ]);
+  }
+
+  /// Lo medido en la prensa de 2019 a 2026 con el mismo vigilante.
+  List<Widget> _historico() {
+    final h = Vigilante.propio.historico;
+    if (h.isEmpty) return const [];
+    final filas = h.entries.toList()
+      ..sort((a, b) => ((b.value['casos'] as num)).compareTo(a.value['casos'] as num));
+    Widget celda(num x) => SizedBox(
+        width: 64,
+        child: Text('${signo(x)}${numero(x.toDouble(), 2)} %',
+            textAlign: TextAlign.right,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colorDe(x))));
+    return [
+      const Seccion('Qué hizo la bolsa tras cada tipo de noticia (2019-2026)'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              Expanded(child: Text('Tipo de noticia (casos)', style: TextStyle(fontSize: 11, color: gris))),
+              SizedBox(
+                  width: 64,
+                  child: Text('Reacción', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, color: gris))),
+              SizedBox(
+                  width: 64,
+                  child: Text('Después', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, color: gris))),
+            ]),
+            for (final f in filas.take(16))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  Expanded(
+                      child: Text('${nombreTipoNoticia(f.key)} (${f.value['casos']})',
+                          style: const TextStyle(fontSize: 12))),
+                  celda(f.value['reaccion'] as num),
+                  celda(f.value['deriva3'] as num),
+                ]),
+              ),
+            const SizedBox(height: 6),
+            const Text(
+                'Medido con titulares de prensa de las empresas españolas y el mismo vigilante que '
+                'lleva la app, frente al IBEX 35. «Reacción»: el día de la noticia y el siguiente. '
+                '«Después»: las tres sesiones posteriores, que es lo que aún puede aprovechar quien '
+                'llega tarde.',
+                style: TextStyle(fontSize: 11, color: gris)),
+          ]),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _experiencia(Map<String, Experiencia> exp) {
@@ -246,6 +297,7 @@ String nombreTipoNoticia(String tipo) {
     'legal_favorable': 'Aprobación o fallo favorable',
     'regulatorio_negativo': 'Revés regulatorio',
     'accidente': 'Accidente o incidente grave',
+    'operacion_frustrada': 'Operación frustrada',
     'laboral': 'Huelga o recorte de plantilla',
     'ampliacion': 'Ampliación o venta de acciones',
     'bajistas': 'Apuestas bajistas',
@@ -254,6 +306,7 @@ String nombreTipoNoticia(String tipo) {
     'indice_entra': 'Entrada en un índice',
     'indice_sale': 'Salida de un índice',
     'negocio': 'Acuerdo, inversión o lanzamiento',
+    'directiva': 'Cambio en la dirección',
     'ya_sube': 'Ya subía con fuerza',
     'ya_baja': 'Ya caía con fuerza',
     'atencion': 'Muchas noticias a la vez',

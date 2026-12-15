@@ -289,6 +289,12 @@ class Vigilante {
   late final List<PatronTexto> _perdedor, _ruido;
   late final Map<String, Set<String>> _tonoPos, _tonoNeg;
 
+  /// Qué hizo la bolsa española después de cada tipo de noticia en la prensa
+  /// de 2019 a 2026 (medido en la investigación; frente al IBEX 35). Por tipo:
+  /// casos, reaccion (% el día de la noticia y el siguiente), deriva3 (% en las
+  /// 3 sesiones posteriores) y favor3 (% de casos en que la deriva fue a favor).
+  late final Map<String, Map<String, dynamic>> historico;
+
   static Vigilante? _instancia;
 
   /// El vigilante con el mapa de empresas que lleva la app.
@@ -375,6 +381,10 @@ class Vigilante {
     }
     _perdedor = _patrones(c['perdedor']);
     _ruido = _patrones(c['ruido']);
+    historico = {
+      for (final e in ((c['historico'] as Map<String, dynamic>?) ?? const {}).entries)
+        e.key: (e.value as Map).cast<String, dynamic>()
+    };
     final tono = c['tono'] as Map<String, dynamic>;
     _tonoPos = {
       for (final i in ['es', 'en']) i: ((tono[i] as Map)['pos'] as List).cast<String>().toSet()

@@ -1,8 +1,9 @@
-Versión 0.7.0
+Versión 0.7.1
 
 - Nueva pestaña Foco: leo sin parar la prensa económica (Expansión, Cinco Días, Intereconomía, New York Times, CNBC y más de 40 fuentes) y los comunicados a la CNMV. Cuando una noticia puede mover un valor lo pongo en el foco: contratos y concursos, OPAs, resultados, sanciones, accidentes, cambios de recomendación...
 - También de rebote: si una empresa gana un contrato, su competidora entra en el foco (Talgo y CAF, por ejemplo); y los tipos de interés, el petróleo o los aranceles, con los valores a los que afectan.
 - Cada valor en el foco lleva la noticia, cómo está el valor (tendencia, soportes, volumen) y un plan con precio de compra, stop y objetivo fijados de antemano.
-- Aprendo de las noticias: apunto qué hace el precio después de cada una (1, 3 y 5 sesiones) y llevo la cuenta por tipo de noticia. Lo reciente pesa más.
+- Con datos: en Foco hay una tabla con lo que hizo la bolsa española tras cada tipo de noticia entre 2019 y 2026. Y la app apunta qué pasa después de cada noticia nueva para seguir aprendiendo (lo reciente pesa más).
+- Si sale una noticia mala de un valor, retiro su orden de compra; si son resultados peores o problemas graves de deuda, vendo lo que tenga.
 - Radar de movimientos fuertes: tras cada cierre, los valores con más papeletas de moverse un 3 % o más al día siguiente, con la probabilidad de subida y de caída, y la cuenta de sus aciertos.
 - El escáner y el ranking están ahora dentro de Foco.

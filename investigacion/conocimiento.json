@@ -4199,5 +4199,147 @@
     "halts"
    ]
   }
+ },
+ "historico": {
+  "negocio": {
+   "casos": 832,
+   "reaccion": 0.34,
+   "deriva3": -0.28,
+   "favor3": 44.0,
+   "apertura3": -0.34
+  },
+  "contrato_ganado": {
+   "casos": 539,
+   "reaccion": 0.66,
+   "deriva3": -0.34,
+   "favor3": 46.0,
+   "apertura3": -0.4
+  },
+  "resultados_buenos": {
+   "casos": 460,
+   "reaccion": 0.41,
+   "deriva3": -0.27,
+   "favor3": 43.0,
+   "apertura3": -0.25
+  },
+  "opa": {
+   "casos": 281,
+   "reaccion": 0.87,
+   "deriva3": -0.89,
+   "favor3": 39.0,
+   "apertura3": -0.48
+  },
+  "ya_sube": {
+   "casos": 166,
+   "reaccion": 5.42,
+   "deriva3": 0.06,
+   "favor3": 40.0,
+   "apertura3": -1.15
+  },
+  "sancion": {
+   "casos": 164,
+   "reaccion": -0.62,
+   "deriva3": -0.21,
+   "favor3": 51.0,
+   "apertura3": -0.41
+  },
+  "resultados_malos": {
+   "casos": 163,
+   "reaccion": -0.68,
+   "deriva3": -1.26,
+   "favor3": 64.0,
+   "apertura3": -0.81
+  },
+  "contrato_pendiente": {
+   "casos": 150,
+   "reaccion": 0.08,
+   "deriva3": -0.19,
+   "favor3": 46.0,
+   "apertura3": -0.03
+  },
+  "laboral": {
+   "casos": 146,
+   "reaccion": 0.2,
+   "deriva3": -0.54,
+   "favor3": 58.0,
+   "apertura3": -0.11
+  },
+  "directiva": {
+   "casos": 141,
+   "reaccion": -0.06,
+   "deriva3": 0.67,
+   "favor3": 47.0,
+   "apertura3": 0.46
+  },
+  "compra_empresa": {
+   "casos": 140,
+   "reaccion": 1.1,
+   "deriva3": -0.47,
+   "favor3": 43.0,
+   "apertura3": -0.67
+  },
+  "ya_baja": {
+   "casos": 111,
+   "reaccion": -5.94,
+   "deriva3": -1.26,
+   "favor3": 60.0,
+   "apertura3": -1.04
+  },
+  "recompra": {
+   "casos": 96,
+   "reaccion": 0.85,
+   "deriva3": 0.14,
+   "favor3": 51.0,
+   "apertura3": -0.08
+  },
+  "ampliacion": {
+   "casos": 84,
+   "reaccion": -1.98,
+   "deriva3": -0.29,
+   "favor3": 60.0,
+   "apertura3": -0.86
+  },
+  "insolvencia": {
+   "casos": 70,
+   "reaccion": 1.14,
+   "deriva3": -1.42,
+   "favor3": 64.0,
+   "apertura3": -1.32
+  },
+  "legal_favorable": {
+   "casos": 69,
+   "reaccion": 0.98,
+   "deriva3": -0.74,
+   "favor3": 45.0,
+   "apertura3": -1.11
+  },
+  "contrato_perdido": {
+   "casos": 67,
+   "reaccion": 0.81,
+   "deriva3": -0.68,
+   "favor3": 63.0,
+   "apertura3": -0.03
+  },
+  "accidente": {
+   "casos": 64,
+   "reaccion": -0.16,
+   "deriva3": 0.35,
+   "favor3": 55.0,
+   "apertura3": 0.08
+  },
+  "recomendacion_mejora": {
+   "casos": 54,
+   "reaccion": 0.32,
+   "deriva3": -0.09,
+   "favor3": 46.0,
+   "apertura3": -0.33
+  },
+  "regulatorio_negativo": {
+   "casos": 44,
+   "reaccion": -1.32,
+   "deriva3": -0.02,
+   "favor3": 50.0,
+   "apertura3": 0.25
+  }
  }
 }

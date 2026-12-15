@@ -41,6 +41,16 @@ Future<Map<String, dynamic>> ejecutarEntrenamiento(Map<String, dynamic> args) =>
 Future<Map<String, dynamic>> ejecutarPruebaSubidas(Map<String, dynamic> args) =>
     Isolate.run(() => probarSubidasFuertes(args));
 
+/// Las compras por noticia se venden, como muy tarde, al cierre de la sesión
+/// siguiente a la compra: en el histórico de la bolsa española (2019-2026), lo
+/// que sube por una buena noticia tiende a devolver parte en los días
+/// posteriores (ver investigacion/estudio.py).
+const _sesionesNoticia = 2;
+
+/// Noticias malas tras las que, en ese mismo histórico, el valor siguió
+/// cayendo con claridad en las sesiones siguientes.
+const _malasQueSiguenCayendo = {'resultados_malos', 'insolvencia'};
+
 /// Entrena el radar de movimientos fuertes en un hilo aparte.
 Future<Map<String, dynamic>> ejecutarRadar(Map<String, dynamic> args) =>
     Isolate.run(() => entrenarRadar(args));
@@ -248,7 +258,7 @@ class Motor {
       _gestionarPosiciones(c, series, ahora, nuevos);
       _gestionarPosiciones(c, series, ahora, nuevos, sombra: true);
       await _vigilarNoticias(c, ahora, nuevos, vistas, progreso);
-      await _vigilar(c, estado, ahora, nuevos, progreso);
+      await _vigilar(c, series, estado, ahora, nuevos, progreso);
       for (final m in escanear) {
         progreso?.call('${nombreMercado(m)}: analizando velas y patrones de todo el mercado...');
         try {
@@ -406,6 +416,7 @@ class Motor {
         cambioEntrada: cambio,
         ultimoCambio: usd ? (c.cambioUsd > 0 ? c.cambioUsd : cambio) : 1,
         origen: o.origen,
+        maxSesiones: o.origen == 'noticia' ? _sesionesNoticia : null,
       );
       if (sombra) {
         c.sombraEjecutadas++;
@@ -481,8 +492,8 @@ class Motor {
         } else if (completa) {
           p.sesiones++;
           p.ultimaRevisada = v.fecha;
-          if (p.sesiones >= Riesgo.sesionesMaximas) {
-            motivo = 'tiempo máximo';
+          if (p.sesiones >= (p.maxSesiones ?? Riesgo.sesionesMaximas)) {
+            motivo = p.maxSesiones == null ? 'tiempo máximo' : 'fin del plazo de la noticia';
             precio = v.cierre;
           } else {
             final riesgo = p.entrada - p.stopInicial;
@@ -955,8 +966,8 @@ class Motor {
   // 3 bis) Vigilante de noticias: lee la prensa, pone en el foco los valores
   //        afectados y simula compras con las noticias favorables
   // -------------------------------------------------------------------------
-  Future<void> _vigilar(Cartera c, Map<String, dynamic> estado, DateTime ahora,
-      List<Aviso> nuevos, Progreso? progreso) async {
+  Future<void> _vigilar(Cartera c, Map<String, Serie> series, Map<String, dynamic> estado,
+      DateTime ahora, List<Aviso> nuevos, Progreso? progreso) async {
     final vig = Vigilancia(al);
     final ultima = (vig.leerTodo()['lectura'] as num?)?.toInt();
     // Las noticias se leen como mucho cada 9 minutos; el seguimiento, siempre
@@ -996,6 +1007,38 @@ class Motor {
           e.simulacion = _comprarPorNoticia(e, c, ahora, nuevos);
         } catch (err) {
           e.simulacion = 'No he podido simular la compra ($err).';
+        }
+      }
+    }
+
+    // Noticias malas con nombre propio: se retiran las compras pendientes de ese valor y, si es
+    // de las que en el histórico siguen cayendo (resultados peores, problemas graves de deuda),
+    // se vende lo que se tenga sin esperar al stop
+    for (final e in r.nuevas) {
+      if (!e.directa || e.signo >= 0 || e.fuerza < 0.8) continue;
+      if (ahora.difference(e.desde).inHours >= 8) continue;
+      final titular = e.titulares.isEmpty ? '' : '${e.titulares.first['t']}';
+      if (c.ordenes.any((o) => o.simbolo == e.simbolo)) {
+        c.ordenes.removeWhere((o) => o.simbolo == e.simbolo);
+        _avisar(c, nuevos, 'info', 'Retiro la orden de compra de ${e.empresa}',
+            'Ha salido una noticia que le perjudica (${e.nombre.toLowerCase()}): «$titular».');
+      }
+      c.ordenesSombra.removeWhere((o) => o.simbolo == e.simbolo);
+      if (!_malasQueSiguenCayendo.contains(e.tipo)) continue;
+      final m = mercadoDeSimbolo(e.simbolo);
+      if (!sesionAbierta(m, ahora)) continue; // con la bolsa cerrada manda el stop
+      final s = al.leerReciente(e.simbolo);
+      final h = horaMercado(m, ahora);
+      final hoy = DateTime(h.year, h.month, h.day);
+      if (s == null || s.velas.isEmpty || s.velas.last.fecha != hoy) continue;
+      final precio = s.velas.last.cierre;
+      for (final sombra in [false, true]) {
+        final lista = sombra ? c.posicionesSombra : c.posiciones;
+        for (final p in lista.where((p) => p.simbolo == e.simbolo).toList()) {
+          p.ultimoPrecio = precio;
+          _cerrar(c, p, precio, hoy, 'noticia negativa (${e.nombre.toLowerCase()})', series, nuevos,
+              sombra: sombra);
+          lista.remove(p);
         }
       }
     }
@@ -1146,6 +1189,7 @@ class Motor {
         intradia: true,
         origen: 'noticia',
         minimoEntrada: s.velas[i].minimo,
+        maxSesiones: _sesionesNoticia,
       );
       c.intradia[clave] = hechas + 1;
       final plan = 'a ${fmtPrecio(entrada, moneda)} (stop ${fmtPrecio(stop, moneda)}, '
@@ -1158,8 +1202,9 @@ class Motor {
         return 'La he comprado para la cartera $plan.';
       }
       c.posicionesSombra.add(posicion);
-      return 'La he comprado en simulación $plan. Las compras por noticias están en prueba: '
-          'pasarán a la cartera cuando demuestren que funcionan.';
+      return 'La he comprado en simulación $plan y la venderé, como muy tarde, al cierre de la '
+          'próxima sesión. Las compras por noticias están en prueba: pasarán a la cartera cuando '
+          'demuestren que funcionan.';
     }
 
     // Bolsa cerrada: orden limitada para la próxima sesión
@@ -1188,7 +1233,8 @@ class Motor {
     c.intradia[clave] = hechas + 1;
     return 'Orden de compra en simulación para ${nombreSesion(m, sesion, ahora)}: limitada a '
         '${fmtPrecio(entrada, moneda)} (si abre por encima y no vuelve, no se persigue), stop '
-        '${fmtPrecio(stop, moneda)}, objetivo ${fmtPrecio(objetivo, moneda)}.';
+        '${fmtPrecio(stop, moneda)}, objetivo ${fmtPrecio(objetivo, moneda)}; si se compra, se '
+        'vende como muy tarde al cierre de la sesión siguiente.';
   }
 
   // -------------------------------------------------------------------------
@@ -1233,6 +1279,9 @@ class Motor {
         if (ultimos.length > 15) ultimos.removeRange(15, ultimos.length);
         marcador['ultimos'] = ultimos;
         al.guardarJson('radar_marcador_${m.name}', marcador);
+        // Para no contarlo dos veces si hoy no se pudiera calcular el radar nuevo
+        previo['comprobado'] = true;
+        al.guardarJson('radar_${m.name}', previo);
         final top = filas.take(3).toList();
         final movidos = top.where((f) => (f['resultado'] as double).abs() >= 3).length;
         c.anotar(

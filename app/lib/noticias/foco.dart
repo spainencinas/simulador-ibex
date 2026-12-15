@@ -304,9 +304,23 @@ class Vigilancia {
   }
 
   /// Frase con lo aprendido de un tipo de noticia (o null si aún no hay casos).
-  static String? fraseExperiencia(String tipo, Map<String, Experiencia> exp) {
+  static String? fraseExperiencia(String tipo, Map<String, Experiencia> exp, {int signo = 0}) {
     final e = exp[tipo];
-    if (e == null || e.total3 < 5) return null;
+    if (e == null || e.total3 < 5) {
+      // Sin casos propios todavía: lo medido en la prensa de 2019 a 2026
+      final h = Vigilante.propio.historico[tipo];
+      if (h == null) return null;
+      final reaccion = (h['reaccion'] as num).toDouble(), deriva = (h['deriva3'] as num).toDouble();
+      final despues = signo > 0 && deriva <= -0.2
+          ? 'después devolvió parte (${_pct(deriva)} en las 3 sesiones posteriores): llegar tarde '
+              'a una buena noticia no ha compensado'
+          : signo < 0 && deriva <= -0.3
+              ? 'después siguió cayendo (${_pct(deriva)} más en las 3 sesiones posteriores)'
+              : 'después hizo ${_pct(deriva)} en las 3 sesiones posteriores';
+      return 'En la prensa de 2019 a 2026 (${h['casos']} casos en la bolsa española), tras una '
+          'noticia así el valor hizo de media ${_pct(reaccion)} frente al IBEX entre el día de la '
+          'noticia y el siguiente, y $despues.';
+    }
     return 'Mi experiencia con noticias de este tipo: en ${e.total3} casos, el valor ha hecho de '
         'media ${_pct(e.media3)} en 3 sesiones a favor de lo previsto y frente a su índice '
         '(${_num(e.aciertos3 * 100, 0)} % de las veces a favor).';
@@ -631,7 +645,14 @@ class Vigilancia {
       final origen = e.via == 'rival' ? nombreDe(e.de) : Vigilante.propio.nombreDeOrigen(e.de);
       t.write('${_nombreVia[e.via] ?? 'Efecto indirecto'} ($origen). ');
     }
-    if (e.signo > 0) {
+    if (e.tipo == 'atencion') {
+      // Muchos medios a la vez, pero sin un hecho concreto: no se saca conclusión de compra
+      t.write('Hoy se habla mucho de este valor y el tono de los titulares es '
+          '${e.signo > 0 ? 'más bien positivo' : e.signo < 0 ? 'más bien negativo' : 'neutro'}, pero '
+          'no he reconocido un hecho concreto. Cuando un valor acapara titulares suele moverse '
+          'más de lo normal: conviene leer las noticias y vigilar el precio'
+          '${est.soporte == null ? '.' : ' (soporte en ${_precio(est.soporte!, moneda)}).'}');
+    } else if (e.signo > 0) {
       if (e.ya) {
         t.write('La noticia le beneficia, pero el precio ya la ha recogido '
             '(${_pct(est.varDia)} en la sesión). Perseguir una subida que ya ha ocurrido suele '
@@ -685,7 +706,7 @@ class Vigilancia {
     } else if (est.liquidez < 15000) {
       t.write(' Se negocia muy poco: cuesta comprar y vender sin mover el precio.');
     }
-    final frase = fraseExperiencia(e.tipo, exp);
+    final frase = fraseExperiencia(e.tipo, exp, signo: e.signo);
     t.write(frase == null
         ? ' Aún tengo pocos casos de este tipo de noticia para saber cómo suele reaccionar el precio.'
         : ' $frase');

@@ -14,9 +14,12 @@ void main() {
       };
 
   test('entiende los titulares igual que la investigación', () {
+    // Ejemplos escritos a mano y cientos de titulares de prensa en «esqueleto»: las palabras
+    // que el vigilante no mira van cambiadas por «x», así que se entienden igual que el
+    // original sin reproducir su texto.
     final ejemplos =
         jsonDecode(File('test/datos/titulares_oro.json').readAsStringSync()) as List;
-    expect(ejemplos.length, greaterThan(50));
+    expect(ejemplos.length, greaterThan(300));
     final fallos = <String>[];
     for (final e0 in ejemplos) {
       final e = e0 as Map<String, dynamic>;
@@ -47,21 +50,20 @@ void main() {
     expect(h['TLGO.MC']!.signo, 1);
     expect(h['CAF.MC']!.signo, -1);
 
-    h = hechos("CAF y Talgo se disputan el 'contrato ferroviario del siglo' de Renfe");
+    h = hechos('CAF y Talgo se disputan el gran contrato ferroviario de Renfe');
     expect(h['TLGO.MC']!.tipo, 'contrato_pendiente');
     expect(h['CAF.MC']!.tipo, 'contrato_pendiente');
     expect(h['CAF.MC']!.signo, 0);
 
     // Solo se nombra a la ganadora: su competidora entra en el foco de rebote
-    h = hechos('Talgo se adjudica formalmente el macrocontrato del AVE de Renfe');
+    h = hechos('Talgo se adjudica el macrocontrato de trenes AVE de Renfe');
     expect(h['TLGO.MC']!.signo, 1);
     expect(h['CAF.MC']!.via, 'rival');
     expect(h['CAF.MC']!.signo, -1);
   });
 
   test('accidente de tren: pone en el foco a los fabricantes aunque no se les nombre', () {
-    final h = hechos(
-        'Se elevan a 41 los muertos tras el descarrilamiento de dos trenes en Adamuz (Córdoba)');
+    final h = hechos('Suben a 41 los muertos por el descarrilamiento de dos trenes en Córdoba');
     expect(h.keys.toSet(), {'TLGO.MC', 'CAF.MC'});
     expect(h['TLGO.MC']!.via, 'sector');
     expect(h['TLGO.MC']!.signo, -1);

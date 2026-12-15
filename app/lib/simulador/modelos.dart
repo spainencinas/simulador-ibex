@@ -110,6 +110,7 @@ class Posicion {
   final bool ruptura; // compra por subida fuerte (ruptura con volumen)
   final String origen; // '' = análisis técnico, 'noticia' = foco de noticias
   final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
+  final int? maxSesiones; // plazo máximo propio (null = el general de 20 sesiones)
 
   Posicion({
     required this.simbolo,
@@ -135,6 +136,7 @@ class Posicion {
     this.ruptura = false,
     this.origen = '',
     this.minimoEntrada,
+    this.maxSesiones,
   });
 
   bool get enDolares => moneda == 'USD';
@@ -170,6 +172,7 @@ class Posicion {
         'ruptura': ruptura,
         if (origen.isNotEmpty) 'origen': origen,
         'minimoEntrada': minimoEntrada,
+        if (maxSesiones != null) 'maxSesiones': maxSesiones,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) => Posicion(
@@ -196,6 +199,7 @@ class Posicion {
         ruptura: (j['ruptura'] as bool?) ?? false,
         origen: j['origen'] as String? ?? '',
         minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
+        maxSesiones: (j['maxSesiones'] as num?)?.toInt(),
       );
 }
 
