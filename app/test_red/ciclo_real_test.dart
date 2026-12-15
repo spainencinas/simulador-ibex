@@ -65,10 +65,16 @@ void main() {
             'cierre ${e['cierre']} rsi ${(e['rsi'] as num).toStringAsFixed(0)} tono ${e['tono']}');
       }
     }
-    print('ÓRDENES: ${c.ordenes.map((o) => '${o.empresa} cierre ${o.precioReferencia} compra ${o.entrada} stop ${o.stop} objetivo ${o.objetivo}').toList()}');
+    print('ÓRDENES (${c.ordenes.length}):');
+    for (final o in c.ordenes) {
+      print('   ${o.empresa}: señal ${o.fechaSenal} · vale desde ${o.validaDesde} · puesta ${o.creada} '
+          '· mínimo visto ${o.minimoVisto} · cierre ${o.precioReferencia} compra ${o.entrada} '
+          'stop ${o.stop} objetivo ${o.objetivo}');
+    }
+    print('POSICIONES: ${c.posiciones.map((p) => '${p.empresa} entrada ${p.entrada} (${p.fechaEntrada}) mínimo al entrar ${p.minimoEntrada}').toList()}');
     print('Cambio \$/€: ${c.cambioUsd} · caja ${c.caja} · capital ${c.capitalInicial}');
     print('Señal España ${c.ultimaSenal} · Señal EE. UU. ${c.ultimaSenalEeuu}');
-    print('FUERA DE CARTERA: órdenes ${c.ordenesSombra.map((o) => '${o.empresa} ${o.entrada}').toList()}');
+    print('FUERA DE CARTERA: órdenes ${c.ordenesSombra.map((o) => '${o.empresa} ${o.entrada} (desde ${o.validaDesde}, mínimo visto ${o.minimoVisto})').toList()}');
     print('  posiciones ${c.posicionesSombra.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()}');
     print('  intradía ${c.intradia} · franja España ${Motor.franjaIntradia(Mercado.espana, DateTime.now())} '
         '· franja EE. UU. ${Motor.franjaIntradia(Mercado.eeuu, DateTime.now())}');

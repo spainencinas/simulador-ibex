@@ -106,15 +106,51 @@ DateTime siguienteLaborable(DateTime d) {
   return x;
 }
 
-/// Sesión en la que vale una orden calculada ahora con el cierre de [fechaRef]:
-/// la siguiente a ese cierre, salvo que ya haya empezado (entonces, la próxima),
-/// para no aprovechar precios que ya se han visto.
+/// Minuto del día (hora local del mercado) a partir del cual ya no se ponen órdenes
+/// para la sesión en curso: queda menos de media hora de negociación y enseguida
+/// llega el análisis del cierre, que es el que vale para la sesión siguiente.
+int minutoUltimaOrden(Mercado m) => (m == Mercado.espana ? 17 * 60 + 30 : 16 * 60) - 30;
+
+/// Sesión en la que vale una orden calculada ahora con el cierre de [fechaRef]: la
+/// primera que todavía se pueda aprovechar. Si esa sesión ya ha empezado, la orden
+/// vale desde este momento hasta su cierre; no se deja para el día siguiente, porque
+/// la señal llegaría con más de un día de retraso.
 DateTime sesionDeLaOrden(Mercado m, DateTime fechaRef, DateTime ahora) {
   final h = horaMercado(m, ahora);
   final hoy = DateTime(h.year, h.month, h.day);
   final minuto = h.hour * 60 + h.minute;
   var sesion = siguienteLaborable(fechaRef);
-  while (sesion.isBefore(hoy) || (sesion == hoy && minuto >= minutoApertura(m))) {
+  while (sesion.isBefore(hoy) || (sesion == hoy && minuto >= minutoUltimaOrden(m))) {
+    sesion = siguienteLaborable(sesion);
+  }
+  return sesion;
+}
+
+/// ¿Se puso la orden (en el instante [creada]) con la sesión [sesion] ya empezada?
+/// Entonces solo cuentan los precios vistos desde ese momento.
+bool puestaConLaSesionEmpezada(Mercado m, DateTime creada, DateTime sesion) {
+  final minuto = minutoApertura(m);
+  final apertura = DateTime(sesion.year, sesion.month, sesion.day, minuto ~/ 60, minuto % 60);
+  return !horaMercado(m, creada).isBefore(apertura);
+}
+
+/// ¿Hay ahora mismo, según el reloj, una sesión en marcha? (sin contar festivos)
+bool sesionEnMarcha(Mercado m, DateTime ahora) {
+  final h = horaMercado(m, ahora);
+  final minuto = h.hour * 60 + h.minute;
+  return h.weekday <= 5 && minuto >= minutoApertura(m) && minuto < minutoCierre(m);
+}
+
+/// Para enseñar una orden: la sesión en la que puede ejecutarse vista desde ahora
+/// (la primera laborable desde [validaDesde] que no haya terminado).
+DateTime sesionVigente(Mercado m, DateTime validaDesde, DateTime ahora) {
+  final h = horaMercado(m, ahora);
+  final hoy = DateTime(h.year, h.month, h.day);
+  final minuto = h.hour * 60 + h.minute;
+  var sesion = DateTime(validaDesde.year, validaDesde.month, validaDesde.day);
+  while (sesion.weekday > 5 ||
+      sesion.isBefore(hoy) ||
+      (sesion == hoy && minuto >= minutoCierre(m))) {
     sesion = siguienteLaborable(sesion);
   }
   return sesion;

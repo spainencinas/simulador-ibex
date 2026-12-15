@@ -57,7 +57,7 @@ class PantallaSimulaciones extends StatelessWidget {
           ]),
         ),
       ),
-      Seccion('Órdenes para la próxima sesión (${c.ordenesSombra.length})'),
+      Seccion('Órdenes pendientes (${c.ordenesSombra.length})'),
       if (c.ordenesSombra.isEmpty) const Vacio('Ninguna ahora mismo. Se crean tras el cierre.'),
       for (final o in c.ordenesSombra)
         ListTile(
@@ -70,7 +70,10 @@ class PantallaSimulaciones extends StatelessWidget {
               '${fmtPrecio(o.objetivo, monedaDe(o.simbolo))}',
               style: const TextStyle(fontSize: 12, color: gris)),
           trailing: Text(
-              nombreSesion(mercadoDeSimbolo(o.simbolo), o.validaDesde, DateTime.now()),
+              nombreSesion(
+                  mercadoDeSimbolo(o.simbolo),
+                  sesionVigente(mercadoDeSimbolo(o.simbolo), o.validaDesde, DateTime.now()),
+                  DateTime.now()),
               style: const TextStyle(fontSize: 12, color: gris)),
         ),
       Seccion('Abiertas (${c.posicionesSombra.length})'),

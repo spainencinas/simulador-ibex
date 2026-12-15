@@ -17,7 +17,13 @@ Map<String, bool> _cond(dynamic j) =>
 class Orden {
   final String simbolo, empresa;
   final DateTime fechaSenal;
-  final DateTime validaDesde; // sesión en la que vale la orden
+  DateTime validaDesde; // sesión en la que vale la orden
+  /// Cuándo se puso la orden. Si fue con la sesión ya empezada, solo cuentan los
+  /// precios vistos desde ese momento (null = órdenes de versiones anteriores).
+  DateTime? creada;
+  /// Mínimo de la sesión la última vez que se miró (solo en órdenes puestas con la
+  /// sesión empezada): sirve para saber si el precio ha bajado más después.
+  double? minimoVisto;
   final double atr, puntuacion;
   final double precioReferencia; // cierre del día de la señal
   final double entrada, stop, objetivo; // fijados la víspera
@@ -42,6 +48,8 @@ class Orden {
     required this.motivos,
     this.tonoNoticias = 0,
     this.origen = '',
+    this.creada,
+    this.minimoVisto,
   });
 
   Plan get planPrevisto => Plan(entrada, stop, objetivo);
@@ -64,6 +72,8 @@ class Orden {
         'motivos': motivos,
         'tono': tonoNoticias,
         if (origen.isNotEmpty) 'origen': origen,
+        if (creada != null) 'creada': creada!.millisecondsSinceEpoch,
+        if (minimoVisto != null) 'minimoVisto': minimoVisto,
       };
 
   static Orden fromJson(Map<String, dynamic> j) {
@@ -87,6 +97,8 @@ class Orden {
       motivos: (j['motivos'] as List).cast<String>(),
       tonoNoticias: _d(j['tono'] ?? 0),
       origen: j['origen'] as String? ?? '',
+      creada: _fn(j['creada']),
+      minimoVisto: (j['minimoVisto'] as num?)?.toDouble(),
     );
   }
 }

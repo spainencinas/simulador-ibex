@@ -1,9 +1,8 @@
-Versión 0.7.2
+Versión 0.7.3
 
-- Leo mejor las noticias. Corregidos tres fallos que salieron con noticias reales:
-  · Una recomendación tiene que venir de un analista o de una casa de análisis. Ya no cuento como recomendación lo que dice un directivo de su propia empresa, ni frases como «empieza a vender pisos».
-  · Lo que solo «podría» pasar (una OPA que se estudia, una compra que se negocia) sale marcado como «sin confirmar» hasta que otro medio lo da por hecho.
-  · El sentido del petróleo, los tipos de interés o los aranceles lo leo de la palabra que llevan pegada y no de otra parte del titular; y un «no» o un «descarta» delante lo anula.
-- Si de un mismo valor salen a la vez una noticia buena y otra mala, no simulo la compra.
-- Reconozco frases que se me escapaban por llevar «al» o «del» (revisa al alza, entra o sale del Ibex...) y distingo quién compra y a quién en «lanza una opa por...».
-- La tabla de lo que hizo la bolsa tras cada tipo de noticia (2019-2026) está recalculada con estas reglas.
+- Las órdenes de compra ya no se quedan para «mañana» con una señal vieja. Si analizo el cierre de ayer con la sesión de hoy ya empezada, la orden vale para hoy, desde ese momento y hasta el cierre. Antes la dejaba para el día siguiente y llegaba con más de un día de retraso.
+- Esas órdenes puestas a media sesión son honradas: solo cuentan los precios vistos desde que las pongo, no una bajada anterior. Si al ponerla el precio ya es mejor que el previsto, compro al precio que hay; si ya ha perdido el stop previsto, no hay orden.
+- Las órdenes que la versión anterior dejó para mañana pasan a valer hoy al actualizar. Y si su sesión ya terminó, se retiran: una señal de hace más de un día ya no sirve.
+- Si falta menos de media hora para el cierre no pongo órdenes con el cierre anterior: espero al análisis del cierre de hoy, que es el que vale para mañana.
+- En cada análisis lo primero es el plan de compras, y se guarda antes de leer noticias y escanear el mercado, para que Android no lo deje a medias con la app cerrada.
+- Cada orden dice para qué sesión vale, con qué cierre se calculó y, si se puso tarde, a qué hora.

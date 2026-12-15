@@ -46,9 +46,10 @@ class PantallaHoy extends StatelessWidget {
           if (!bateriaLibre) _avisoBateria(context),
           if (bateriaLibre && _fondoParado) _avisoFondoParado(context),
           ResumenFoco(almacen: almacen, cartera: c),
-          const Seccion('Órdenes de compra para la próxima sesión'),
+          const Seccion('Órdenes de compra pendientes'),
           if (c.ordenes.isEmpty)
-            const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y fijo los precios de compra.'),
+            const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y '
+                'fijo los precios de compra para la sesión siguiente.'),
           for (final o in c.ordenes) _TarjetaOrden(o, c, almacen),
           Seccion('Operaciones abiertas (${c.posiciones.length}/${c.maxOperaciones})'),
           if (c.posiciones.isEmpty) const Vacio('Ninguna operación abierta.'),
@@ -312,6 +313,43 @@ class _TarjetaOrden extends StatelessWidget {
     final cambio = usd && c.cambioUsd > 0 ? c.cambioUsd : 1.0;
     final acciones = (c.importePorOperacion * cambio / plan.entrada).floor();
     final mercado = mercadoDeSimbolo(o.simbolo);
+    final ahora = DateTime.now();
+    // La sesión en la que vale la orden: la primera con datos desde la fecha prevista
+    // o, si aún no ha empezado, la próxima que abra. Y si se puso con ella ya empezada.
+    var sesion = sesionVigente(mercado, o.validaDesde, ahora);
+    var terminada = false;
+    final serie = al.leerReciente(o.simbolo);
+    if (serie != null) {
+      for (final v in serie.velas) {
+        if (!v.fecha.isBefore(o.validaDesde)) {
+          sesion = v.fecha;
+          terminada = velaCompletaEn(mercado, v.fecha, ahora);
+          break;
+        }
+      }
+    }
+    final cuando = nombreSesion(mercado, sesion, ahora);
+    final creada = o.creada;
+    final tardia = creada != null && puestaConLaSesionEmpezada(mercado, creada, sesion);
+    final horaPuesta = creada == null
+        ? ''
+        : '${horaMadrid(creada).hour}:${horaMadrid(creada).minute.toString().padLeft(2, '0')}';
+    final referencia = 'cerró a ${fmtPrecio(o.precioReferencia, mon)} el '
+        '${fmtFecha(o.fechaSenal)}, −${pct(o.retrocesoPct)}';
+    final String explicacion;
+    if (terminada) {
+      explicacion = 'La sesión del ${fmtFecha(sesion)} ya ha terminado: en el próximo análisis '
+          'compruebo si el precio llegó a ${fmtPrecio(plan.entrada, mon)} y, si no, la orden '
+          'caduca ($referencia).';
+    } else if (tardia) {
+      explicacion = 'Orden limitada para $cuando, puesta a las $horaPuesta con la sesión ya '
+          'empezada: solo compro si el precio baja a ${fmtPrecio(plan.entrada, mon)} a partir '
+          'de ese momento ($referencia). Si no llega, caduca al cierre.';
+    } else {
+      explicacion = 'Orden limitada para $cuando: solo compro si el precio baja a '
+          '${fmtPrecio(plan.entrada, mon)} ($referencia). Si no llega, la orden caduca al '
+          'cierre de esa sesión.';
+    }
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -332,15 +370,11 @@ class _TarjetaOrden extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
                 '$acciones acciones · ${euros(acciones * plan.entrada / cambio)} · '
-                '${nombreMercado(mercado)}, abre a las ${aperturaEnEspana(mercado, DateTime.now())}',
+                '${nombreMercado(mercado)}'
+                '${terminada ? '' : (tardia ? ', sesión en marcha' : ', abre a las ${aperturaEnEspana(mercado, ahora)}')}',
                 style: const TextStyle(color: gris)),
             const SizedBox(height: 4),
-            Text(
-                'Orden limitada para ${nombreSesion(mercado, o.validaDesde, DateTime.now())}: '
-                'solo compro si el precio baja a '
-                '${fmtPrecio(plan.entrada, mon)} (cerró a ${fmtPrecio(o.precioReferencia, mon)}, '
-                '−${pct(o.retrocesoPct)}). Si no llega, la orden caduca.',
-                style: const TextStyle(color: gris, fontSize: 12)),
+            Text(explicacion, style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: Dato('Precio de compra', fmtPrecio(plan.entrada, mon))),
