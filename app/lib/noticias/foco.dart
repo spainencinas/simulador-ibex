@@ -590,7 +590,8 @@ class Vigilancia {
     if (h.signo > 0) m['pos'] = ((m['pos'] as num?) ?? 0) + 1;
     if (h.signo < 0) m['neg'] = ((m['neg'] as num?) ?? 0) + 1;
     menciones[h.simbolo] = m;
-    if (medios.length < 4) return;
+    // De las grandes del Nasdaq se habla a todas horas: hace falta más ruido para destacar
+    if (medios.length < (esEeuu(h.simbolo) ? 8 : 4)) return;
     final signo = ((m['pos'] as num) - (m['neg'] as num)).sign.toInt();
     _apuntar(h.simbolo, 'atencion', 'Muchas noticias sobre la empresa', signo, 'empresa', '', 0.4,
         false, false, t.fuente, fecha, ficha, entradas, nuevas);
