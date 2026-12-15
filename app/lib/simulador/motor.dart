@@ -2175,10 +2175,10 @@ class Motor {
         if (momento == null || precio == null || ((momento['casos'] as num?) ?? 0) == 0) return '';
         String media(Map e) {
           final x = (e['mediaPct'] as num).toDouble();
-          return '${x >= 0 ? '+' : ''}${numero(x, 2)} %';
+          return '${x >= 0 ? '+' : '−'}${numero(x.abs(), 2)} %';
         }
 
-        return '${m == 'espana' ? 'bolsa española' : 'Nasdaq'}: en el precio previsto '
+        return '${m == 'espana' ? 'Bolsa española' : 'Nasdaq'}: en el precio previsto '
             '${media(precio)} de media por operación (${precio['casos']} casos) y al momento '
             '${media(momento)} (${momento['casos']} casos)';
       }

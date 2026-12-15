@@ -87,7 +87,7 @@ La estrategia fija la víspera un precio de compra por debajo del cierre. Un ter
 de las órdenes no se cumple porque el valor no baja hasta ahí, y esos valores son
 los que suben (por construcción: +1,65 % de media en 5 sesiones en la bolsa
 española). La pregunta es si compensa comprarlos «al momento», cuando se escapan
-hacia arriba. Se mide en la app, con sus mismas reglas y los datos de Yahoo
+hacia arriba. Se mide en la app, con sus reglas iniciales y los datos de Yahoo
 (`app/lib/simulador/backtest.dart`, función `medirEntradas`; se lanza con
 `[investigacion] prueba=entradas`). Señal a señal, sin capital ni aprendizaje por
 medio, desde 2005, resultado medio por operación ya con comisiones:
