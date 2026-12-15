@@ -36,11 +36,13 @@ class _Pos {
   final int mascara;
   final double entrada, stopInicial, objetivo, coste;
   final int acciones;
+  final bool alMomento; // comprada al escaparse hacia arriba, no en el precio previsto
   double stop;
   int sesiones = 0;
   bool nueva = true;
   _Pos(this.valor, this.mascara, this.entrada, this.stopInicial, this.objetivo,
-      this.coste, this.acciones)
+      this.coste, this.acciones,
+      {this.alMomento = false})
       : stop = stopInicial;
 }
 
@@ -68,6 +70,18 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   double mediaR = 0;
   double retroceso = retrocesoInicial;
   int ordenesEjecutadas = 0, ordenesNoEjecutadas = 0;
+  // Compra al momento: si al día siguiente el valor no baja a mi precio y se va hacia
+  // arriba, se compra en cuanto supera el cierre en [escapeMin] × ATR (y como mucho hasta
+  // [escapeMax] × ATR). [escapeRetraso] = lo que tardo en verlo, también en ATR.
+  final escape = (args['escape'] as bool?) ?? true;
+  final escapeMin = (args['escapeMin'] as num?)?.toDouble() ?? Riesgo.escapeMinAtr;
+  final escapeMax = (args['escapeMax'] as num?)?.toDouble() ?? Riesgo.escapeMaxAtr;
+  final escapeRetraso = (args['escapeRetraso'] as num?)?.toDouble() ?? Riesgo.escapeRetrasoAtr;
+  // Resultados según cómo se entró: [operaciones, aciertos, suma %, suma R]
+  final porEntrada = {
+    'limite': <num>[0, 0, 0.0, 0.0],
+    'alMomento': <num>[0, 0, 0.0, 0.0],
+  };
 
   final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
   final almacen = Almacen(ruta);
@@ -140,7 +154,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
 
   double caja = capitalInicial;
   var posiciones = <_Pos>[];
-  var pendientes = <List<dynamic>>[]; // [valor, entrada, stop, objetivo, mascara]
+  var pendientes = <List<dynamic>>[]; // [valor, entrada, stop, objetivo, mascara, cierre, atr]
   final ultimoCierre = Float64List(datos.length)..fillRange(0, datos.length, double.nan);
   final resultadosR = <double>[];
   final curvaMensual = <int, double>{}; // aaaamm -> valor
@@ -185,6 +199,13 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     pv[0] = pv[0] + 1;
     if (res > 0) pv[1] = pv[1] + 1;
     pv[2] = pv[2] + res;
+    if (!sospechoso) {
+      final pe = porEntrada[p.alMomento ? 'alMomento' : 'limite']!;
+      pe[0] = pe[0] + 1;
+      if (res > 0) pe[1] = pe[1] + 1;
+      pe[2] = pe[2] + resPct;
+      pe[3] = pe[3] + r;
+    }
     // Aprendizaje
     if (sospechoso) return;
     mediaR = Aprendizaje.aprender(
@@ -200,27 +221,60 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   for (var g = gInicio; g < nG; g++) {
     final f = calendario[g];
 
-    // 1) Órdenes limitadas fijadas ayer: solo se compra si el precio baja
-    //    hasta el previsto, y exactamente a ese precio
+    // 1) Órdenes limitadas fijadas ayer: se compra si el precio baja hasta el previsto,
+    //    y exactamente a ese precio. Y, si no baja y el valor se va hacia arriba, se
+    //    compra al momento (más caro, con el stop y el objetivo a su distancia de siempre).
     for (final p in pendientes) {
       final d = datos[p[0] as int];
       final minimo = d.mn[g];
       if (minimo.isNaN) continue; // ese valor no cotizó hoy
-      final entrada = p[1] as double;
-      if (minimo > entrada) {
+      final limite = p[1] as double;
+      var entrada = limite;
+      var stop = p[2] as double, objetivo = p[3] as double;
+      var porLimite = minimo <= limite;
+      var alMomento = false;
+      if (escape) {
+        final cierre = p[5] as double, atr = p[6] as double;
+        final ap = d.ap[g].toDouble(), mx = d.mx[g].toDouble();
+        final disparo = cierre + escapeMin * atr, tope = cierre + escapeMax * atr;
+        alMomento = ap <= tope && mx >= disparo;
+        if (porLimite && alMomento) {
+          // Las dos cosas el mismo día: con velas diarias no se sabe cuál fue antes.
+          // Se toma la que queda más cerca de la apertura.
+          if (ap >= disparo) {
+            porLimite = false;
+          } else if (ap <= limite || ap - limite <= disparo - ap) {
+            alMomento = false;
+          } else {
+            porLimite = false;
+          }
+        }
+        if (porLimite) alMomento = false;
+        if (alMomento) {
+          // Al precio que hay cuando lo veo: algo por encima del disparo (o de la apertura)
+          final visto = math.min(mx, math.max(ap, disparo) + escapeRetraso * atr);
+          entrada = visto * (1 + Riesgo.deslizamiento);
+          stop = entrada - Riesgo.multiplicadorAtrStop * atr;
+          objetivo = entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop);
+          if (stop <= 0) alMomento = false;
+        }
+      }
+      if (!porLimite) {
         ordenesNoEjecutadas++;
         retroceso = Aprendizaje.ajustarRetroceso(retroceso, ejecutada: false);
-        continue;
+        if (!alMomento) continue;
       }
       final disponible = math.min(importe, caja);
       final acciones = (disponible / (entrada * (1 + Riesgo.comision))).floor();
       if (acciones <= 0) continue;
       final coste = acciones * entrada * (1 + Riesgo.comision);
       caja -= coste;
-      ordenesEjecutadas++;
-      retroceso = Aprendizaje.ajustarRetroceso(retroceso, ejecutada: true);
-      posiciones.add(_Pos(p[0] as int, p[4] as int, entrada, p[2] as double,
-          p[3] as double, coste, acciones));
+      if (porLimite) {
+        ordenesEjecutadas++;
+        retroceso = Aprendizaje.ajustarRetroceso(retroceso, ejecutada: true);
+      }
+      posiciones.add(_Pos(p[0] as int, p[4] as int, entrada, stop, objetivo, coste, acciones,
+          alMomento: alMomento));
     }
     pendientes = [];
 
@@ -278,7 +332,15 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
         final plan = planOrden(datos[k].ci[g].toDouble(), c[2] as double, retroceso,
             usd: mercado == Mercado.eeuu);
         if (plan.entrada <= 0 || plan.stop <= 0) continue;
-        pendientes.add([k, plan.entrada, plan.stop, plan.objetivo, c[3]]);
+        pendientes.add([
+          k,
+          plan.entrada,
+          plan.stop,
+          plan.objetivo,
+          c[3],
+          datos[k].ci[g].toDouble(),
+          c[2] as double,
+        ]);
       }
     }
 
@@ -335,6 +397,13 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     'ordenesEjecutadas': ordenesEjecutadas,
     'ordenesNoEjecutadas': ordenesNoEjecutadas,
     'retroceso': retroceso,
+    'escape': escape,
+    'porEntrada': porEntrada.map((k, v) => MapEntry(k, {
+          'operaciones': v[0],
+          'aciertosPct': v[0] == 0 ? 0.0 : v[1] / v[0] * 100,
+          'mediaPct': v[0] == 0 ? 0.0 : v[2] / v[0],
+          'mediaR': v[0] == 0 ? 0.0 : v[3] / v[0],
+        })),
     'aciertosPct': ops == 0 ? 0.0 : aciertos / ops * 100,
     'factorBeneficio': sumaPer < 0 ? sumaGan / -sumaPer : null,
     'ibexPct': ibexPct,

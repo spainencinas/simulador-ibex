@@ -18,6 +18,13 @@ class Riesgo {
   static const comision = 0.001; // 0,10 % por compra y por venta
   static const deslizamiento = 0.0005; // 0,05 %
   static const comisionCambio = 0.0015; // 0,15 % al cambiar euros por dólares y al revés
+
+  // Compra al momento: un valor con orden de compra que no baja a mi precio y se va
+  // hacia arriba se compra en cuanto supera el cierre anterior en escapeMinAtr × ATR.
+  // Por encima de escapeMaxAtr × ATR ya no se persigue.
+  static const escapeMinAtr = 0.25;
+  static const escapeMaxAtr = 1.0;
+  static const escapeRetrasoAtr = 0.10; // en el repaso del histórico: lo que tardo en verlo
 }
 
 const pesosIniciales = <String, double>{
