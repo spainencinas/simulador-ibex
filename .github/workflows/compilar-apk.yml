@@ -10,12 +10,13 @@ permissions:
 
 jobs:
   apk:
-    # Los cambios marcados con [diagnostico], [datos] o [investigacion] no
+    # Los cambios marcados con [diagnostico], [datos], [titulares] o [investigacion] no
     # compilan ni publican la app
     if: >-
       github.event_name == 'workflow_dispatch' ||
       !(contains(github.event.head_commit.message, '[diagnostico]') ||
         contains(github.event.head_commit.message, '[datos]') ||
+        contains(github.event.head_commit.message, '[titulares]') ||
         contains(github.event.head_commit.message, '[investigacion]'))
     runs-on: ubuntu-latest
     steps:

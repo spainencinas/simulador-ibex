@@ -4,6 +4,7 @@ name: Investigación
 #  - "[datos]" en el mensaje del commit: baja el histórico completo y lo deja
 #    cifrado en la rama datos-output (solo se puede abrir con la clave privada
 #    de quien investiga; los datos de Yahoo no se publican).
+#  - "[titulares]": reúne titulares antiguos de las empresas (también cifrados).
 #  - "[investigacion]": mide el predictor de subidas fuertes con el histórico
 #    y deja el informe en la rama investigacion-output.
 
@@ -46,6 +47,34 @@ jobs:
           ls -la salida
           cd salida && git init -q && git checkout -q -b datos-output && git add . \
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Datos $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" datos-output
+
+  titulares:
+    if: contains(github.event.head_commit.message, '[titulares]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reunir titulares antiguos
+        shell: bash
+        run: |
+          python3 investigacion/recoger_titulares.py 2019 6600 titulares.tsv 2>&1 | tee recoger.log || true
+          wc -l titulares.tsv || true
+      - name: Cifrar y dejar en la rama datos-output
+        shell: bash
+        run: |
+          mkdir salida
+          gzip -9 titulares.tsv
+          openssl rand -hex 32 > clave.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:clave.txt -in titulares.tsv.gz -out salida/titulares.tsv.gz.enc
+          openssl pkeyutl -encrypt -pubin -inkey investigacion/publica.pem -pkeyopt rsa_padding_mode:oaep -in clave.txt -out salida/clave.enc
+          rm -f clave.txt titulares.tsv.gz
+          grep -vE "^  aviso" recoger.log | cut -c1-120 > salida/recoger.log || true
+          grep -cE "^  aviso" recoger.log > salida/avisos.txt || true
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          ls -la salida
+          cd salida && git init -q && git checkout -q -b datos-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Titulares $GITHUB_SHA" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" datos-output
 
   investigacion:
