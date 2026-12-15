@@ -5,50 +5,13 @@ import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
-import 'oportunidades.dart';
 
-/// Pestaña Mercado: el escáner (análisis y conclusiones de cada bolsa) y el
-/// ranking de todos los valores.
-class PantallaMercado extends StatefulWidget {
+/// Escáner del mercado: análisis y conclusiones de cada bolsa (una de las
+/// vistas de la pestaña Foco).
+class VistaEscaner extends StatelessWidget {
   final Almacen almacen;
   final Cartera cartera;
-  const PantallaMercado({super.key, required this.almacen, required this.cartera});
-
-  @override
-  State<PantallaMercado> createState() => _PantallaMercadoState();
-}
-
-class _PantallaMercadoState extends State<PantallaMercado> {
-  int _vista = 0;
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('Escáner'), icon: Icon(Icons.radar)),
-                ButtonSegment(value: 1, label: Text('Ranking'), icon: Icon(Icons.leaderboard)),
-              ],
-              selected: {_vista},
-              onSelectionChanged: (s) => setState(() => _vista = s.first),
-            ),
-          ),
-        ),
-        Expanded(
-          child: _vista == 0
-              ? _Escaner(almacen: widget.almacen, cartera: widget.cartera)
-              : PantallaOportunidades(almacen: widget.almacen, cartera: widget.cartera),
-        ),
-      ]);
-}
-
-class _Escaner extends StatelessWidget {
-  final Almacen almacen;
-  final Cartera cartera;
-  const _Escaner({required this.almacen, required this.cartera});
+  const VistaEscaner({super.key, required this.almacen, required this.cartera});
 
   String _cuando(DateTime d) {
     final hoy = DateTime.now();

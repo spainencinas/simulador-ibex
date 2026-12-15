@@ -14,7 +14,7 @@ import 'ui/aprendizaje.dart';
 import 'ui/configuracion.dart';
 import 'ui/historial.dart';
 import 'ui/hoy.dart';
-import 'ui/mercado.dart';
+import 'ui/foco.dart';
 import 'ui/simulaciones.dart';
 
 Future<void> main() async {
@@ -255,7 +255,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
           recargar();
         },
       ),
-      PantallaMercado(almacen: al, cartera: c),
+      PantallaFoco(almacen: al, cartera: c),
       PantallaSimulaciones(cartera: c, almacen: al),
       PantallaHistorial(cartera: c),
       PantallaAprendizaje(almacen: al, motor: _motor!, cartera: c, alCambiar: recargar),
@@ -285,10 +285,10 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
                   label: 'Hoy',
                   tooltip: 'Hoy: órdenes, operaciones y avisos'),
               NavigationDestination(
-                  icon: Icon(Icons.radar_outlined),
-                  selectedIcon: Icon(Icons.radar),
-                  label: 'Mercado',
-                  tooltip: 'Escáner del mercado con conclusiones y ranking de valores'),
+                  icon: Icon(Icons.center_focus_weak),
+                  selectedIcon: Icon(Icons.center_focus_strong),
+                  label: 'Foco',
+                  tooltip: 'Noticias que pueden mover valores, radar, escáner y ranking'),
               NavigationDestination(
                   icon: Icon(Icons.science_outlined),
                   selectedIcon: Icon(Icons.science),

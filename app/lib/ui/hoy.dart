@@ -6,6 +6,7 @@ import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
+import 'foco.dart';
 
 class PantallaHoy extends StatelessWidget {
   final Cartera cartera;
@@ -44,6 +45,7 @@ class PantallaHoy extends StatelessWidget {
           _actividad(context),
           if (!bateriaLibre) _avisoBateria(context),
           if (bateriaLibre && _fondoParado) _avisoFondoParado(context),
+          ResumenFoco(almacen: almacen, cartera: c),
           const Seccion('Órdenes de compra para la próxima sesión'),
           if (c.ordenes.isEmpty)
             const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y fijo los precios de compra.'),

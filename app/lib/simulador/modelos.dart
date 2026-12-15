@@ -24,6 +24,8 @@ class Orden {
   final Map<String, bool> condiciones;
   final List<String> motivos;
   final double tonoNoticias;
+  /// De dónde sale la orden: '' = análisis técnico, 'noticia' = foco de noticias.
+  final String origen;
 
   Orden({
     required this.simbolo,
@@ -39,6 +41,7 @@ class Orden {
     required this.condiciones,
     required this.motivos,
     this.tonoNoticias = 0,
+    this.origen = '',
   });
 
   Plan get planPrevisto => Plan(entrada, stop, objetivo);
@@ -60,6 +63,7 @@ class Orden {
         'condiciones': condiciones,
         'motivos': motivos,
         'tono': tonoNoticias,
+        if (origen.isNotEmpty) 'origen': origen,
       };
 
   static Orden fromJson(Map<String, dynamic> j) {
@@ -82,6 +86,7 @@ class Orden {
       condiciones: _cond(j['condiciones']),
       motivos: (j['motivos'] as List).cast<String>(),
       tonoNoticias: _d(j['tono'] ?? 0),
+      origen: j['origen'] as String? ?? '',
     );
   }
 }
@@ -103,6 +108,7 @@ class Posicion {
   double ultimoCambio; // dólares por euro ahora
   final bool intradia; // comprada a mitad de sesión
   final bool ruptura; // compra por subida fuerte (ruptura con volumen)
+  final String origen; // '' = análisis técnico, 'noticia' = foco de noticias
   final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
 
   Posicion({
@@ -127,6 +133,7 @@ class Posicion {
     this.ultimoCambio = 1,
     this.intradia = false,
     this.ruptura = false,
+    this.origen = '',
     this.minimoEntrada,
   });
 
@@ -161,6 +168,7 @@ class Posicion {
         'ultimoCambio': ultimoCambio,
         'intradia': intradia,
         'ruptura': ruptura,
+        if (origen.isNotEmpty) 'origen': origen,
         'minimoEntrada': minimoEntrada,
       };
 
@@ -186,6 +194,7 @@ class Posicion {
         ultimoCambio: _d(j['ultimoCambio'] ?? 1),
         intradia: (j['intradia'] as bool?) ?? false,
         ruptura: (j['ruptura'] as bool?) ?? false,
+        origen: j['origen'] as String? ?? '',
         minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
       );
 }
@@ -203,6 +212,7 @@ class Operacion {
   final String moneda;
   final bool intradia;
   final bool ruptura;
+  final String origen;
 
   Operacion({
     required this.simbolo,
@@ -225,6 +235,7 @@ class Operacion {
     this.moneda = 'EUR',
     this.intradia = false,
     this.ruptura = false,
+    this.origen = '',
   });
 
   bool get acierto => resultadoEur > 0;
@@ -254,6 +265,7 @@ class Operacion {
         'moneda': moneda,
         'intradia': intradia,
         'ruptura': ruptura,
+        if (origen.isNotEmpty) 'origen': origen,
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -277,6 +289,7 @@ class Operacion {
         moneda: (j['moneda'] as String?) ?? 'EUR',
         intradia: (j['intradia'] as bool?) ?? false,
         ruptura: (j['ruptura'] as bool?) ?? false,
+        origen: j['origen'] as String? ?? '',
       );
 }
 
@@ -377,6 +390,20 @@ class Cartera {
   /// resultado medio positivo (más de un 0,3 % por operación).
   bool rupturasProbadasEn(bool eeuu) {
     final l = operacionesRupturaEn(eeuu);
+    if (l.length < 20) return false;
+    final media = l.map((o) => o.resultadoPct).reduce((a, b) => a + b) / l.length;
+    return media > 0.3;
+  }
+
+  /// Operaciones cerradas nacidas de una noticia (en la cartera y simuladas).
+  List<Operacion> get operacionesNoticia =>
+      [...operaciones, ...operacionesSombra].where((o) => o.origen == 'noticia').toList();
+
+  /// Las compras por noticia pasan a la cartera cuando han demostrado que
+  /// funcionan en simulación: al menos 20 cerradas y resultado medio positivo
+  /// (más de un 0,3 % por operación).
+  bool get noticiasProbadas {
+    final l = operacionesNoticia;
     if (l.length < 20) return false;
     final media = l.map((o) => o.resultadoPct).reduce((a, b) => a + b) / l.length;
     return media > 0.3;

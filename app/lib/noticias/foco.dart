@@ -433,6 +433,7 @@ class Vigilancia {
     if (noticias.length > _maxNoticias) noticias.removeRange(_maxNoticias, noticias.length);
     final hoy = '${ahora.year}-${ahora.month}-${ahora.day}';
     menciones.removeWhere((_, v) => (v as Map)['dia'] != hoy);
+    final resumenPrevio = (j['resumen'] as Map?) ?? const {};
 
     al.guardarJson(archivo, {
       'ciclo': ciclo,
@@ -445,9 +446,9 @@ class Vigilancia {
       'fuentes': estadoFuentes,
       'menciones': menciones,
       'resumen': {
-        'leidas': soloSeguir ? (j['resumen'] as Map?)?['leidas'] : leidas,
-        'falladas': soloSeguir ? (j['resumen'] as Map?)?['falladas'] : falladas,
-        'titulares': (((j['resumen'] as Map?)?['titulares'] as num?) ?? 0) + titularesNuevos,
+        'leidas': soloSeguir ? resumenPrevio['leidas'] : leidas,
+        'falladas': soloSeguir ? resumenPrevio['falladas'] : falladas,
+        'titulares': ((resumenPrevio['titulares'] as num?) ?? 0) + titularesNuevos,
       },
     });
     return ResumenVigilancia(nuevas, lecciones, titularesNuevos, leidas, falladas);

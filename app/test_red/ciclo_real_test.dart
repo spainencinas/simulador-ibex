@@ -5,10 +5,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/noticias.dart';
+import 'package:simulador_ibex/analisis/prediccion.dart';
 import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/datos/horario.dart';
 import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/datos/yahoo.dart';
+import 'package:simulador_ibex/noticias/foco.dart';
 import 'package:simulador_ibex/simulador/backtest.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
 
@@ -98,6 +100,51 @@ void main() {
     final c2 = motor.cargarCartera();
     print('  posiciones ${c2.posiciones.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()} '
         '· fuera ${c2.posicionesSombra.length} · intradía ${c2.intradia}');
+
+    // Vigilante de noticias: qué ha leído y qué ha puesto en el foco
+    final foco = Vigilancia(al).leerTodo();
+    final fu = ((foco['fuentes'] as Map?) ?? const {}).cast<String, dynamic>();
+    print('NOTICIAS: ${foco['resumen']} · fuentes con respuesta '
+        '${fu.values.where((f) => (f as Map)['ok'] != null).length} de ${fu.length} · '
+        'error: ${al.leerJson('estado')?['errorNoticias']}');
+    print('  fuentes que fallan: ${fu.entries.where((e) => (e.value as Map)['ok'] == null).map((e) => '${e.key} (${(e.value as Map)['error']})').join('; ')}');
+    final enFoco = Vigilancia(al).entradas();
+    print('FOCO: ${enFoco.length} entradas (${enFoco.where((e) => e.directa).length} directas)');
+    for (final e in enFoco.where((e) => e.via != 'macro').take(14)) {
+      print('  * ${e.empresa} [${e.signo > 0 ? '+' : e.signo < 0 ? '−' : '?'} ${e.tipo}${e.ya ? ', ya movido' : ''}, '
+          '${e.via}, fuerza ${e.fuerza.toStringAsFixed(2)}, ${e.medios.length} medios] '
+          '«${e.titulares.isEmpty ? '' : e.titulares.first['t']}»');
+      print('      ${e.conclusion}');
+      if (e.simulacion.isNotEmpty) print('      SIMULADOR: ${e.simulacion}');
+    }
+    final macros = enFoco.where((e) => e.via == 'macro').map((e) => e.tipo).toSet();
+    print('  factores generales: $macros');
+    print('  compras por noticia: posiciones ${c2.posicionesSombra.where((p) => p.origen == 'noticia').map((p) => p.empresa).toList()} '
+        '· órdenes ${c2.ordenesSombra.where((o) => o.origen == 'noticia').map((o) => '${o.empresa} ${o.entrada}').toList()}');
+
+    // Radar de movimientos fuertes: entrenamiento, comprobación y avisos
+    t = DateTime.now();
+    await motor.entrenarRadarSiToca(forzar: true);
+    print('RADAR entrenado en ${DateTime.now().difference(t).inSeconds} s');
+    for (final m in Mercado.values) {
+      final mod = al.leerJson('radar_modelo_${m.name}');
+      print('RADAR ${m.name}: filas ${mod?['filas']} valores ${mod?['valores']} base sube ${(mod?['baseSube'] as num?)?.toStringAsFixed(2)} % '
+          'cae ${(mod?['baseCae'] as num?)?.toStringAsFixed(2)} % · error ${mod?['error']}');
+      print('   validación: ${(mod?['validacion'] as Map?)?.map((k, v) => MapEntry(k, v is double ? v.toStringAsFixed(3) : v))}');
+      for (final p in ((mod?['patrones'] as List?) ?? const []).take(8)) {
+        print('   patrón [${p['clase']}] ${p['texto']}: ×${(p['lift'] as num).toStringAsFixed(2)} sube, '
+            '×${(p['liftCae'] as num).toStringAsFixed(2)} cae, ${p['aFavor']}/${p['anios']} años, n ${p['n']}');
+      }
+      if (mod == null) continue;
+      final pr = predecirRadar(
+          mercado: m, modelo: mod, leer: al.leerReciente, indice: al.leerReciente(indiceDe(m)));
+      print('   predicción para después del día ${pr?['dia']}: ${pr?['analizados']} valores');
+      for (final f in ((pr?['lista'] as List?) ?? const []).take(5)) {
+        print('     ${f['empresa']}: sube ${(f['pSube'] as num).toStringAsFixed(1)} % cae ${(f['pCae'] as num).toStringAsFixed(1)} % '
+            '(normal ${(f['normalSube'] as num?)?.toStringAsFixed(1)} / ${(f['normalCae'] as num?)?.toStringAsFixed(1)}) ${f['motivos']}');
+      }
+    }
+    print('ERROR DEL RADAR: ${al.leerJson('estado')?['errorRadar']}');
 
     // Entrenamiento automático (como lo hace la app cada día)
     print('¿Entrenamiento pendiente? ${motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)}');

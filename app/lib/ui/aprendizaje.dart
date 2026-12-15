@@ -9,6 +9,7 @@ import '../simulador/backtest.dart';
 import '../simulador/modelos.dart';
 import '../simulador/motor.dart';
 import 'comun.dart';
+import 'foco.dart';
 
 /// Función de nivel superior: el cierre solo captura [args].
 Future<Map<String, dynamic>> _lanzarEntrenamiento(Map<String, dynamic> args) =>
@@ -139,6 +140,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     final r = _resultado;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       ..._diario(c),
+      ...seccionPatronesRadar(widget.almacen),
       ..._subidasFuertes(c),
       const Seccion('Cómo decido ahora'),
       Card(
@@ -209,6 +211,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       if (r != null && r['error'] != null) Vacio(r['error'] as String),
       if (r != null && r['error'] == null) ..._resultadoEntrenamiento(r),
       ..._funcionamiento(),
+      ...seccionFuentes(widget.almacen),
       const Seccion('Cartera'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -259,9 +262,11 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             ]),
             const SizedBox(height: 8),
             const Text(
-              'Aprendo solo, de tres formas: de cada operación que se cierra (de la cartera y '
-              'de las simulaciones), de si se cumplen mis previsiones de precio de compra, y '
-              'cada día, tras el cierre de Nueva York, repasando todo el histórico desde 2005 '
+              'Aprendo solo, de cinco formas: de cada operación que se cierra (de la cartera y '
+              'de las simulaciones); de si se cumplen mis previsiones de precio de compra; de lo '
+              'que hace el precio después de cada noticia (cada tipo de noticia tiene su '
+              'historial, y lo reciente pesa más); comprobando cada día los avisos del radar; y '
+              'cada noche, tras el cierre de Nueva York, repasando todo el histórico desde 2005 '
               'con los datos nuevos.',
               style: TextStyle(fontSize: 12, color: gris),
             ),
@@ -276,7 +281,12 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             shape: const Border(),
             initiallyExpanded: identical(e, c.diario.first),
             leading: Icon(
-                e['tipo'] == 'entrenamiento' ? Icons.school : Icons.lightbulb_outline,
+                switch (e['tipo']) {
+                  'entrenamiento' => Icons.school,
+                  'noticias' => Icons.newspaper,
+                  'radar' => Icons.radar,
+                  _ => Icons.lightbulb_outline,
+                },
                 color: e['tipo'] == 'entrenamiento' ? ambar : verde),
             title: Text('${e['t']}', style: const TextStyle(fontSize: 14)),
             subtitle: Text(_fechaHora(e['f'] as num?),
