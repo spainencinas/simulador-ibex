@@ -190,6 +190,31 @@ class PantallaHoy extends StatelessWidget {
     return ult == null || ahora.difference(ult).inMinutes > 120;
   }
 
+  /// ¿Está hecho el plan de compras con el último cierre de cada bolsa?
+  bool get _planAlDia {
+    final ahora = DateTime.now();
+    for (final m in Mercado.values) {
+      final ult = m == Mercado.espana ? cartera.ultimaSenal : cartera.ultimaSenalEeuu;
+      if (ult == null || ult.isBefore(ultimaSesionEsperada(m, ahora))) return false;
+    }
+    return true;
+  }
+
+  String _textoPlan() {
+    final ahora = DateTime.now();
+    String de(Mercado m) {
+      final ult = m == Mercado.espana ? cartera.ultimaSenal : cartera.ultimaSenalEeuu;
+      final nombre = m == Mercado.espana ? 'Bolsa española' : 'Nasdaq';
+      if (ult == null) return '$nombre: todavía sin analizar';
+      final falta = ult.isBefore(ultimaSesionEsperada(m, ahora));
+      return '$nombre: hecho con el cierre del ${fmtFecha(ult)}'
+          '${falta ? ' (falta el de la última sesión: lo analizo en cuanto tenga los datos)' : ''}';
+    }
+
+    return '${de(Mercado.espana)} · ${de(Mercado.eeuu)}. Tras cada cierre (17:45 y 22:15, hora '
+        'española) analizo la bolsa entera y pongo las órdenes para la sesión siguiente.';
+  }
+
   /// Qué está haciendo la app: análisis, escáner y aprendizaje.
   Widget _actividad(BuildContext context) {
     final estado = almacen.leerJson('estado');
@@ -237,6 +262,8 @@ class PantallaHoy extends StatelessWidget {
                       if (escEs != null) 'Bolsa española: ${_cuando(escEs)}',
                       if (escUs != null) 'Nasdaq: ${_cuando(escUs)}',
                     ].join(' · ')),
+          fila(Icons.event_available, 'Plan de compras', _textoPlan(),
+              color: _planAlDia ? null : ambar),
           fila(
               Icons.psychology,
               'Aprendizaje',

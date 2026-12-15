@@ -184,7 +184,7 @@ class Motor {
             (faltaAnalisis &&
                 (ultTotal == null ||
                     antesDelCierre(m, ultTotal, esperada) ||
-                    ahora.difference(ultTotal).inHours >= 3))) {
+                    ahora.difference(ultTotal).inMinutes >= 60))) {
           enteras.add(m);
         }
       }
@@ -1628,6 +1628,7 @@ class Motor {
     // Análisis técnico de todos los valores, de uno en uno (poca memoria)
     final analisis = <Map<String, dynamic>>[];
     final simbolos = valoresDe(mercado).keys.toList();
+    var conDatos = 0, conSesion = 0;
     for (var k = 0; k < simbolos.length; k++) {
       final simbolo = simbolos[k];
       if (k % 10 == 0) {
@@ -1635,8 +1636,10 @@ class Motor {
       }
       final s = al.leerReciente(simbolo);
       if (s == null) continue;
+      conDatos++;
       final i = s.indiceDe(fechaRef);
       if (i < 1) continue;
+      conSesion++;
       final ind = Indicadores.de(s);
       final cond = condicionesEn(s, ind, i,
           mercadoBajista: bajista, liquidezMin: liquidezMinimaPara(c.importePorOperacion));
@@ -1663,6 +1666,9 @@ class Motor {
       });
     }
     if (analisis.isEmpty) return;
+    // Si a muchos valores les falta todavía esa sesión (Yahoo a veces tarda en darla), no
+    // se hace el plan con los datos a medias: se vuelve a intentar en el próximo análisis.
+    if (conSesion * 10 < conDatos * 7) return;
     int porPuntos(Map<String, dynamic> a, Map<String, dynamic> b) =>
         (b['punt'] as double).compareTo(a['punt'] as double);
     analisis.sort(porPuntos);
