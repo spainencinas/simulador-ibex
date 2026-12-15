@@ -208,6 +208,8 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         final aviso = await motor.entrenarAutomatico(progreso: progreso);
         if (aviso != null) await notificar([aviso]);
       }
+      // El radar se entrena la primera vez (y luego una vez por semana)
+      await motor.entrenarRadarSiToca(progreso: progreso);
     } catch (e) {
       if (mounted && !silencioso) {
         ScaffoldMessenger.of(context).showSnackBar(

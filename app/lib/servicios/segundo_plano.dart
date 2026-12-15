@@ -57,6 +57,8 @@ void despachador() {
         final aviso = await motor.entrenarAutomatico();
         if (aviso != null) await notificar([aviso]);
       }
+      // El radar se entrena la primera vez (y luego una vez por semana)
+      await motor.entrenarRadarSiToca();
     } catch (e) {
       try {
         final estado = al?.leerJson('fondo') ?? <String, dynamic>{};

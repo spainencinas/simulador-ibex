@@ -431,6 +431,8 @@ class _FilaAviso extends StatelessWidget {
       'plan' => (Icons.event_note, ambar),
       'compra' => (Icons.shopping_cart, verde),
       'escaneo' => (Icons.radar, ambar),
+      'foco' => (Icons.center_focus_strong, ambar),
+      'radar' => (Icons.track_changes, ambar),
       'aprendizaje' => (Icons.psychology, verde),
       'venta' => (Icons.trending_up, verde),
       'stop' => (Icons.trending_down, rojo),

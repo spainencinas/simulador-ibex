@@ -30,11 +30,16 @@ Future<void> notificar(List<Aviso> avisos) async {
   await iniciarNotificaciones();
   var id = DateTime.now().millisecondsSinceEpoch ~/ 1000 % 100000;
   for (final a in avisos.take(8)) {
+    // Las noticias y el radar van por su propio canal, para poder silenciarlos
+    // en los ajustes de Android sin perder los avisos de compras y ventas
+    final noticias = a.tipo == 'foco' || a.tipo == 'radar';
     final detalles = NotificationDetails(
       android: AndroidNotificationDetails(
-        'operaciones',
-        'Operaciones del simulador',
-        channelDescription: 'Compras, ventas y stops de la cartera simulada',
+        noticias ? 'foco' : 'operaciones',
+        noticias ? 'Noticias en el foco y radar' : 'Operaciones del simulador',
+        channelDescription: noticias
+            ? 'Noticias que pueden mover un valor y radar de movimientos fuertes'
+            : 'Compras, ventas y stops de la cartera simulada',
         importance: Importance.high,
         priority: Priority.high,
         styleInformation: BigTextStyleInformation(a.texto),

@@ -1,7 +1,8 @@
-Versión 0.6.1
+Versión 0.7.0
 
-- Escáner del mercado: con la bolsa abierta revisa todos los valores (velas, patrones, volumen) y avisa de los que suben un 3 % o más, con su análisis, su conclusión y si los compraría. Está en la pestaña Mercado.
-- Aprende sola: cada día repasa el histórico y ajusta sus reglas sin pulsar nada. En Aprender hay un diario con lo que ha aprendido.
-- Compras por subida fuerte: se prueban en simulación y cada una lleva su dato histórico. Solo pasan a la cartera si la regla funciona.
-- En Hoy, un recuadro de actividad con lo último que ha hecho. Con la app abierta analiza cada 5 minutos.
-- Valores pequeños como AmRest ya entran en el análisis.
+- Nueva pestaña Foco: leo sin parar la prensa económica (Expansión, Cinco Días, Intereconomía, New York Times, CNBC y más de 40 fuentes) y los comunicados a la CNMV. Cuando una noticia puede mover un valor lo pongo en el foco: contratos y concursos, OPAs, resultados, sanciones, accidentes, cambios de recomendación...
+- También de rebote: si una empresa gana un contrato, su competidora entra en el foco (Talgo y CAF, por ejemplo); y los tipos de interés, el petróleo o los aranceles, con los valores a los que afectan.
+- Cada valor en el foco lleva la noticia, cómo está el valor (tendencia, soportes, volumen) y un plan con precio de compra, stop y objetivo fijados de antemano.
+- Aprendo de las noticias: apunto qué hace el precio después de cada una (1, 3 y 5 sesiones) y llevo la cuenta por tipo de noticia. Lo reciente pesa más.
+- Radar de movimientos fuertes: tras cada cierre, los valores con más papeletas de moverse un 3 % o más al día siguiente, con la probabilidad de subida y de caída, y la cuenta de sus aciertos.
+- El escáner y el ranking están ahora dentro de Foco.
