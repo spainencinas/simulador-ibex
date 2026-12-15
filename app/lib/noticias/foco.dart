@@ -669,7 +669,9 @@ class Vigilancia {
       t.write('Si lo tienes, vigila el stop'
           '${est.soporte == null ? '.' : ': el soporte está en ${_precio(est.soporte!, moneda)} y, si lo pierde, la caída puede acelerarse.'}');
     } else {
-      t.write('Pendiente de resolverse: hay que vigilarlo de cerca. ');
+      t.write(e.tipo.startsWith('contrato_pendiente')
+          ? 'Pendiente de resolverse: hay que vigilarlo de cerca. '
+          : 'No está claro si le beneficia o le perjudica: hay que vigilar cómo reacciona el precio. ');
       if (atr != null && atr > 0) {
         t.write('Si sale a su favor, la referencia para comprar sería ${_precio(est.precio, moneda)} '
             'con stop en ${_precio(math.max(est.precio - Riesgo.multiplicadorAtrStop * atr, 0.0), moneda)}'

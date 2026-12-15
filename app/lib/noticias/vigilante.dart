@@ -227,6 +227,14 @@ const _deSector = {
   'legal_favorable', 'laboral', 'insolvencia',
 };
 const _deContrato = {'contrato_ganado', 'contrato_pendiente', 'contrato_perdido'};
+// Palabra justo antes del nombre que indica que no se habla de la empresa
+const _anulaAntes = {'ex', 'former', 'exjefe', 'exconsejero', 'exdirectivo', 'expresidente', 'exceo'};
+// La empresa que va detrás de "por"/"by" es quien hace la acción, no quien la recibe
+const _agente = {'por', 'by'};
+// Distancia máxima (en palabras) entre la empresa y la frase, según la clase de regla
+const _alcance = {'sujeto': 8, 'objeto': 4, 'libre': 5};
+// Un veto ("prohíbe", "bloquea"...) manda sobre estas operaciones del mismo titular
+const _vetables = {'opa', 'compra_empresa', 'negocio'};
 const _ordenVia = {'empresa': 3, 'rival': 2, 'sector': 1, 'macro': 0};
 
 List<PatronTexto> _patrones(dynamic lista) =>
@@ -397,6 +405,8 @@ class Vigilante {
     final out = <(String, int, int)>[];
     for (final i in idx) {
       final h = halladas[i];
+      // "ex-Google", "former Apple...": no es noticia de la empresa
+      if (h.$2 > 0 && _anulaAntes.contains(minus[h.$2 - 1])) continue;
       if (_excluye[h.$1]!.any((p) => p.aparece(mc, nc))) continue;
       if (!h.$4 && !economica && !_contexto[h.$1]!.any((p) => p.aparece(mc, nc))) continue;
       out.add((h.$1, h.$2, h.$3));
@@ -469,6 +479,13 @@ class Vigilante {
       perd.addAll(p.buscar(may, minus));
     }
     final hayContrato = fr.any((f) => _deContrato.contains(f.regla.tipo));
+    _Regla? veto;
+    for (final x in fr) {
+      if (x.regla.tipo == 'regulatorio_negativo') {
+        veto = x.regla;
+        break;
+      }
+    }
     final out = <String, Hecho>{};
 
     void poner(String simbolo, String tipo, String nombre, int signo, String via, double fuerza,
@@ -497,7 +514,14 @@ class Vigilante {
           if (x.ini < f && !unico) continue;
           d = x.ini >= f ? x.ini - f : i - x.fin;
         } else if (r.clase == 'objeto') {
-          if (x.fin <= i) {
+          if (x.fin <= i && i > 0 && _agente.contains(minus[i - 1])) {
+            // "la compra de X por Telefónica": Telefónica es quien compra
+            if (r.tipoAntes == null) continue;
+            d = i - x.fin;
+            tipo = r.tipoAntes!;
+            nombre = r.nombreAntes!;
+            signo = r.signoAntes;
+          } else if (x.fin <= i) {
             d = i - x.fin;
           } else if (x.ini >= f && r.tipoAntes != null) {
             // La empresa va antes de la frase: es quien compra, no la comprada
@@ -512,7 +536,9 @@ class Vigilante {
           d = x.ini >= f ? x.ini - f : (x.fin <= i ? i - x.fin : 0);
         }
         if (d < 0) d = 0;
-        if (d > 12) continue;
+        // "EMPRESA: texto..." (comunicados, titulares con dos puntos): toda la frase habla de ella
+        final encabeza = unico && i == 0 && r.clase != 'objeto';
+        if (d > (encabeza ? 40 : _alcance[r.clase]!)) continue;
         final cand = _Candidato(d, tipo, nombre, signo, r.peso);
         if (r.ya) {
           if (cand.mejorQue(mejorYa)) mejorYa = cand;
@@ -530,6 +556,9 @@ class Vigilante {
           mejorYa.d < mejor.d) {
         // El precio ya dice lo contrario que la regla y está más cerca: manda el precio
         mejor = _Candidato(mejor.d, mejor.tipo, mejor.nombre, mejorYa.signo, mejor.peso);
+      }
+      if (mejor != null && veto != null && _vetables.contains(mejor.tipo)) {
+        mejor = _Candidato(mejor.d, veto.tipo, veto.nombre, -1, veto.peso);
       }
       if (esPerdedor && (hayContrato || mejor != null)) {
         if (hayContrato) {

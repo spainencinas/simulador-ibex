@@ -269,11 +269,11 @@
 },
 {
 "simbolo": "GRF.MC",
-"tipo": "negocio",
-"nombre": "Acuerdo, inversión o lanzamiento",
-"signo": 1,
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
 "via": "empresa",
-"fuerza": 0.4,
+"fuerza": 0.2,
 "ya": false,
 "de": ""
 }
@@ -1930,6 +1930,214 @@
 "via": "empresa",
 "fuerza": 0.9,
 "ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "La autoridad de competencia británica prohíbe la compra de Netomnia por Telefónica",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Los vuelos extra por el accidente de Urda suman 300.000 pasajeros a la red de Aena en noviembre",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "SpaceX Faces Fresh Competition as Ex-Google CEO Eric Schmidt Lands Massive Amazon Rocket Deal",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AMZN",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SPCX",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "SWI Compute Selects GIGABYTE as Primary OEM for Its NVIDIA-Accelerated AI Cloud in Europe",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona pasa a la final para hacerse con la ampliación del tren ligero de Sídney",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "TELEFONICA, S.A.: Otra información relevante. Telefónica ha resultado adjudicataria provisional de derechos de emisión en exclusiva de la Segunda División.",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Microsoft Outage Affects Cloud Services, a Month After Major Disruption",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Nvidia halts China shipments of AI chips that comply with U.S. export rules, sources say",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El Gobierno navarro elige a Federico Conchillo como vocal en Azkoyen en plena opa de Jainaga",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AZK.MC",
+"tipo": "opa",
+"nombre": "OPA o compra de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Bruselas bloquea la fusión de Iberia y Air Europa",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IAG.MC",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "El exconsejero delegado de Indra ficha por una tecnológica alemana",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IDR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
 "de": ""
 }
 ]

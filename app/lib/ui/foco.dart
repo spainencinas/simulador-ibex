@@ -29,7 +29,7 @@ String _cuando(DateTime d) {
 Color _colorSigno(int s) => s > 0 ? verde : (s < 0 ? rojo : ambar);
 IconData _iconoSigno(int s) =>
     s > 0 ? Icons.arrow_upward : (s < 0 ? Icons.arrow_downward : Icons.hourglass_empty);
-String _textoSigno(int s) => s > 0 ? 'Le beneficia' : (s < 0 ? 'Le perjudica' : 'Pendiente');
+String _textoSigno(int s) => s > 0 ? 'Le beneficia' : (s < 0 ? 'Le perjudica' : 'A vigilar');
 
 Future<void> _abrir(String enlace) async {
   if (enlace.isEmpty) return;
@@ -148,7 +148,7 @@ class _VistaNoticiasState extends State<VistaNoticias> {
             (null, 'Todo'),
             (1, 'Beneficia'),
             (-1, 'Perjudica'),
-            (0, 'Pendiente'),
+            (0, 'A vigilar'),
           ])
             ChoiceChip(
               label: Text(texto, style: const TextStyle(fontSize: 12)),
