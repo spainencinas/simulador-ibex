@@ -326,6 +326,7 @@ class Vigilancia {
     void Function(String mensaje)? progreso,
     List<Fuente>? lista,
     bool soloSeguir = false,
+    List<Titular>? titularesDePrueba,
   }) async {
     final j = leerTodo();
     final ciclo = ((j['ciclo'] as num?) ?? 0).toInt() + 1;
@@ -342,7 +343,16 @@ class Vigilancia {
     var leidas = 0, falladas = 0, titularesNuevos = 0;
     final nuevas = <EntradaFoco>[];
 
-    if (!soloSeguir) {
+    if (titularesDePrueba != null) {
+      // (para las pruebas: titulares dados a mano, sin leer ninguna fuente)
+      for (final t in titularesDePrueba) {
+        final h = huella(t.titulo);
+        if (vistos.containsKey(h)) continue;
+        vistos[h] = ahora.millisecondsSinceEpoch;
+        titularesNuevos++;
+        _procesar(t, ahora, entradas, nuevas, noticias, menciones);
+      }
+    } else if (!soloSeguir) {
       final tocan = [
         for (final f in lista ?? fuentes)
           if (primeraVez || ciclo % f.cada == 0) f
