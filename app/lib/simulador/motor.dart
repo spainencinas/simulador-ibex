@@ -27,6 +27,7 @@ import '../datos/serie.dart';
 import '../datos/valores.dart';
 import '../datos/yahoo.dart';
 import '../noticias/foco.dart';
+import '../noticias/fuentes.dart' show Titular;
 import 'aprendizaje.dart';
 import 'backtest.dart';
 import 'modelos.dart';
@@ -966,8 +967,19 @@ class Motor {
   // 3 bis) Vigilante de noticias: lee la prensa, pone en el foco los valores
   //        afectados y simula compras con las noticias favorables
   // -------------------------------------------------------------------------
+  /// (Para las pruebas.) El paso de noticias con titulares dados a mano y sin
+  /// usar la red. Devuelve los avisos que genera.
+  Future<List<Aviso>> probarNoticias(Cartera c, DateTime ahora, List<Titular> titulares,
+      {Map<String, Serie> series = const {}}) async {
+    final nuevos = <Aviso>[];
+    await _vigilar(c, series, <String, dynamic>{}, ahora, nuevos, null,
+        titularesDePrueba: titulares);
+    return nuevos;
+  }
+
   Future<void> _vigilar(Cartera c, Map<String, Serie> series, Map<String, dynamic> estado,
-      DateTime ahora, List<Aviso> nuevos, Progreso? progreso) async {
+      DateTime ahora, List<Aviso> nuevos, Progreso? progreso,
+      {List<Titular>? titularesDePrueba}) async {
     final vig = Vigilancia(al);
     final ultima = (vig.leerTodo()['lectura'] as num?)?.toInt();
     // Las noticias se leen como mucho cada 9 minutos; el seguimiento, siempre
@@ -977,10 +989,11 @@ class Motor {
     try {
       r = await vig.ciclo(
           ahora: ahora,
-          soloSeguir: reciente,
+          soloSeguir: reciente && titularesDePrueba == null,
           progreso: progreso,
+          titularesDePrueba: titularesDePrueba,
           refrescar: (simbolos) async {
-            await actualizarDatos(simbolos, maxCompletas: 5);
+            if (titularesDePrueba == null) await actualizarDatos(simbolos, maxCompletas: 5);
           });
       estado.remove('errorNoticias');
     } catch (e) {
