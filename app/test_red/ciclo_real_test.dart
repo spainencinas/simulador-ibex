@@ -110,15 +110,31 @@ void main() {
     print('  fuentes que fallan: ${fu.entries.where((e) => (e.value as Map)['ok'] == null).map((e) => '${e.key} (${(e.value as Map)['error']})').join('; ')}');
     final enFoco = Vigilancia(al).entradas();
     print('FOCO: ${enFoco.length} entradas (${enFoco.where((e) => e.directa).length} directas)');
+    String ficha(EntradaFoco e) =>
+        '${e.empresa} [${e.signo > 0 ? '+' : e.signo < 0 ? '−' : '?'} ${e.tipo}${e.ya ? ', ya movido' : ''}'
+        '${e.posible ? ', SIN CONFIRMAR' : ''}, ${e.via}, fuerza ${e.fuerza.toStringAsFixed(2)}, '
+        '${e.medios.length} medios] «${e.titulares.isEmpty ? '' : e.titulares.first['t']}»';
     for (final e in enFoco.where((e) => e.via != 'macro').take(14)) {
-      print('  * ${e.empresa} [${e.signo > 0 ? '+' : e.signo < 0 ? '−' : '?'} ${e.tipo}${e.ya ? ', ya movido' : ''}, '
-          '${e.via}, fuerza ${e.fuerza.toStringAsFixed(2)}, ${e.medios.length} medios] '
-          '«${e.titulares.isEmpty ? '' : e.titulares.first['t']}»');
+      print('  * ${ficha(e)}');
       print('      ${e.conclusion}');
       if (e.simulacion.isNotEmpty) print('      SIMULADOR: ${e.simulacion}');
     }
-    final macros = enFoco.where((e) => e.via == 'macro').map((e) => e.tipo).toSet();
-    print('  factores generales: $macros');
+    // Para revisar a mano lo que más se ha afinado: recomendaciones, lo no confirmado,
+    // lo que ha decidido el simulador y los factores generales con su titular
+    print('  recomendaciones, hechos sin confirmar y decisiones del simulador:');
+    for (final e in enFoco.where((e) =>
+        e.via == 'empresa' &&
+        (e.tipo.startsWith('recomendacion') || e.posible || e.simulacion.isNotEmpty))) {
+      print('    - ${ficha(e)}${e.simulacion.isEmpty ? '' : '\n        SIMULADOR: ${e.simulacion}'}');
+    }
+    final macros = <String, EntradaFoco>{};
+    for (final e in enFoco.where((e) => e.via == 'macro')) {
+      macros.putIfAbsent(e.tipo, () => e);
+    }
+    print('  factores generales: ${macros.keys.toSet()}');
+    for (final e in macros.values) {
+      print('    - ${e.tipo}: «${e.titulares.isEmpty ? '' : e.titulares.first['t']}»');
+    }
     print('  compras por noticia: posiciones ${c2.posicionesSombra.where((p) => p.origen == 'noticia').map((p) => p.empresa).toList()} '
         '· órdenes ${c2.ordenesSombra.where((o) => o.origen == 'noticia').map((o) => '${o.empresa} ${o.entrada}').toList()}');
 

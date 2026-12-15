@@ -75,7 +75,17 @@ jobs:
         run: |
           mkdir salida
           cp build.log salida/ || true
-          cp prueba_real.log salida/ 2>/dev/null || true
+          # El registro de la prueba real lleva titulares de prensa: se publica cifrado
+          # con investigacion/publica.pem y, en claro, solo si la prueba pasó o no
+          if [ -f prueba_real.log ]; then
+            openssl rand -hex 32 > clave.txt
+            gzip -9 -c prueba_real.log > prueba_real.log.gz
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:clave.txt -in prueba_real.log.gz -out salida/prueba_real.log.gz.enc
+            openssl pkeyutl -encrypt -pubin -inkey investigacion/publica.pem -pkeyopt rsa_padding_mode:oaep -in clave.txt -out salida/prueba_real.clave.enc
+            rm -f clave.txt prueba_real.log.gz
+            grep -oE "All tests passed!|Some tests failed\\." prueba_real.log | tail -1 > salida/prueba_real.txt || true
+            wc -l < prueba_real.log >> salida/prueba_real.txt
+          fi
           APK=app/build/app/outputs/flutter-apk/app-release.apk
           if [ -f "$APK" ]; then cp "$APK" salida/simulador-ibex.apk; fi
           printf "estado=%s\ncommit=%s\n" "${{ steps.compilar.outputs.status }}" "$GITHUB_SHA" > salida/estado.txt

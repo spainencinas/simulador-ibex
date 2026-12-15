@@ -73,6 +73,10 @@ Los titulares y los precios no están en el repositorio. Un commit con
 
 ## Trabajos de GitHub
 
+- `[prueba]`: además de compilar y publicar la app, hace un ciclo completo con
+  precios y noticias reales. Su registro lleva titulares de prensa, así que se
+  deja cifrado con `publica.pem` en la rama `build-output`; en claro solo queda
+  si la prueba pasó.
 - `[analizar]`: revisa el código y pasa las pruebas, sin compilar la app.
 - `[investigacion] prueba=nombre`: ejecuta `app/test_red/nombre_test.dart` y
   deja el informe en la rama `investigacion-output`.
