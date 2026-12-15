@@ -20,9 +20,10 @@ class Riesgo {
   static const comisionCambio = 0.0015; // 0,15 % al cambiar euros por dólares y al revés
 
   // Compra al momento: un valor con orden de compra que no baja a mi precio y se va
-  // hacia arriba se compra en cuanto supera el cierre anterior en escapeMinAtr × ATR.
-  // Por encima de escapeMaxAtr × ATR ya no se persigue.
-  static const escapeMinAtr = 0.25;
+  // hacia arriba se compra en cuanto supera el cierre anterior en escapeMinAtr × ATR
+  // (media subida normal de un día). Por encima de escapeMaxAtr × ATR ya no se
+  // persigue: en el histórico, cada décima de ATR que se llega tarde cuesta un 0,2 %.
+  static const escapeMinAtr = 0.5;
   static const escapeMaxAtr = 1.0;
   static const escapeRetrasoAtr = 0.10; // en el repaso del histórico: lo que tardo en verlo
 }

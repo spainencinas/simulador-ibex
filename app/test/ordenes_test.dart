@@ -2,6 +2,7 @@
 // sesión entera. Si el análisis llega con la sesión ya empezada, la orden vale desde
 // ese momento (no se deja para el día siguiente) y solo cuentan los precios vistos
 // desde entonces.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -71,7 +72,12 @@ void main() {
         minimoVisto: minimoVisto,
       );
 
-  Cartera cartera() => Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
+  // (La compra al momento se prueba aparte, al final: aquí va desactivada)
+  Cartera cartera({bool alMomento = false}) => Cartera(
+      capitalInicial: 10000,
+      importePorOperacion: 2000,
+      maxOperaciones: 5,
+      compraAlMomento: alMomento);
 
   setUp(() {
     al = Almacen(Directory.systemTemp.createTempSync('ordenes').path);
@@ -224,5 +230,89 @@ void main() {
     expect(o.validaDesde, DateTime(2026, 12, 16));
     expect(o.minimoVisto, isNull);
     expect(avisos.firstWhere((a) => a.tipo == 'plan').titulo, startsWith('Orden de compra para mañana'));
+  });
+
+  group('compra al momento', () {
+    // Orden puesta la víspera: cierre 10,05, compra prevista a 10,00, ATR 0,15.
+    // Se compra al momento entre 10,125 (cierre + medio ATR) y 10,20 (cierre + un ATR).
+    void sesion({required double maximo, required double ultimo}) {
+      final s = serie('SAN.MC', lunes, 320, 10.05);
+      s.velas.add(Vela(martes, 10.06, maximo, 10.04, ultimo, 250000));
+      al.guardarSerie(s);
+    }
+
+    test('si no baja a mi precio y se va hacia arriba, lo compra al precio que hay', () async {
+      sesion(maximo: 10.16, ultimo: 10.15);
+      final c = cartera(alMomento: true)..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      final avisos = await motor.probarOrdenes(c, madrid(11));
+      expect(c.ordenes, isEmpty);
+      final p = c.posiciones.single;
+      expect(p.origen, 'escape');
+      expect(p.intradia, isTrue);
+      expect(p.entrada, closeTo(10.155, 0.006)); // el precio del momento, con deslizamiento
+      expect(p.stopInicial, closeTo(p.entrada - 0.30, 0.006)); // dos ATR por debajo
+      expect(p.objetivo, closeTo(p.entrada + 0.60, 0.011));
+      expect(p.minimoEntrada, 10.04);
+      expect(p.motivos.first, contains('comprada al momento'));
+      expect(avisos.single.titulo, 'Compra al momento: Banco Santander');
+      expect(c.caja, lessThan(10000));
+      // La orden prevista no se cumplió: aprende a poner el precio algo más cerca
+      expect(c.ordenesNoEjecutadas, 1);
+      expect(c.retroceso, lessThan(0.25));
+    });
+
+    test('si sube poco, espera; si cuando lo ve ya ha subido demasiado, no lo persigue', () async {
+      // +0,5 %: todavía no se ha escapado
+      sesion(maximo: 10.11, ultimo: 10.10);
+      var c = cartera(alMomento: true)..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      await motor.probarOrdenes(c, madrid(11));
+      expect(c.posiciones, isEmpty);
+      expect(c.ordenes, hasLength(1));
+      // Está en 10,40 (más de un ATR sobre el cierre): tarde
+      sesion(maximo: 10.42, ultimo: 10.40);
+      c = cartera(alMomento: true)..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      await motor.probarOrdenes(c, madrid(11));
+      expect(c.posiciones, isEmpty);
+      expect(c.ordenes, hasLength(1));
+      // Ha vuelto a 10,15, pero hoy ya llegó a 10,42: tampoco
+      sesion(maximo: 10.42, ultimo: 10.15);
+      await motor.probarOrdenes(c, madrid(11, 30));
+      expect(c.posiciones, isEmpty);
+      expect(c.ordenes, hasLength(1));
+    });
+
+    test('no compra al momento fuera de la franja ni si está desactivado', () async {
+      sesion(maximo: 10.16, ultimo: 10.15);
+      // 9:10: la sesión acaba de abrir (los precios llegan con retraso)
+      var c = cartera(alMomento: true)..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      await motor.probarOrdenes(c, madrid(9, 10));
+      expect(c.posiciones, isEmpty);
+      // Desactivado en Configuración
+      c = cartera()..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      await motor.probarOrdenes(c, madrid(11));
+      expect(c.posiciones, isEmpty);
+      expect(c.ordenes, hasLength(1));
+    });
+
+    test('si antes ha bajado a mi precio, manda la orden prevista', () async {
+      // Bajó a 9,98 (orden cumplida a 10,00) y luego subió a 10,15
+      final s = serie('SAN.MC', lunes, 320, 10.05);
+      s.velas.add(Vela(martes, 10.06, 10.16, 9.98, 10.15, 250000));
+      al.guardarSerie(s);
+      final c = cartera(alMomento: true)..ordenes.add(orden(creada: madrid(18, 0, 14)));
+      await motor.probarOrdenes(c, madrid(11));
+      final p = c.posiciones.single;
+      expect(p.entrada, 10.0);
+      expect(p.origen, '');
+    });
+
+    test('la preferencia se guarda con la cartera', () {
+      Cartera releer(Map<String, dynamic> j) =>
+          Cartera.fromJson(jsonDecode(jsonEncode(j)) as Map<String, dynamic>);
+      expect(releer(cartera().toJson()).compraAlMomento, isFalse);
+      expect(releer(cartera(alMomento: true).toJson()).compraAlMomento, isTrue);
+      // Una cartera guardada por una versión anterior: activada
+      expect(releer(cartera().toJson()..remove('alMomento')).compraAlMomento, isTrue);
+    });
   });
 }

@@ -19,6 +19,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
   late final TextEditingController _capital;
   late final TextEditingController _importe;
   late int _maxOps;
+  late bool _alMomento;
   String? _error;
 
   @override
@@ -28,6 +29,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
     _capital = TextEditingController(text: c.capitalInicial.toStringAsFixed(0));
     _importe = TextEditingController(text: c.importePorOperacion.toStringAsFixed(0));
     _maxOps = c.maxOperaciones;
+    _alMomento = c.compraAlMomento;
   }
 
   @override
@@ -65,11 +67,14 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
         setState(() => _error = error);
         return;
       }
+      c.compraAlMomento = _alMomento;
       c.avisar(
           'info',
           'Configuración cambiada',
           'Capital: ${euros(capital)}${antes != capital ? ' (antes ${euros(antes)})' : ''}. '
-              'Hasta $_maxOps operaciones a la vez, de ${euros(importe)} cada una.');
+              'Hasta $_maxOps operaciones a la vez, de ${euros(importe)} cada una. '
+              'Compra al momento si un valor con orden se escapa hacia arriba: '
+              '${_alMomento ? 'sí' : 'no'}.');
       widget.motor.guardarCartera(c);
     } finally {
       al.soltarBloqueo();
@@ -146,6 +151,18 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
         const Text(
           'Si cambias el capital con operaciones abiertas, se mantienen: solo cambia la liquidez disponible.',
           style: TextStyle(color: gris, fontSize: 12),
+        ),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _alMomento,
+          onChanged: (v) => setState(() => _alMomento = v),
+          title: const Text('Comprar al momento si se escapa'),
+          subtitle: const Text(
+              'Si un valor con orden de compra no baja a mi precio y se va hacia arriba, lo compro '
+              'al precio que haya en ese momento en vez de dejarlo pasar. Sale más caro que la '
+              'orden prevista; en Aprendizaje verás cómo van unas compras y otras.',
+              style: TextStyle(fontSize: 12)),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),

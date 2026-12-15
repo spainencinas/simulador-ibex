@@ -38,6 +38,11 @@ typedef Progreso = void Function(String mensaje);
 Future<Map<String, dynamic>> ejecutarEntrenamiento(Map<String, dynamic> args) =>
     Isolate.run(() => entrenarConHistorico(args));
 
+/// Mide en el histórico, en un hilo aparte, las dos formas de entrar: en el precio
+/// previsto o al momento, cuando el valor se escapa hacia arriba.
+Future<Map<String, dynamic>> ejecutarMedicionEntradas(Map<String, dynamic> args) =>
+    Isolate.run(() => medirEntradas(args));
+
 /// Ejecuta la prueba histórica de las compras por subida fuerte en un hilo aparte.
 Future<Map<String, dynamic>> ejecutarPruebaSubidas(Map<String, dynamic> args) =>
     Isolate.run(() => probarSubidasFuertes(args));
@@ -274,6 +279,11 @@ class Motor {
         }
         _ejecutarOrdenes(c, series, ahora, nuevos);
         _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
+      }
+      // Y los valores con orden que no bajan a mi precio y se van hacia arriba: al momento
+      for (final m in Mercado.values) {
+        _comprasAlMomento(m, c, series, ahora, nuevos);
+        _comprasAlMomento(m, c, series, ahora, nuevos, sombra: true);
       }
       c.ultimaActualizacion = ahora;
       guardarCartera(c);
@@ -555,6 +565,109 @@ class Motor {
               '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
               'Stop loss en ${fmtPrecio(o.stop, moneda)} y objetivo de venta en '
               '${fmtPrecio(o.objetivo, moneda)}, los fijados ${tardia ? 'entonces' : 'la víspera'}.');
+    }
+    if (sombra) {
+      c.ordenesSombra = quedan;
+    } else {
+      c.ordenes = quedan;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 1 bis) Compra al momento: un valor con orden de compra que no baja a mi
+  //        precio y se va hacia arriba se compra al precio que hay, sin esperar.
+  //        Tiene que haber subido de verdad (media subida normal de un día sobre
+  //        el cierre anterior) y no tanto como para llegar tarde.
+  // -------------------------------------------------------------------------
+  void _comprasAlMomento(Mercado m, Cartera c, Map<String, Serie> series, DateTime ahora,
+      List<Aviso> nuevos, {bool sombra = false}) {
+    if (!c.compraAlMomento || !franjaIntradia(m, ahora)) return;
+    final h = horaMercado(m, ahora);
+    final hoy = DateTime(h.year, h.month, h.day);
+    final usd = m == Mercado.eeuu;
+    final quedan = <Orden>[];
+    for (final o in sombra ? c.ordenesSombra : c.ordenes) {
+      quedan.add(o);
+      if (mercadoDeSimbolo(o.simbolo) != m || o.origen == 'noticia') continue;
+      final s = series[o.simbolo] ?? al.leerReciente(o.simbolo);
+      if (s == null || s.velas.length < 2) continue;
+      final v = s.velas.last;
+      // Solo en la sesión en la que vale la orden, y con precios de hoy
+      if (v.fecha != hoy || hoy.isBefore(o.validaDesde)) continue;
+      if (!s.velas[s.velas.length - 2].fecha.isBefore(o.validaDesde)) continue;
+      final precio = v.cierre;
+      final disparo = o.precioReferencia + Riesgo.escapeMinAtr * o.atr;
+      final tope = o.precioReferencia + Riesgo.escapeMaxAtr * o.atr;
+      if (precio < disparo) continue; // no se ha escapado
+      if (precio > tope || v.maximo > tope) continue; // ya es tarde: no se persigue
+      final entrada = redondearPrecio(precio * (1 + Riesgo.deslizamiento), usd: usd);
+      final stop = redondearPrecio(entrada - Riesgo.multiplicadorAtrStop * o.atr, usd: usd);
+      if (stop <= 0) continue;
+      final objetivo = redondearPrecio(
+          entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop),
+          usd: usd);
+      final cambio = usd ? c.cambioUsd : 1.0;
+      if (cambio <= 0) continue;
+      final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
+      final disponible =
+          sombra ? c.importePorOperacion : math.min(c.importePorOperacion, c.caja);
+      final acciones = (disponible * cambio / (entrada * (1 + comisionCompra))).floor();
+      if (acciones <= 0) continue;
+      final coste = acciones * entrada * (1 + comisionCompra) / cambio;
+      final moneda = monedaDe(o.simbolo);
+      final subida = (precio / o.precioReferencia - 1) * 100;
+      final posicion = Posicion(
+        simbolo: o.simbolo,
+        empresa: o.empresa,
+        fechaSenal: o.fechaSenal,
+        fechaEntrada: hoy,
+        entrada: entrada,
+        stopInicial: stop,
+        objetivo: objetivo,
+        coste: coste,
+        puntuacion: o.puntuacion,
+        acciones: acciones,
+        condiciones: o.condiciones,
+        motivos: [
+          '+ No ha bajado a mi precio (${fmtPrecio(o.entrada, moneda)}) y se va hacia arriba '
+              '(+${pct(subida)}): comprada al momento',
+          ...o.motivos,
+        ],
+        stop: stop,
+        ultimoPrecio: precio,
+        moneda: usd ? 'USD' : 'EUR',
+        cambioEntrada: cambio,
+        ultimoCambio: cambio,
+        intradia: true,
+        origen: 'escape',
+        minimoEntrada: v.minimo,
+      );
+      quedan.removeLast();
+      // La orden limitada no se ha cumplido: el precio previsto quedaba demasiado abajo
+      final creada = o.creada;
+      final tardia = creada != null && puestaConLaSesionEmpezada(m, creada, hoy);
+      if (!tardia) c.retroceso = Aprendizaje.ajustarRetroceso(c.retroceso, ejecutada: false);
+      if (sombra) {
+        if (!tardia) c.sombraNoEjecutadas++;
+        c.posicionesSombra.add(posicion);
+        continue;
+      }
+      if (!tardia) c.ordenesNoEjecutadas++;
+      c.caja -= coste;
+      c.posiciones.add(posicion);
+      _avisar(
+          c,
+          nuevos,
+          'compra',
+          'Compra al momento: ${o.empresa}',
+          'No ha bajado a mi precio (${fmtPrecio(o.entrada, moneda)}) y se va hacia arriba: está '
+              'en ${fmtPrecio(precio, moneda)}, un ${pct(subida)} por encima del último cierre. '
+              'He comprado $acciones acciones al precio del momento, '
+              '${fmtPrecio(entrada, moneda)} (${euros(coste)} en total'
+              '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
+              'Stop loss ${fmtPrecio(stop, moneda)} (−${pct((entrada - stop) / entrada * 100)}). '
+              'Objetivo ${fmtPrecio(objetivo, moneda)} '
+              '(+${pct((objetivo - entrada) / entrada * 100)}).');
     }
     if (sombra) {
       c.ordenesSombra = quedan;
@@ -1117,6 +1230,10 @@ class Motor {
       cargar();
       _ejecutarOrdenes(c, series, ahora, nuevos);
       _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
+    }
+    for (final m in Mercado.values) {
+      _comprasAlMomento(m, c, series, ahora, nuevos);
+      _comprasAlMomento(m, c, series, ahora, nuevos, sombra: true);
     }
     return nuevos;
   }
@@ -1939,6 +2056,7 @@ class Motor {
       'capital': c0.capitalInicial,
       'importe': c0.importePorOperacion,
       'maxOps': c0.maxOperaciones,
+      'escape': c0.compraAlMomento,
     };
     final resultados = <String, Map<String, dynamic>>{};
     for (final m in ['espana', 'eeuu']) {
@@ -1959,10 +2077,29 @@ class Motor {
         if (r['error'] == null) subidas[m] = r;
       } catch (_) {}
     }
+    // Y, señal a señal, cómo salen las compras en el precio previsto y las hechas al
+    // momento cuando el valor se escapa hacia arriba
+    final entradas = <String, Map<String, dynamic>>{};
+    for (final m in ['espana', 'eeuu']) {
+      progreso?.call('Comprobando en el histórico las compras al momento...');
+      try {
+        final r = await ejecutarMedicionEntradas({
+          'ruta': al.ruta,
+          'anioDesde': 2005,
+          'importe': c0.importePorOperacion,
+          'mercado': m,
+          'umbral': c0.umbral,
+          'retroceso': c0.retroceso,
+          'pesos': c0.pesos,
+        });
+        if (r['error'] == null) entradas[m] = r;
+      } catch (_) {}
+    }
     al.guardarJson('entrenamiento_auto', {
       'fecha': DateTime.now().millisecondsSinceEpoch,
       'resultados': resultados,
       'subidasFuertes': subidas,
+      'entradas': entradas,
     });
 
     // Se combinan las dos bolsas, cada una según su número de operaciones
@@ -2030,6 +2167,24 @@ class Motor {
             '${r['operaciones']} operaciones)';
       }
 
+      String lineaEntradas(String m) {
+        final lista = (entradas[m]?['variantes'] as List?) ?? const [];
+        final v = lista.isEmpty ? null : lista.first as Map?;
+        final momento = v?['alMomento'] as Map?;
+        final precio = v?['limite'] as Map?;
+        if (momento == null || precio == null || ((momento['casos'] as num?) ?? 0) == 0) return '';
+        String media(Map e) {
+          final x = (e['mediaPct'] as num).toDouble();
+          return '${x >= 0 ? '+' : ''}${numero(x, 2)} %';
+        }
+
+        return '${m == 'espana' ? 'bolsa española' : 'Nasdaq'}: en el precio previsto '
+            '${media(precio)} de media por operación (${precio['casos']} casos) y al momento '
+            '${media(momento)} (${momento['casos']} casos)';
+      }
+
+      final lineasEntradas =
+          [lineaEntradas('espana'), lineaEntradas('eeuu')].where((l) => l.isNotEmpty).toList();
       final lineasSubidas =
           [lineaSubidas('espana'), lineaSubidas('eeuu')].where((l) => l.isNotEmpty).toList();
       final cambios = Aprendizaje.cambiosDePesos(antes, c.pesos, minimo: 0.01);
@@ -2040,6 +2195,8 @@ class Motor {
         'Umbral de compra: ${numero(umbralAntes, 2)} → ${numero(c.umbral, 2)}. '
             'Precio de compra: cierre − ${numero(c.retroceso, 2)} × ATR.',
         'Resultado de estas reglas en ese periodo. ${linea('espana')} ${linea('eeuu')}'.trim(),
+        if (lineasEntradas.isNotEmpty)
+          'Las dos formas de entrar, señal a señal desde 2005. ${lineasEntradas.join('. ')}.',
         if (lineasSubidas.isNotEmpty)
           'Comprar las subidas fuertes (3 % o más con volumen) en ese periodo: '
               '${lineasSubidas.join('; ')}.',

@@ -141,6 +141,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       ..._diario(c),
       ...seccionPatronesRadar(widget.almacen),
+      ..._comprasAlMomento(c),
       ..._subidasFuertes(c),
       const Seccion('Cómo decido ahora'),
       Card(
@@ -296,6 +297,86 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             children: [Text('${e['x']}', style: const TextStyle(fontSize: 13))],
           ),
         ),
+    ];
+  }
+
+  /// Compras al momento (cuando un valor con orden se escapa hacia arriba) frente a
+  /// las hechas en el precio previsto: lo que dice el histórico y lo que va saliendo.
+  List<Widget> _comprasAlMomento(Cartera c) {
+    final historico = widget.almacen.leerJson('entrenamiento_auto')?['entradas'] as Map?;
+
+    Widget bolsa(String clave, String nombre, bool eeuu) {
+      final lista = ((historico?[clave] as Map?)?['variantes'] as List?) ?? const [];
+      final v = lista.isEmpty ? null : lista.first as Map?;
+      final hMomento = v?['alMomento'] as Map?;
+      final hPrecio = v?['limite'] as Map?;
+      final ops = c.operacionesAlMomentoEn(eeuu);
+      final abiertas = [...c.posiciones, ...c.posicionesSombra]
+          .where((p) => p.origen == 'escape' && p.enDolares == eeuu)
+          .length;
+      final media =
+          ops.isEmpty ? 0.0 : ops.map((o) => o.resultadoPct).reduce((a, b) => a + b) / ops.length;
+      String hist(Map? e) {
+        if (e == null || ((e['casos'] as num?) ?? 0) == 0) return '—';
+        final x = (e['mediaPct'] as num).toDouble();
+        return '${signo(x)}${pct(x)} por op.\n${e['casos']} casos';
+      }
+
+      Color? color(Map? e) => e == null || ((e['casos'] as num?) ?? 0) == 0
+          ? null
+          : colorDe((e['mediaPct'] as num).toDouble());
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+                child: Dato('Histórico: en el precio previsto', hist(hPrecio),
+                    color: color(hPrecio))),
+            Expanded(
+                child: Dato('Histórico: al momento', hist(hMomento), color: color(hMomento))),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+                child: Dato('Al momento, ahora', '${ops.length} cerradas · $abiertas abiertas')),
+            Expanded(
+                child: Dato('Resultado medio', ops.isEmpty ? '—' : '${signo(media)}${pct(media)}',
+                    color: ops.isEmpty ? null : colorDe(media))),
+          ]),
+        ]),
+      );
+    }
+
+    return [
+      const Seccion('Compras al momento'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                c.compraAlMomento
+                    ? 'Si un valor con orden de compra no baja a mi precio y se va hacia arriba '
+                        '(sube más de media jornada normal sobre el último cierre), lo compro al '
+                        'precio del momento. Si cuando lo veo ya ha subido demasiado, no lo '
+                        'persigo. Aquí comparo estas compras con las hechas en el precio previsto.'
+                    : 'Desactivadas en Configuración: solo compro en el precio previsto. Aquí '
+                        'sigue la comparación del histórico.',
+                style: const TextStyle(fontSize: 12, color: gris)),
+            const SizedBox(height: 12),
+            bolsa('espana', 'Bolsa española', false),
+            bolsa('eeuu', 'Nasdaq', true),
+            if (historico == null)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('El histórico se calcula en el próximo repaso diario.',
+                    style: TextStyle(fontSize: 12, color: gris)),
+              ),
+          ]),
+        ),
+      ),
     ];
   }
 

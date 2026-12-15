@@ -666,6 +666,11 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
   final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
   final umbral = (args['umbral'] as num?)?.toDouble() ?? umbralInicial;
   final retroceso = (args['retroceso'] as num?)?.toDouble() ?? retrocesoInicial;
+  // Con los pesos que se le pasen (los que tiene ahora el simulador) o con los iniciales
+  final pesos = <String, double>{
+    ...pesosIniciales,
+    ...?(args['pesos'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+  };
   final variantes = [
     for (final v in ((args['variantes'] as List?) ??
         [
@@ -766,7 +771,7 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
       if (atr == null) continue;
       final c = condicionesEn(serie, ind, i,
           mercadoBajista: bajista[g], liquidezMin: liquidezMinimaPara(importe));
-      if (c == null || puntuar(c, pesosIniciales) < umbral) continue;
+      if (c == null || puntuar(c, pesos) < umbral) continue;
       final cierre = v[i].cierre;
       final plan = planOrden(cierre, atr, retroceso, usd: usd);
       if (plan.entrada <= 0 || plan.stop <= 0) continue;

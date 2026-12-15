@@ -70,7 +70,8 @@ class PantallaHistorial extends StatelessWidget {
             shape: const Border(),
             leading: Icon(o.acierto ? Icons.check_circle : Icons.cancel,
                 color: o.acierto ? verde : rojo),
-            title: Text('${o.empresa}${o.intradia ? ' · a mitad de sesión' : ''}'),
+            title: Text('${o.empresa}'
+                '${o.origen == 'escape' ? ' · al momento' : (o.intradia ? ' · a mitad de sesión' : '')}'),
             subtitle: Text('${fmtFecha(o.fechaEntrada)} → ${fmtFecha(o.fechaSalida)} · ${o.motivoSalida}',
                 style: const TextStyle(fontSize: 12, color: gris)),
             trailing: Column(

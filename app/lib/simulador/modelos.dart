@@ -351,6 +351,8 @@ class Cartera {
   DateTime? ultimoEntrenamiento; // último entrenamiento automático con el histórico
   DateTime? ultimaActualizacion;
   List<Map<String, dynamic>> evolucion; // [{f, valor}] valor de cartera diario
+  /// Comprar al momento los valores con orden que no bajan a mi precio y se van hacia arriba.
+  bool compraAlMomento;
 
   Cartera({
     this.capitalInicial = 100000,
@@ -380,6 +382,7 @@ class Cartera {
     this.ultimoEntrenamiento,
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
+    this.compraAlMomento = true,
   })  : caja = caja ?? capitalInicial,
         ordenes = ordenes ?? [],
         posiciones = posiciones ?? [],
@@ -410,6 +413,12 @@ class Cartera {
     final media = l.map((o) => o.resultadoPct).reduce((a, b) => a + b) / l.length;
     return media > 0.3;
   }
+
+  /// Operaciones cerradas que se compraron al momento, al escaparse el valor hacia
+  /// arriba ([eeuu] = Nasdaq; si no, bolsa española). En la cartera y simuladas.
+  List<Operacion> operacionesAlMomentoEn(bool eeuu) => [...operaciones, ...operacionesSombra]
+      .where((o) => o.origen == 'escape' && (o.moneda == 'USD') == eeuu)
+      .toList();
 
   /// Operaciones cerradas nacidas de una noticia (en la cartera y simuladas).
   List<Operacion> get operacionesNoticia =>
@@ -508,6 +517,7 @@ class Cartera {
         'ultimoEntrenamiento': ultimoEntrenamiento?.millisecondsSinceEpoch,
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
+        'alMomento': compraAlMomento,
       };
 
   static Cartera fromJson(Map<String, dynamic> j) {
@@ -550,6 +560,7 @@ class Cartera {
       evolucion: ((j['evolucion'] as List?) ?? const [])
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList(),
+      compraAlMomento: j['alMomento'] != false,
     );
   }
 }

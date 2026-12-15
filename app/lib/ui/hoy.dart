@@ -449,7 +449,7 @@ class _TarjetaPosicion extends StatelessWidget {
             ]),
             Text(
                 '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)}'
-                '${p.intradia ? ' (a mitad de sesión)' : ''} · sesión ${p.sesiones}/20 · '
+                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/20 · '
                 '${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
                 style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),

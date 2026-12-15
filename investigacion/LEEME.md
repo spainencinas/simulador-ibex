@@ -80,3 +80,31 @@ Los titulares y los precios no están en el repositorio. Un commit con
 - `[analizar]`: revisa el código y pasa las pruebas, sin compilar la app.
 - `[investigacion] prueba=nombre`: ejecuta `app/test_red/nombre_test.dart` y
   deja el informe en la rama `investigacion-output`.
+
+## Entrar en el precio previsto o al momento (versión 0.7.4)
+
+La estrategia fija la víspera un precio de compra por debajo del cierre. Un tercio
+de las órdenes no se cumple porque el valor no baja hasta ahí, y esos valores son
+los que suben (por construcción: +1,65 % de media en 5 sesiones en la bolsa
+española). La pregunta es si compensa comprarlos «al momento», cuando se escapan
+hacia arriba. Se mide en la app, con sus mismas reglas y los datos de Yahoo
+(`app/lib/simulador/backtest.dart`, función `medirEntradas`; se lanza con
+`[investigacion] prueba=entradas`). Señal a señal, sin capital ni aprendizaje por
+medio, desde 2005, resultado medio por operación ya con comisiones:
+
+| | En el precio previsto | Al momento (desde +0,5 ATR) | Todas juntas |
+|---|---|---|---|
+| Bolsa española | +0,18 % (15.220 casos) | +0,00 % (6.481) | +0,07 % |
+| Nasdaq | +0,30 % (7.830 casos) | +0,32 % (3.997) | +0,30 % |
+
+- Comprar al menor repunte (desde +0 o +0,1 ATR) sale peor: −0,14 % en la bolsa
+  española. Hay que esperar a que suba de verdad.
+- Llegar tarde cuesta: si se compra 0,25 ATR por encima del disparo en vez de 0,10,
+  el resultado baja unos 0,27 puntos. Por eso hay un tope (+1 ATR) y no se persigue.
+- Con velas diarias no se sabe qué pasó antes los días en que el valor tocó el
+  precio previsto y también el disparo: se toma lo que queda más cerca de la
+  apertura. La columna «todas juntas» depende de esa suposición.
+- El repaso completo con capital y aprendizaje (`prueba=escape`) cambia mucho con
+  cualquier detalle (de −17 % a +2 % anual según la variante): no sirve para
+  comparar reglas tan parecidas. Por eso se mide señal a señal.
+

@@ -1,8 +1,7 @@
-Versión 0.7.3
+Versión 0.7.4
 
-- Las órdenes de compra ya no se quedan para «mañana» con una señal vieja. Si analizo el cierre de ayer con la sesión de hoy ya empezada, la orden vale para hoy, desde ese momento y hasta el cierre. Antes la dejaba para el día siguiente y llegaba con más de un día de retraso.
-- Esas órdenes puestas a media sesión son honradas: solo cuentan los precios vistos desde que las pongo, no una bajada anterior. Si al ponerla el precio ya es mejor que el previsto, compro al precio que hay; si ya ha perdido el stop previsto, no hay orden.
-- Las órdenes que la versión anterior dejó para mañana pasan a valer hoy al actualizar. Y si su sesión ya terminó, se retiran: una señal de hace más de un día ya no sirve.
-- Si falta menos de media hora para el cierre no pongo órdenes con el cierre anterior: espero al análisis del cierre de hoy, que es el que vale para mañana.
-- En cada análisis lo primero es el plan de compras, y se guarda antes de leer noticias y escanear el mercado, para que Android no lo deje a medias con la app cerrada.
-- Cada orden dice para qué sesión vale, con qué cierre se calculó y, si se puso tarde, a qué hora.
+- Compra al momento. Si un valor con orden de compra no baja a mi precio y se va hacia arriba, ya no lo dejo pasar: lo compro al precio que hay en ese momento, en cuanto sube más de media jornada normal sobre el último cierre. El stop y el objetivo se ponen a su distancia de siempre desde el precio de compra.
+- Si cuando lo veo ya ha subido más de una jornada normal, no lo persigo: llegar tarde es lo que más cuesta.
+- Es más rápido con la app abierta (miro cada 5 minutos). Cerrada, Android solo me deja mirar cada 20 minutos más o menos.
+- En Aprendizaje hay un apartado nuevo, «Compras al momento», que compara estas compras con las hechas en el precio previsto: lo que dice el histórico desde 2005 y lo que va saliendo ahora.
+- Se puede desactivar en Configuración.

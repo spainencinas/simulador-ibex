@@ -83,7 +83,7 @@ class PantallaSimulaciones extends StatelessWidget {
           dense: true,
           onTap: () => abrirDetalle(context, almacen, p.simbolo, posicion: p),
           title: Text('${p.empresa}'
-              '${p.ruptura ? ' · subida fuerte' : (p.intradia ? ' · a mitad de sesión' : '')}'),
+              '${p.ruptura ? ' · subida fuerte' : (p.origen == 'escape' ? ' · al momento' : (p.intradia ? ' · a mitad de sesión' : ''))}'),
           subtitle: Text(
               'Desde ${fmtFecha(p.fechaEntrada)} · entrada ${fmtPrecio(p.entrada, monedaDe(p.simbolo))}'
               ' · ahora ${fmtPrecio(p.ultimoPrecio, monedaDe(p.simbolo))}'
@@ -101,7 +101,7 @@ class PantallaSimulaciones extends StatelessWidget {
               color: o.acierto ? verde : rojo, size: 20),
           title: Text(
               '${o.empresa}'
-              '${o.ruptura ? ' · subida fuerte' : (o.intradia ? ' · a mitad de sesión' : '')}',
+              '${o.ruptura ? ' · subida fuerte' : (o.origen == 'escape' ? ' · al momento' : (o.intradia ? ' · a mitad de sesión' : ''))}',
               style: const TextStyle(fontSize: 14)),
           subtitle: Text(
               '${fmtFecha(o.fechaEntrada)} → ${fmtFecha(o.fechaSalida)} · ${o.motivoSalida}',
