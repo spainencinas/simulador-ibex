@@ -211,6 +211,9 @@ void main() {
         print('   condiciones: ${(r['porCondicion'] as Map).map((k, v) => MapEntry(k, '${v['veces']}x ${(v['aciertosPct'] as num).toStringAsFixed(0)}% ${(v['mediaR'] as num).toStringAsFixed(2)}R'))}');
       }
     }
-    expect(c.ultimaSenal, isNotNull);
+    // (Yahoo retira unas horas, de madrugada, la última sesión de los valores
+    // españoles: a esas horas una instalación nueva solo puede analizar el Nasdaq.)
+    expect(c.ultimaSenal != null || c.ultimaSenalEeuu != null, isTrue);
+    expect(al.leerJson('estado')?['errorNoticias'], isNull);
   }, timeout: const Timeout(Duration(minutes: 40)));
 }

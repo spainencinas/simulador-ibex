@@ -670,10 +670,8 @@ Map<String, dynamic> entrenarRadar(Map<String, dynamic> args) {
       });
     }
   }
-  patrones.sort((a, b) {
-    double fuerza(Map<String, dynamic> p) => (math.log(p['lift'] as double)).abs();
-    return fuerza(b).compareTo(fuerza(a));
-  });
+  // Primero los que más anuncian un movimiento fuerte; al final, los de más calma
+  patrones.sort((a, b) => (b['lift'] as double).compareTo(a['lift'] as double));
 
   return {
     'mercado': mercado.name,
@@ -690,7 +688,9 @@ Map<String, dynamic> entrenarRadar(Map<String, dynamic> args) {
     'sesgoCae': mDn.sesgo,
     'nPesos': _nPesos,
     'validacion': validacion,
-    'patrones': patrones.take(40).toList(),
+    'patrones': patrones.length <= 40
+        ? patrones
+        : [...patrones.take(28), ...patrones.skip(patrones.length - 12)],
   };
 }
 

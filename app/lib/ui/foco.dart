@@ -686,9 +686,11 @@ List<Widget> seccionPatronesRadar(Almacen almacen) {
         '${modelo['valores']} valores (entrenado el ${fmtFecha(fecha)}; lo reciente pesa más: el peso '
         'de un dato se reduce a la mitad cada 4 años). Un día cualquiera, un valor sube un 3 % o más '
         'el ${numero((modelo['baseSube'] as num).toDouble(), 1)} % de las veces.'));
+    final agitan = patrones.where((p) => (p['lift'] as num) > 1).take(10);
+    final calman = patrones.reversed.where((p) => (p['lift'] as num) < 1).take(4);
     out.add(Card(
       child: Column(children: [
-        for (final p in patrones.take(14))
+        for (final p in [...agitan, ...calman])
           ListTile(
             dense: true,
             visualDensity: VisualDensity.compact,

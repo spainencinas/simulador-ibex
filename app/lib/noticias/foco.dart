@@ -333,12 +333,12 @@ class Vigilancia {
     final primeraVez = j['ciclo'] == null;
     final entradas = entradasDe(j);
     final exp = experienciaDe(j);
-    final vistos = ((j['vistos'] as Map?) ?? const {}).cast<String, dynamic>();
-    final estadoFuentes = ((j['fuentes'] as Map?) ?? const {}).cast<String, dynamic>();
+    final vistos = Map<String, dynamic>.from((j['vistos'] as Map?) ?? const {});
+    final estadoFuentes = Map<String, dynamic>.from((j['fuentes'] as Map?) ?? const {});
     final noticias = [
       for (final n in (j['noticias'] as List? ?? const [])) (n as Map).cast<String, dynamic>()
     ];
-    final menciones = ((j['menciones'] as Map?) ?? const {}).cast<String, dynamic>();
+    final menciones = Map<String, dynamic>.from((j['menciones'] as Map?) ?? const {});
 
     var leidas = 0, falladas = 0, titularesNuevos = 0;
     final nuevas = <EntradaFoco>[];
@@ -580,10 +580,10 @@ class Vigilancia {
   void _mencion(Hecho h, Titular t, DateTime fecha, DateTime ahora, List<EntradaFoco> entradas,
       List<EntradaFoco> nuevas, Map<String, dynamic> menciones, Map<String, dynamic> ficha) {
     final hoy = '${ahora.year}-${ahora.month}-${ahora.day}';
-    var m = (menciones[h.simbolo] as Map?)?.cast<String, dynamic>();
-    if (m == null || m['dia'] != hoy) {
-      m = {'dia': hoy, 'medios': <String>[], 'pos': 0, 'neg': 0};
-    }
+    final previa = menciones[h.simbolo] as Map?;
+    final m = previa == null || previa['dia'] != hoy
+        ? <String, dynamic>{'dia': hoy, 'medios': <String>[], 'pos': 0, 'neg': 0}
+        : Map<String, dynamic>.from(previa);
     final medios = (m['medios'] as List).cast<String>().toList();
     if (!medios.contains(t.fuente)) medios.add(t.fuente);
     m['medios'] = medios;
