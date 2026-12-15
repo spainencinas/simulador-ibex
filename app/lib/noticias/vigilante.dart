@@ -212,7 +212,10 @@ class _Tema {
   final String id, nombre, relacion;
   final List<PatronTexto> palabras;
   final List<String> valores;
-  _Tema(this.id, this.nombre, this.relacion, this.palabras, this.valores);
+  /// Hechos que valen para todo el sector aunque no se nombre a ninguna
+  /// empresa, con su signo (null = el de la regla).
+  final Map<String, int?> sector;
+  _Tema(this.id, this.nombre, this.relacion, this.palabras, this.valores, this.sector);
 }
 
 class _Factor {
@@ -222,10 +225,10 @@ class _Factor {
   _Factor(this.id, this.nombre, this.palabras, this.sube, this.baja, this.efecto);
 }
 
-const _deSector = {
-  'contrato_pendiente', 'contrato_ganado', 'accidente', 'sancion', 'regulatorio_negativo',
-  'legal_favorable', 'laboral', 'insolvencia',
-};
+// Si el sector no dice otra cosa, solo valen para todo él los impuestos y vetos
+const Map<String, int?> _sectorPorDefecto = {'regulatorio_negativo': null};
+// Tipos de hecho que anulan una compra o fusión del mismo titular
+const _vetos = {'regulatorio_negativo', 'operacion_frustrada'};
 const _deContrato = {'contrato_ganado', 'contrato_pendiente', 'contrato_perdido'};
 // Palabra justo antes del nombre que indica que no se habla de la empresa
 const _anulaAntes = {'ex', 'former', 'exjefe', 'exconsejero', 'exdirectivo', 'expresidente', 'exceo'};
@@ -236,6 +239,41 @@ const _alcance = {'sujeto': 8, 'objeto': 4, 'libre': 5};
 // Un veto ("prohíbe", "bloquea"...) manda sobre estas operaciones del mismo titular
 const _vetables = {'opa', 'compra_empresa', 'negocio'};
 const _ordenVia = {'empresa': 3, 'rival': 2, 'sector': 1, 'macro': 0};
+
+/// Empresas pegadas a una frase (antes o después de [borde]) y las encadenadas
+/// con ellas por comas o "y" (a 2 palabras como mucho una de otra). Devuelve
+/// sus posiciones dentro de [emp].
+Set<int> _cadena(List<(String, int, int)> emp, int borde, bool antes) {
+  final alcance = _alcance[antes ? 'sujeto' : 'objeto']!;
+  final out = <int>{};
+  int? limite;
+  if (antes) {
+    for (var k = emp.length - 1; k >= 0; k--) {
+      final i = emp[k].$2, f = emp[k].$3;
+      if (f > borde) continue;
+      if (limite == null) {
+        if (borde - f > alcance) break;
+      } else if (limite - f > 2) {
+        break;
+      }
+      out.add(k);
+      limite = i;
+    }
+  } else {
+    for (var k = 0; k < emp.length; k++) {
+      final i = emp[k].$2, f = emp[k].$3;
+      if (i < borde) continue;
+      if (limite == null) {
+        if (i - borde > alcance) break;
+      } else if (i - limite > 2) {
+        break;
+      }
+      out.add(k);
+      limite = f;
+    }
+  }
+  return out;
+}
 
 List<PatronTexto> _patrones(dynamic lista) =>
     [for (final x in (lista as List? ?? const [])) PatronTexto(x as String)];
@@ -291,8 +329,16 @@ class Vigilante {
 
     for (final t0 in (c['temas'] as List)) {
       final t = t0 as Map<String, dynamic>;
-      final tema = _Tema(t['id'] as String, t['nombre'] as String, t['relacion'] as String,
-          _patrones(t['palabras']), (t['valores'] as List).cast<String>());
+      final sector = t['sector'] as Map<String, dynamic>?;
+      final tema = _Tema(
+          t['id'] as String,
+          t['nombre'] as String,
+          t['relacion'] as String,
+          _patrones(t['palabras']),
+          (t['valores'] as List).cast<String>(),
+          sector == null
+              ? _sectorPorDefecto
+              : sector.map((k, v) => MapEntry(k, (v as num?)?.toInt())));
       _temas.add(tema);
       for (final s in tema.valores) {
         (_temasDe[s] ??= []).add(tema);
@@ -481,11 +527,22 @@ class Vigilante {
     final hayContrato = fr.any((f) => _deContrato.contains(f.regla.tipo));
     _Regla? veto;
     for (final x in fr) {
-      if (x.regla.tipo == 'regulatorio_negativo') {
+      if (_vetos.contains(x.regla.tipo)) {
         veto = x.regla;
         break;
       }
     }
+    // "EMPRESA: texto..." (comunicados, titulares con dos puntos): toda la frase habla de ella
+    final dosPuntos = titulo.indexOf(':');
+    final cabecera = dosPuntos < 0 ? 0 : palabras(titulo.substring(0, dosPuntos)).length;
+    // Para cada frase, las empresas que hacen de sujeto (justo antes) o de objeto (justo
+    // después), con las que van encadenadas: "Repsol, Telefónica y Solaria suben"
+    final sujetos = [
+      for (final x in fr) x.regla.clase == 'sujeto' ? _cadena(emp, x.ini, true) : null
+    ];
+    final objetos = [
+      for (final x in fr) x.regla.clase == 'objeto' ? _cadena(emp, x.fin, false) : null
+    ];
     final out = <String, Hecho>{};
 
     void poner(String simbolo, String tipo, String nombre, int signo, String via, double fuerza,
@@ -500,32 +557,43 @@ class Vigilante {
     }
 
     final unico = {for (final e in emp) e.$1}.length == 1;
-    for (final e in emp) {
-      final simbolo = e.$1, i = e.$2, f = e.$3;
+    for (var ke = 0; ke < emp.length; ke++) {
+      final simbolo = emp[ke].$1, i = emp[ke].$2, f = emp[ke].$3;
       // ¿Viene justo detrás de "frente a", "en detrimento de"...? Es quien pierde
       final esPerdedor = perd.any((p) => i - p[1] >= 0 && i - p[1] <= 2);
+      final encabeza = unico && i == 0 && cabecera > 0 && cabecera <= f + 3;
       _Candidato? mejor, mejorYa;
-      for (final x in fr) {
+      for (var kx = 0; kx < fr.length; kx++) {
+        final x = fr[kx];
         final r = x.regla;
         var tipo = r.tipo, nombre = r.nombre;
         var signo = r.signo;
         int d;
         if (r.clase == 'sujeto') {
-          if (x.ini < f && !unico) continue;
-          d = x.ini >= f ? x.ini - f : i - x.fin;
+          if (x.ini >= f) {
+            // La empresa va antes de la frase: tiene que ser su sujeto
+            if (!encabeza && !sujetos[kx]!.contains(ke)) continue;
+            d = x.ini - f;
+          } else {
+            if (!unico) continue;
+            d = i - x.fin > 0 ? i - x.fin : 0;
+            if (d > _alcance['sujeto']!) continue;
+          }
         } else if (r.clase == 'objeto') {
-          if (x.fin <= i && i > 0 && _agente.contains(minus[i - 1])) {
-            // "la compra de X por Telefónica": Telefónica es quien compra
-            if (r.tipoAntes == null) continue;
+          if (x.fin <= i) {
+            if (!objetos[kx]!.contains(ke)) continue;
             d = i - x.fin;
-            tipo = r.tipoAntes!;
-            nombre = r.nombreAntes!;
-            signo = r.signoAntes;
-          } else if (x.fin <= i) {
-            d = i - x.fin;
+            if (i > 0 && _agente.contains(minus[i - 1])) {
+              // "la compra de X por Telefónica": Telefónica es quien compra
+              if (r.tipoAntes == null) continue;
+              tipo = r.tipoAntes!;
+              nombre = r.nombreAntes!;
+              signo = r.signoAntes;
+            }
           } else if (x.ini >= f && r.tipoAntes != null) {
             // La empresa va antes de la frase: es quien compra, no la comprada
             d = x.ini - f;
+            if (d > _alcance['objeto']!) continue;
             tipo = r.tipoAntes!;
             nombre = r.nombreAntes!;
             signo = r.signoAntes;
@@ -534,11 +602,8 @@ class Vigilante {
           }
         } else {
           d = x.ini >= f ? x.ini - f : (x.fin <= i ? i - x.fin : 0);
+          if (d > (encabeza ? 40 : _alcance['libre']!)) continue;
         }
-        if (d < 0) d = 0;
-        // "EMPRESA: texto..." (comunicados, titulares con dos puntos): toda la frase habla de ella
-        final encabeza = unico && i == 0 && r.clase != 'objeto';
-        if (d > (encabeza ? 40 : _alcance[r.clase]!)) continue;
         final cand = _Candidato(d, tipo, nombre, signo, r.peso);
         if (r.ya) {
           if (cand.mejorQue(mejorYa)) mejorYa = cand;
@@ -604,17 +669,30 @@ class Vigilante {
       }
     }
 
-    // Hechos de todo un sector sin nombrar a ninguna empresa
+    // Hechos de todo un sector sin nombrar a ninguna empresa: solo los que cada sector
+    // admite, y con la frase del hecho pegada a la palabra del sector
     if (emp.isEmpty && fr.isNotEmpty) {
       for (final t in _temas) {
-        if (!t.palabras.any((p) => p.aparece(may, minus))) continue;
+        final donde = <List<int>>[];
+        for (final p in t.palabras) {
+          donde.addAll(p.buscar(may, minus));
+        }
+        if (donde.isEmpty) continue;
         _Regla? r;
         for (final x in fr) {
-          if (!_deSector.contains(x.regla.tipo)) continue;
+          if (!t.sector.containsKey(x.regla.tipo)) continue;
+          var cerca = 1 << 20;
+          for (final par in donde) {
+            var dist = x.ini - par[1];
+            if (par[0] - x.fin > dist) dist = par[0] - x.fin;
+            if (dist < 0) dist = 0;
+            if (dist < cerca) cerca = dist;
+          }
+          if (cerca > 5) continue;
           if (r == null || x.regla.peso > r.peso) r = x.regla;
         }
         if (r == null) continue;
-        final signo = _deContrato.contains(r.tipo) ? 0 : r.signo;
+        final signo = t.sector[r.tipo] ?? r.signo;
         for (final s in t.valores) {
           poner(s, '${r.tipo}_sector', '${r.nombre} en su sector', signo, 'sector', r.peso * 0.4,
               false, t.id);

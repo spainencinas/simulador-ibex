@@ -269,11 +269,11 @@
 },
 {
 "simbolo": "GRF.MC",
-"tipo": "mencion",
-"nombre": "Se habla de la empresa",
-"signo": 0,
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
 "via": "empresa",
-"fuerza": 0.2,
+"fuerza": 0.4,
 "ya": false,
 "de": ""
 }
@@ -2137,6 +2137,1496 @@
 "signo": 0,
 "via": "empresa",
 "fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "TELEFONICA, S.A.: Otra información relevante. Telefónica ha resultado adjudicataria provisional de derechos de emisión en exclusiva de la Segunda Divi",
+"r": "",
+"i": "es",
+"e": true,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Iberdrola lanza Marketplace para hacer negocio con la IA",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IBE.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Redsys reconoce un ciberataque durante el Cyber Monday sobre medio millón de tarjetas bancarias",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "La explosión de la burbuja de los chips destruye más de siete billones de valor de mercado",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Logista compra el negocio de transporte aéreo y marítimo de Sesé",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "LOG.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Renta 4 ve al Ibex en 2027 en los 22.000 puntos y apuesta por el Santander, Acerinox, Bankinter, Indra y Enagás",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ACX.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "ENG.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "IDR.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Telefónica se adjudica los derechos de emisión de la Segunda División de fútbol hasta 2032 por 175 millones",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Aena capta viajeros del tren tras el siniestro de Urda en un arranque frío de la temporada de invierno",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AENA.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Reale estudia la compra de aseguradoras en Europa y Latinoamérica y analiza cuatro candidatas",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Acciona se coloca como finalista en la obra de 1.800 millones para ampliar el tren ligero de Sídney",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Redsys detecta un ciberataque en 'Black Friday' que se salda con el robo de datos de 500.000 tarjetas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Pfizer, Lilly y AbbVie se juegan 11.000M por la caducidad de patentes de fármacos contra el cáncer y la diabetes en 2027",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Reino Unido elige a Anduril para desarrollar drones de combate que operarán junto a sus helicópteros Apache",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "La FDA aprueba Khondaya de Novartis para la enfermedad de Sjögren",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Ciberataque Redsys: 500.000 tarjetas bancarias en riesgo en España en pleno Black Friday",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Ibex 35 a 19.000 puntos: Repsol, Telefónica y Solaria sostienen el índice e Indra lidera las caídas",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "IDR.MC",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+},
+{
+"simbolo": "REP.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "SLR.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TEF.MC",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Grupo Insur invertirá 137 millones en Parque Hilara: 383 viviendas y Torre Insur en la antigua Hytasa de Sevilla",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ISUR.MC",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Bruselas aprueba las sanciones UE a Irán por el ciberataque que saboteó 700 supermercados en Francia",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Vodafone y Telefónica se reparten un contrato millonario en Barcelona",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "contrato_ganado",
+"nombre": "Contrato o pedido conseguido",
+"signo": 1,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Una pequeña actualización de China impulsa las acciones de Tesla 5% al alza tras el colapso de la fusión con SpaceX",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "SPCX",
+"tipo": "operacion_frustrada",
+"nombre": "Operación frustrada",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TSLA",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Oryzon se dispara casi un 5% en Bolsa tras anunciar datos positivos de su fármaco para la leucemia mieloide",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ORY.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Resumen semanal: HSBC eleva el precio objetivo de Amgen y la empresa declara un dividendo para el primer trimestre",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "AMGN",
+"tipo": "recomendacion_mejora",
+"nombre": "Mejora de recomendación",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Oryzon se dispara en Bolsa tras lograr una respuesta del 94% con su fármaco contra la leucemia",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ORY.MC",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Acciona, preseleccionada para ampliar el tren ligero de Sídney",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ANA.MC",
+"tipo": "contrato_pendiente",
+"nombre": "Concurso o contrato pendiente",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "La autoridad británica de Competencia prohíbe a Telefónica y sus socios adquirir Netomnia",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "PSOE y fotovoltaicas denuncian que el impuesto al sector deja a la Comunidad fuera del mapa de la industria",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "ADX.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+},
+{
+"simbolo": "ANE.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+},
+{
+"simbolo": "ENER.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+},
+{
+"simbolo": "GRE.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+},
+{
+"simbolo": "SLR.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+},
+{
+"simbolo": "SOL.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "renovables"
+}
+]
+},
+{
+"t": "Un ciberataque a Redsys roba los datos de 500.000 tarjetas de bancos españoles en pleno Black Friday",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Del abastecimiento de los supermercados al reparto de comida a domicilio: las huelgas cercan el consumo en plena campaña navideña",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "Redsys reconoce un ciberataque a 500.000 tarjetas en el Cyber Monday, pero sin daños a clientes",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "El accidente de Urda eleva en 300.000 los pasajeros de avión en apenas un mes",
+"r": "",
+"i": "es",
+"e": false,
+"h": []
+},
+{
+"t": "El Gobierno confía en convalidar in extremis el impuesto a la banca",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "BBVA.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "BKT.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "CABK.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "SAB.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "SAN.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+},
+{
+"simbolo": "UNI.MC",
+"tipo": "regulatorio_negativo_sector",
+"nombre": "Rechazo o revés regulatorio en su sector",
+"signo": -1,
+"via": "sector",
+"fuerza": 0.28,
+"ya": false,
+"de": "banca"
+}
+]
+},
+{
+"t": "Redsys reconoce un ciberataque que afectó a cientos de miles de tarjetas de crédito",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Reino Unido prohíbe la compra de Netomnia por Telefónica por problemas de competencia",
+"r": "",
+"i": "es",
+"e": false,
+"h": [
+{
+"simbolo": "TEF.MC",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Maryland Declares Emergency Amid Cyberattack on Unemployment Systems",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Netflix Is Said to Strike $3.5 Billion World Cup Deal as It Expands Live Sports",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NFLX",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "State Unemployment Benefits Systems Are Hit in Cyberattack",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Defense Tech Start-Up Strikes Deal With Army to Re-Engineer Military Parts",
+"r": "",
+"i": "en",
+"e": false,
+"h": []
+},
+{
+"t": "Nvidia shares erase all gains since Jensen Huang returned as CEO",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Google dives deeper into AI agents, while Disney welcomes TikTok videos",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "GOOGL",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "India's largest airline cancels hundreds of flights amid global Microsoft outage",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Meta outage disrupts Instagram, Facebook and WhatsApp",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "META",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Microsoft president warns lack of public trust could hold back AI innovation",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Cyberattack onslaught has companies shuffling staff and racing to hire",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "Broadcom beats on earnings and issues strong guidance as AI chip sales soar 245%",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "AVGO",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Investors are missing the bigger picture in CrowdStrike's deal to buy Zscaler",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "'Who and what comes next': Analysts expect Nvidia investor uncertainty despite earnings beat",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "resultados_buenos",
+"nombre": "Resultados mejores",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "After SpaceX-Tesla Merger Talks Fail, Musk’s Biggest Fans Are Feeling Betrayed",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "SPCX",
+"tipo": "operacion_frustrada",
+"nombre": "Operación frustrada",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+},
+{
+"simbolo": "TSLA",
+"tipo": "operacion_frustrada",
+"nombre": "Operación frustrada",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Trump Media group’s merger with nuclear fusion company approved",
+"r": "",
+"i": "en",
+"e": false,
+"h": []
+},
+{
+"t": "Meta resolves outage after Instagram, Facebook and WhatsApp go down",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "META",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Ryanair and Jet2 hit by data breach on 575,000 passengers",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "CRWD",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "FTNT",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+},
+{
+"simbolo": "PANW",
+"tipo": "accidente_sector",
+"nombre": "Accidente o incidente grave en su sector",
+"signo": 1,
+"via": "sector",
+"fuerza": 0.36,
+"ya": false,
+"de": "ciberseguridad"
+}
+]
+},
+{
+"t": "SpaceX plan to buy Texas state park faces key hearing amid wildlife fears",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "SPCX",
+"tipo": "compra_empresa",
+"nombre": "Compra otra empresa",
+"signo": 0,
+"via": "empresa",
+"fuerza": 1.0,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Microsoft Stock Just Fell 20% From Its Record High for the 15th Time Since 1986. History Says What Came Next.",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Nvidia Reportedly Extends AI Chip Payment Terms For Top Customers – Stops Sale Of Approved Chips To Chinese Customers",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Nvidia halts China shipments of AI chips that comply with U.S. rules- Reuters",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Satya Nadella's Microsoft outage hit 51,000 IndiGo flyers",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "MSFT",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Dow Jones Futures: S&P 500, Nasdaq, Nvidia Sell Off But Anthropic, SpaceX, Tesla Rally; Oracle Climbs On Earnings",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "ya_baja",
+"nombre": "Ya está cayendo con fuerza",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+},
+{
+"simbolo": "SPCX",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+},
+{
+"simbolo": "TSLA",
+"tipo": "ya_sube",
+"nombre": "Ya está subiendo con fuerza",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.5,
+"ya": true,
+"de": ""
+}
+]
+},
+{
+"t": "Lam Research (LRCX) Commits $25 Million To Semiconductor Partnership",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "LRCX",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Shopify (SHOP) Rolls Out 25 International Storefronts For Shopify Plus",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "SHOP",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Stock Market Today, Dec. 14: Netflix Falls on Analyst Price Target Cut and Heavy Sports Rights Spending",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NFLX",
+"tipo": "recomendacion_rebaja",
+"nombre": "Rebaja de recomendación",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.7,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "T-Mobile US (TMUS) Expands Into AI Delivery Robots And Connected Cars",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "TMUS",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Michael Burry Says US Firms ‘Very Much In Bed’ With China But Pay No Valuation Penalty; Shorts CRBG On AI Data Center Exposure",
+"r": "",
+"i": "en",
+"e": false,
+"h": []
+},
+{
+"t": "Meta's Instagram, Facebook, WhatsApp recover after outage hits thousands of users",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "META",
+"tipo": "accidente",
+"nombre": "Accidente o incidente grave",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.9,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "Google launches Gemini AI assistant to handle emails and errands",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "GOOGL",
+"tipo": "negocio",
+"nombre": "Acuerdo, inversión o lanzamiento",
+"signo": 1,
+"via": "empresa",
+"fuerza": 0.4,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "EXCLUSIVE: India warns Walmart unit Myntra, Tiger Global of penalties in e-commerce probe",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "WMT",
+"tipo": "mencion",
+"nombre": "Se habla de la empresa",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.2,
+"ya": false,
+"de": ""
+}
+]
+},
+{
+"t": "EXCLUSIVE: Nvidia halts China shipments of AI chips that comply with US export rules, sources say",
+"r": "",
+"i": "en",
+"e": false,
+"h": [
+{
+"simbolo": "NVDA",
+"tipo": "regulatorio_negativo",
+"nombre": "Rechazo o revés regulatorio",
+"signo": -1,
+"via": "empresa",
+"fuerza": 0.8,
 "ya": false,
 "de": ""
 }
