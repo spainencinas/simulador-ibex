@@ -58,15 +58,21 @@ jobs:
           flutter-version: '3.24.5'
           channel: stable
           cache: true
-      - name: Medir el predictor
+      - name: Ejecutar la prueba pedida
         shell: bash
+        env:
+          MENSAJE: ${{ github.event.head_commit.message }}
         run: |
+          # "prueba=nombre" en el mensaje del commit elige app/test_red/nombre_test.dart
+          PRUEBA=$(printf '%s' "$MENSAJE" | sed -n 's/.*prueba=\([a-z0-9_]*\).*/\1/p' | head -1)
+          PRUEBA=${PRUEBA:-investigacion}
+          echo "Prueba: $PRUEBA"
           cd app
           flutter pub get > /dev/null
-          if [ -f test_red/investigacion_test.dart ]; then
-            timeout 50m flutter test test_red/investigacion_test.dart --reporter expanded 2>&1 | tee ../investigacion.log || true
+          if [ -f "test_red/${PRUEBA}_test.dart" ]; then
+            timeout 50m flutter test "test_red/${PRUEBA}_test.dart" --reporter expanded 2>&1 | tee ../investigacion.log || true
           else
-            echo "No hay prueba de investigación" > ../investigacion.log
+            echo "No existe test_red/${PRUEBA}_test.dart" > ../investigacion.log
           fi
       - name: Dejar el informe en la rama investigacion-output
         shell: bash
