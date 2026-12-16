@@ -135,7 +135,7 @@ class Posicion {
   final bool ruptura; // compra por subida fuerte (ruptura con volumen)
   final String origen; // '' = análisis técnico, 'noticia' = foco de noticias
   final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
-  final int? maxSesiones; // plazo máximo propio (null = el general de 20 sesiones)
+  final int? maxSesiones; // plazo máximo (null = operaciones de antes de la 0.7.6: 20 sesiones)
   /// Cada vez que se ha subido el stop (el inicial está en [stopInicial]; el de ahora, en [stop]).
   final List<CambioStop> cambiosStop;
 

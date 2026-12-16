@@ -27,9 +27,7 @@ List<Widget> filasDeStop(Operacion o) {
     ]),
     if (subido == true && o.cambiosStop.isNotEmpty) ...[
       const SizedBox(height: 6),
-      Text(
-          'El stop se subió ${veces == 1 ? 'una vez' : '$veces veces'}: '
-          '${[for (final x in o.cambiosStop) '${fmtDiaMes(x.fecha)} a ${fmtPrecio(x.stop, mon)}'].join(' · ')}',
+      Text('El stop se subió ${veces == 1 ? 'una vez' : '$veces veces'}: ${subidasDeStop(o)}',
           style: const TextStyle(fontSize: 12, color: gris)),
     ] else if (subido == true) ...[
       const SizedBox(height: 6),
@@ -42,6 +40,16 @@ List<Widget> filasDeStop(Operacion o) {
           style: TextStyle(fontSize: 12, color: gris)),
     ],
   ];
+}
+
+/// Las subidas del stop de una operación, con su fecha. Si son muchas, la primera y las
+/// tres últimas.
+String subidasDeStop(Operacion o) {
+  final mon = o.moneda == 'USD' ? r'$' : '€';
+  String una(CambioStop x) => '${fmtDiaMes(x.fecha)} a ${fmtPrecio(x.stop, mon)}';
+  final c = o.cambiosStop;
+  if (c.length <= 5) return c.map(una).join(' · ');
+  return '${una(c.first)} · … · ${c.sublist(c.length - 3).map(una).join(' · ')}';
 }
 
 /// "15/12": día y mes, para las listas de subidas del stop.

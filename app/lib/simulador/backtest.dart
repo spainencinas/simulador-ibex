@@ -577,7 +577,7 @@ Map<String, dynamic> probarSubidasFuertes(Map<String, dynamic> args) {
         cerrar(p, p.stop);
       } else if (maximo >= p.objetivo) {
         cerrar(p, p.objetivo);
-      } else if (p.sesiones >= Riesgo.sesionesMaximas) {
+      } else if (p.sesiones >= Riesgo.sesionesRuptura) {
         cerrar(p, cierre);
       } else {
         p.stop = stopDeSeguimiento(
@@ -614,7 +614,7 @@ Map<String, dynamic> probarSubidasFuertes(Map<String, dynamic> args) {
         if (stop <= 0) continue;
         caja -= coste;
         posiciones.add(_Pos(k, sobre200[k][g], entrada, stop,
-            entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop), coste, acciones));
+            entrada + Riesgo.ratioOtrasCompras * (entrada - stop), coste, acciones));
       }
     }
 
@@ -855,17 +855,21 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
   };
 }
 
-/// Las tres formas de llevar el stop que se comparan en el repaso diario del histórico.
-/// La segunda es la que usa el simulador.
+/// Las formas de salir que se comparan en el repaso diario del histórico. La primera
+/// es la que usa el simulador (y la referencia de las diferencias); 'antes' es la de la
+/// versión 0.7.5; 'fijo' y 'pegado' llevan el mismo objetivo y plazo que la primera.
 const variantesDeStop = <Map<String, dynamic>>[
-  {'nombre': 'fijo', 'seguir': 'cierre', 'distancia': 99.0},
   {
-    'nombre': 'sube',
-    'seguir': 'cierre',
-    'distancia': Riesgo.seguimientoDistanciaR,
-    'desde': Riesgo.seguimientoDesdeR,
+    'nombre': 'ahora',
+    'seguir': 'curva',
+    'potencia': 1.0,
+    'factor': Riesgo.stopAntes,
+    'ritmo': Riesgo.stopRitmo,
+    'paso': Riesgo.stopPaso,
   },
-  {'nombre': 'pegado', 'seguir': 'cierre', 'distancia': Riesgo.seguimientoDistanciaR},
+  {'nombre': 'antes', 'seguir': 'curva', 'potencia': 0.0, 'objetivoR': 2.0, 'sesiones': 20},
+  {'nombre': 'fijo', 'seguir': 'cierre', 'distancia': 99.0},
+  {'nombre': 'pegado', 'seguir': 'curva', 'potencia': 1.0},
 ];
 
 /// Cómo acaba una operación con una forma de salir (para [medirSalidas]).
@@ -907,6 +911,7 @@ class _CuentaSalida {
 ///   'desde'     ganancia al cierre a partir de la cual empieza a seguirlo ('cierre')
 ///   'potencia'  y 'factor': la forma de la subida antes de ganar 1R ('curva')
 ///   'ritmo'     cuánto sube el stop por cada 1 que sube el cierre desde que gana 1R
+///   'paso'      el stop se mueve en escalones de este tamaño ('curva')
 ///   'dias'      sesiones cerradas en ganancia a partir de las cuales el stop sube a
 ///               'nivelDias' (R respecto a la compra, o 'minimo' = el mínimo desde la
 ///               compra); 'diasSeguidos' = true si tienen que ser seguidas
@@ -972,6 +977,7 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
       final potencia = (va['potencia'] as num?)?.toDouble() ?? 0.0;
       final factor = (va['factor'] as num?)?.toDouble() ?? 1.0;
       final ritmo = (va['ritmo'] as num?)?.toDouble() ?? 1.0;
+      final paso = (va['paso'] as num?)?.toDouble() ?? 0.0;
       final dias = (va['dias'] as num?)?.toInt() ?? 0;
       final diasSeguidos = va['diasSeguidos'] == true;
       final alMinimo = va['nivelDias'] == 'minimo';
@@ -1035,7 +1041,8 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
                 potencia: potencia,
                 factor: factor,
                 distancia: d,
-                ritmo: ritmo);
+                ritmo: ritmo,
+                paso: paso);
           } else if (modo == 'maximo') {
             nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
           } else if (modo == 'escalones') {

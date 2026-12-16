@@ -72,7 +72,7 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
       - name: Prueba real con datos de Yahoo y noticias
-        if: steps.compilar.outputs.status == '0' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[prueba]'))
+        if: steps.compilar.outputs.status == '0' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[prueba]') || contains(github.event.head_commit.message, '[ensayo]'))
         continue-on-error: true
         shell: bash
         run: |
@@ -82,6 +82,9 @@ jobs:
       - name: Publicar resultado en la rama build-output
         if: always()
         shell: bash
+        env:
+          # Con "[ensayo]" en el mensaje se compila y se prueba, pero no se publica nada
+          ENSAYO: ${{ contains(github.event.head_commit.message, '[ensayo]') }}
         run: |
           mkdir salida
           cp build.log salida/ || true
@@ -97,7 +100,8 @@ jobs:
             wc -l < prueba_real.log >> salida/prueba_real.txt
           fi
           APK=app/build/app/outputs/flutter-apk/app-release.apk
-          if [ -f "$APK" ]; then cp "$APK" salida/simulador-ibex.apk; fi
+          if [ -f "$APK" ] && [ "$ENSAYO" != "true" ]; then cp "$APK" salida/simulador-ibex.apk; fi
+          if [ -f "$APK" ]; then stat -c "apk=%s bytes" "$APK" > salida/apk.txt; fi
           printf "estado=%s\ncommit=%s\n" "${{ steps.compilar.outputs.status }}" "$GITHUB_SHA" > salida/estado.txt
           cd salida
           git init -q
@@ -107,7 +111,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" build-output
 
       - name: Subir APK como artefacto
-        if: steps.compilar.outputs.status == '0'
+        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]')
         uses: actions/upload-artifact@v4
         with:
           name: simulador-ibex-apk
@@ -116,7 +120,7 @@ jobs:
       # Enlace fijo para descargar la app desde el móvil:
       # https://github.com/<usuario>/simulador-ibex/releases/download/ultima/simulador-ibex.apk
       - name: Publicar la versión para descargar en el móvil
-        if: steps.compilar.outputs.status == '0'
+        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash

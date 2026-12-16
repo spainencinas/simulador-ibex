@@ -126,7 +126,11 @@ class Aprendizaje {
           'así que el fallo es más del mercado que del valor');
     }
     if (motivoSalida == 'tiempo máximo') {
-      causas.add('no tuvo impulso en ${Riesgo.sesionesMaximas} sesiones');
+      causas.add('no tuvo impulso en el plazo máximo');
+    }
+    if (motivoSalida == 'stop subido (pérdida recortada)') {
+      causas.add('subió algo y se dio la vuelta antes de ganar lo que arriesgaba; el stop, '
+          'que ya había subido, recortó la pérdida');
     }
     if (condiciones['noticias_negativas'] == true) {
       causas.add('entré a pesar de noticias negativas');

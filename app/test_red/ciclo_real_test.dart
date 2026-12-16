@@ -190,13 +190,14 @@ void main() {
       print('STOP QUE SUBE $m: ${r?['operaciones']} operaciones desde ${r?['desde']}');
       for (final v in (r?['variantes'] as List?) ?? const []) {
         print('   ${(v['nombre'] as String).padRight(7)} media ${(v['mediaPct'] as num).toStringAsFixed(2)} % '
-            '(± ${(v['errorPct'] as num).toStringAsFixed(2)}) · aciertos '
+            '(± ${(v['errorPct'] as num).toStringAsFixed(2)}; frente a la de ahora '
+            '${(v['difPct'] as num).toStringAsFixed(2)} ± ${(v['difErrorPct'] as num).toStringAsFixed(2)}) · aciertos '
             '${(v['aciertosPct'] as num).toStringAsFixed(1)} % · '
             '${(v['sesiones'] as num).toStringAsFixed(1)} sesiones · por stop '
             '${(v['porStopPct'] as num).toStringAsFixed(0)} % · por objetivo '
             '${(v['porObjetivoPct'] as num).toStringAsFixed(0)} %');
       }
-      if (varianteDeStop(r, 'sube') != null) bolsasConStop++;
+      if (varianteDeStop(r, 'ahora') != null) bolsasConStop++;
     }
     if (aviso != null) expect(bolsasConStop, greaterThan(0));
 

@@ -11,7 +11,7 @@ void main() {
     final p = planOrden(10.0, 0.4, 0.25);
     expect(p.entrada, 9.9);
     expect(p.stop, 9.1);
-    expect(p.objetivo, 11.5);
+    expect(p.objetivo, 13.1); // cuatro veces lo arriesgado (0,8)
   });
 
   test('el precio de compra se ajusta con las órdenes ejecutadas o no', () {

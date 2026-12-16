@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../analisis/estrategia.dart' show Riesgo;
 import '../datos/almacen.dart';
 import '../datos/horario.dart';
 import '../datos/valores.dart';
@@ -449,7 +450,7 @@ class _TarjetaPosicion extends StatelessWidget {
             ]),
             Text(
                 '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)}'
-                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/20 · '
+                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/${p.maxSesiones ?? Riesgo.sesionesAnteriores} · '
                 '${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
                 style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),

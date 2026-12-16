@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simulador_ibex/analisis/estrategia.dart' show Riesgo;
 import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/datos/serie.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
@@ -251,7 +252,8 @@ void main() {
       expect(p.intradia, isTrue);
       expect(p.entrada, closeTo(10.155, 0.006)); // el precio del momento, con deslizamiento
       expect(p.stopInicial, closeTo(p.entrada - 0.30, 0.006)); // dos ATR por debajo
-      expect(p.objetivo, closeTo(p.entrada + 0.60, 0.011));
+      expect(p.objetivo, closeTo(p.entrada + 1.20, 0.03)); // cuatro veces lo arriesgado
+      expect(p.maxSesiones, Riesgo.sesionesMaximas);
       expect(p.minimoEntrada, 10.04);
       expect(p.motivos.first, contains('comprada al momento'));
       expect(avisos.single.titulo, 'Compra al momento: Banco Santander');

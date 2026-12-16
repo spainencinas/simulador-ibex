@@ -77,6 +77,8 @@ Los titulares y los precios no están en el repositorio. Un commit con
   precios y noticias reales. Su registro lleva titulares de prensa, así que se
   deja cifrado con `publica.pem` en la rama `build-output`; en claro solo queda
   si la prueba pasó.
+- `[ensayo]`: como `[prueba]` (compila, comprueba la firma y hace la prueba con datos
+  reales), pero sin publicar la versión ni dejar el APK en la rama de resultados.
 - `[analizar]`: revisa el código y pasa las pruebas, sin compilar la app.
   No detecta las caídas del compilador nativo (el que genera la app para el
   móvil): esas solo salen al compilar. Si pasa, la compilación se repite sola con
@@ -167,3 +169,96 @@ media, y al lado el porcentaje de operaciones que acaban en ganancia:
   mucho). No se ha cambiado el objetivo: es una decisión aparte.
 - La app repite cada día la comparación de tres formas (fijo, la suya y desde el
   primer día) con sus reglas del momento y la enseña en Aprendizaje.
+
+## Ajustar el stop en función de la subida (versión 0.7.6)
+
+Petición: que el stop no se quede quieto mientras el valor sube; si una operación está
+o ha estado unos días en ganancia, el stop tiene que haberse movido. Se miden formas de
+subirlo desde la primera subida, cruzadas con el objetivo y el plazo, con la misma
+medición señal a señal (`medirSalidas`, `[investigacion] prueba=salidas`; 16 de
+diciembre de 2026; 20.477 operaciones en la bolsa española y 11.315 en el Nasdaq desde
+2005). Todo en veces el riesgo inicial (R). «La mitad de la subida» = el stop sube la
+mitad de lo que sube el mejor cierre; al ganar 1R pasa al precio de compra y desde ahí
+sube a la par, a 0,75 o a la mitad de lo que siga subiendo el cierre.
+
+Bolsa española, resultado medio por operación (%):
+
+| Forma de llevar el stop | Objetivo 2R, 20 ses. | 3R, 30 ses. | 4R, 40 ses. | Sin objetivo, 40 ses. |
+|---|---|---|---|---|
+| Sin mover el stop | +0,10 | +0,35 | +0,59 | +0,76 |
+| Nada hasta ganar 1R; luego a la par (0.7.5) | +0,04 | +0,16 | +0,20 | +0,20 |
+| Nada hasta ganar 1R; luego la mitad | +0,06 | +0,20 | +0,33 | +0,43 |
+| Un cuarto de la subida; luego a la par | +0,02 | +0,13 | +0,17 | +0,17 |
+| Un cuarto de la subida; luego la mitad | +0,04 | +0,17 | +0,30 | +0,38 |
+| La mitad de la subida; luego a la par | −0,01 | +0,09 | +0,13 | +0,12 |
+| La mitad de la subida; luego 0,75 | +0,00 | +0,12 | +0,19 | +0,21 |
+| **La mitad de la subida; luego la mitad (0.7.6)** | +0,01 | +0,14 | **+0,26** | +0,34 |
+| Curva (despacio al principio); luego a la par | −0,02 | +0,07 | +0,10 | +0,10 |
+| A la par desde el primer día | −0,10 | −0,03 | −0,01 | −0,01 |
+
+Nasdaq, resultado medio por operación (%):
+
+| Forma de llevar el stop | Objetivo 2R, 20 ses. | 3R, 30 ses. | 4R, 40 ses. | Sin objetivo, 40 ses. |
+|---|---|---|---|---|
+| Sin mover el stop | +0,33 | +0,61 | +0,99 | +1,23 |
+| Nada hasta ganar 1R; luego a la par (0.7.5) | +0,27 | +0,37 | +0,49 | +0,53 |
+| Nada hasta ganar 1R; luego la mitad | +0,29 | +0,45 | +0,69 | +0,88 |
+| Un cuarto de la subida; luego a la par | +0,23 | +0,31 | +0,42 | +0,46 |
+| Un cuarto de la subida; luego la mitad | +0,25 | +0,39 | +0,61 | +0,79 |
+| La mitad de la subida; luego a la par | +0,20 | +0,26 | +0,36 | +0,39 |
+| La mitad de la subida; luego 0,75 | +0,21 | +0,30 | +0,48 | +0,55 |
+| **La mitad de la subida; luego la mitad (0.7.6)** | +0,22 | +0,33 | **+0,55** | +0,71 |
+| Curva (despacio al principio); luego a la par | +0,21 | +0,27 | +0,35 | +0,38 |
+| A la par desde el primer día | +0,15 | +0,17 | +0,24 | +0,27 |
+
+Otras formas que se probaron con el objetivo en 2R y 20 sesiones (entre paréntesis, la
+diferencia con la 0.7.5 operación a operación y su margen de error):
+
+| Forma | Bolsa española | Nasdaq |
+|---|---|---|
+| 3 sesiones en ganancia: stop a −0,5R | −0,06 (−0,10 ± 0,01) | +0,19 (−0,08 ± 0,02) |
+| 3 sesiones en ganancia: stop a la compra | −0,22 (−0,26 ± 0,02) | +0,04 (−0,22 ± 0,03) |
+| 3 sesiones en ganancia: stop al mínimo desde la compra | −0,09 (−0,13 ± 0,02) | +0,10 (−0,16 ± 0,03) |
+| 5 sesiones en ganancia: stop a −0,5R | −0,03 (−0,07 ± 0,01) | +0,21 (−0,05 ± 0,02) |
+| Stop al mínimo de las 5 últimas sesiones | −0,27 (−0,31 ± 0,03) | −0,08 (−0,35 ± 0,04) |
+
+Lo que sale:
+
+- En todas las combinaciones, cuanto antes y más pegado se sube el stop, menor es el
+  resultado medio. La diferencia entre formas se mide operación a operación y su margen
+  de error es de 0,01 a 0,05 puntos: no es ruido. Lo mejor de media, con cualquier
+  objetivo, es no mover el stop. Subirlo por días en ganancia o al mínimo de las
+  últimas sesiones es de lo que más resta.
+- Subir el stop desde la primera subida, sin más, cuesta: con el objetivo en 2R la
+  regla elegida da +0,01 % y +0,22 %, frente a +0,04 % y +0,27 % de la 0.7.5
+  (−0,02 ± 0,01 y −0,05 ± 0,02).
+- Pero un stop que ya protege permite dejar correr más las ganancias, y eso pesa más:
+  la misma regla con el objetivo en 4R y 40 sesiones da +0,26 % y +0,55 %
+  (+0,23 ± 0,04 y +0,28 ± 0,05 sobre la 0.7.5), y mejora en las dos mitades del periodo
+  (antes y desde 2016): +0,25 % y +0,27 % en la bolsa española (la 0.7.5, +0,06 % y
+  +0,02 %); +0,21 % y +0,80 % en el Nasdaq (+0,11 % y +0,39 %).
+- Lo que cambia por dentro: acaban en ganancia menos operaciones (40,1 % y 40,4 %,
+  frente a 45,7 % y 47,3 %), las que pierden pierden algo menos (−4,44 % y −4,57 % de
+  media, frente a −4,58 % y −5,03 %) y las que ganan ganan más (+7,29 % y +8,09 %,
+  frente a +5,52 % y +6,17 %). Duran más: 17,7 y 16,6 sesiones de media (antes 12,5 y
+  11,9); por sesión dentro también rinden más (0,015 % y 0,033 % por sesión, frente a
+  0,003 % y 0,023 %).
+- Frente al índice en los mismos días siguen por debajo: −0,06 y −0,25 puntos por
+  operación (la 0.7.5, −0,21 y −0,31). Ninguna forma de salir convierte estas señales
+  en algo que bata al índice después de comisiones; las más holgadas solo se le
+  acercan.
+- La mejora viene del objetivo más lejano, no del stop: con ese mismo objetivo, no
+  mover el stop daría +0,59 % y +0,99 %. La regla elegida es un término medio: cumple
+  la petición (el stop se ajusta con la subida y la operación deja de perder cuando ya
+  ha ganado lo que arriesgaba) con el menor coste que se ha encontrado y, con el
+  objetivo nuevo, mejora lo que había.
+- Cifras con las reservas de siempre: los valores son los que cotizan hoy (los que
+  desaparecieron no están) y más sesiones dentro es más exposición al mercado.
+
+En la app: `Riesgo.stopAntes`, `stopRitmo` y `stopPaso` (el stop se mueve en escalones
+de una décima de R, para no avisar por céntimos), `ratioBeneficioRiesgo` = 4 y
+`sesionesMaximas` = 40. Las compras por subida fuerte y por noticias (en prueba)
+conservan objetivo 2R y su plazo: no se han medido con el nuevo. Las operaciones
+abiertas con versiones anteriores conservan su objetivo y su plazo de 20 sesiones. El
+repaso diario compara cuatro formas (la de ahora, la de antes, sin mover el stop y a la
+par del valor) y Aprendizaje las enseña.

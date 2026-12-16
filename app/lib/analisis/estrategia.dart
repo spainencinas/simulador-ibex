@@ -13,8 +13,17 @@ import 'patrones.dart';
 /// Parámetros de gestión del riesgo
 class Riesgo {
   static const multiplicadorAtrStop = 2.0; // stop = entrada - 2 x ATR
-  static const ratioBeneficioRiesgo = 2.0; // objetivo = 2 veces lo arriesgado
-  static const sesionesMaximas = 20; // si no se mueve, vende
+  // Objetivo y plazo de las compras por señal técnica. Hasta la 0.7.5 eran 2 veces lo
+  // arriesgado y 20 sesiones; desde que el stop sube con el precio se deja correr más
+  // (investigacion/LEEME.md: «Ajustar el stop en función de la subida»).
+  static const ratioBeneficioRiesgo = 4.0; // objetivo = 4 veces lo arriesgado
+  static const sesionesMaximas = 40; // si no se mueve, vende
+  // Las operaciones abiertas con versiones anteriores conservan su plazo de entonces
+  static const sesionesAnteriores = 20;
+  // Las compras por subida fuerte y por noticias (en prueba) no se han medido con el
+  // objetivo nuevo: se quedan como estaban
+  static const ratioOtrasCompras = 2.0;
+  static const sesionesRuptura = 20;
   static const comision = 0.001; // 0,10 % por compra y por venta
   static const deslizamiento = 0.0005; // 0,05 %
   static const comisionCambio = 0.0015; // 0,15 % al cambiar euros por dólares y al revés
@@ -27,18 +36,20 @@ class Riesgo {
   static const escapeMaxAtr = 1.0;
   static const escapeRetrasoAtr = 0.10; // en el repaso del histórico: lo que tardo en verlo
 
-  // Stop que sube con el precio. Mientras la operación no gana al cierre lo que
-  // arriesgaba (seguimientoDesdeR veces el riesgo), el stop se queda donde estaba; a
-  // partir de ahí sube detrás del precio y se queda a seguimientoDistanciaR veces el
-  // riesgo por debajo del mejor cierre. Nunca baja.
-  // Medido señal a señal desde 2005 (investigacion/LEEME.md): mover el stop no mejora
-  // el resultado medio (lo mejor de media es no tocarlo), y de las formas de subirlo
-  // esta es la que menos resta: frente a la regla anterior (al precio de compra cuando
-  // ganaba 1R) deja la media casi igual y acaban en ganancia 6 operaciones más de cada
-  // 100. Subirlo desde el primer día, o llevarlo más pegado, saca de las operaciones
-  // antes de tiempo y resta bastante más.
-  static const seguimientoDesdeR = 1.0;
-  static const seguimientoDistanciaR = 1.0;
+  // Stop que sube en función de la subida (R = lo que arriesga la operación):
+  //  - desde el primer cierre por encima de la compra, el stop sube stopAntes veces lo
+  //    que haya subido el mejor cierre;
+  //  - cuando la operación gana 1R, el stop pasa al precio de compra (ya no pierde) y
+  //    sigue subiendo stopRitmo por cada 1 que suba el mejor cierre;
+  //  - se mueve en escalones de stopPaso × R, y nunca baja.
+  // Medido señal a señal desde 2005 (investigacion/LEEME.md): subir el stop antes de
+  // ganar 1R resta algo frente a no tocarlo, tanto más cuanto más pegado se lleva; a la
+  // mitad de lo que sube el valor es un término medio que recorta las pérdidas sin sacar
+  // de las operaciones a la primera. Junto con el objetivo más lejano, el conjunto da
+  // más que la regla de la 0.7.5 en las dos bolsas y en las dos mitades del periodo.
+  static const stopAntes = 0.5;
+  static const stopRitmo = 0.5;
+  static const stopPaso = 0.1;
 }
 
 /// El nivel al que una forma de llevar el stop lo pone cuando el mejor cierre desde la
@@ -49,7 +60,8 @@ class Riesgo {
 ///    (con [potencia] 0 no se mueve hasta que gana 1R; con 1 sube en proporción a lo que
 ///    sube el precio; con 2 o 3, despacio al principio y más deprisa al acercarse a 1R);
 ///  - al ganar 1R queda a [distancia] × R del cierre (con 1, en el precio de compra);
-///  - desde ahí sube [ritmo] por cada 1 que sube el mejor cierre (1 = a la par).
+///  - desde ahí sube [ritmo] por cada 1 que sube el mejor cierre (1 = a la par);
+///  - con [paso] > 0 se mueve en escalones de [paso] × R (se queda en el escalón de abajo).
 /// Devuelve el nivel sin redondear; quien lo usa se queda con el más alto que haya tenido.
 double nivelDeStop({
   required double entrada,
@@ -59,17 +71,31 @@ double nivelDeStop({
   double factor = 1.0,
   double distancia = 1.0,
   double ritmo = 1.0,
+  double paso = 0.0,
 }) {
   final riesgo = entrada - stopInicial;
   if (riesgo <= 0) return stopInicial;
   final g = (mejorCierre - entrada) / riesgo;
-  if (g >= 1 - 1e-9) return entrada + (1 - distancia + ritmo * (g - 1)) * riesgo;
-  if (g <= 0 || potencia <= 0) return stopInicial;
-  return stopInicial + factor * (2 - distancia) * math.pow(g, potencia) * riesgo;
+  double nivel;
+  if (g >= 1 - 1e-9) {
+    nivel = entrada + (1 - distancia + ritmo * (g - 1)) * riesgo;
+  } else if (g <= 0 || potencia <= 0) {
+    return stopInicial;
+  } else {
+    nivel = stopInicial + factor * (2 - distancia) * math.pow(g, potencia) * riesgo;
+  }
+  if (paso > 0) {
+    final escalon = paso * riesgo;
+    nivel = stopInicial + ((nivel - stopInicial) / escalon + 1e-9).floorToDouble() * escalon;
+  }
+  return nivel;
 }
 
-/// El stop que le toca a una operación al cerrar una sesión a [cierre]: sube detrás
-/// del precio cuando la operación ya gana lo que arriesgaba; nunca baja.
+/// El stop que le toca a una operación al cerrar una sesión a [cierre]: desde el primer
+/// cierre por encima de la compra sube en función de lo que haya subido el valor (la
+/// regla de [Riesgo.stopAntes], [Riesgo.stopRitmo] y [Riesgo.stopPaso]); nunca baja.
+/// Como el nivel solo crece con el cierre, basta mirar el cierre de cada sesión y
+/// quedarse con el stop más alto.
 double stopDeSeguimiento({
   required double entrada,
   required double stopInicial,
@@ -79,8 +105,16 @@ double stopDeSeguimiento({
 }) {
   final riesgo = entrada - stopInicial;
   if (riesgo <= 0) return stopActual;
-  if (cierre - entrada < Riesgo.seguimientoDesdeR * riesgo - 1e-9) return stopActual;
-  final nuevo = redondearPrecio(cierre - Riesgo.seguimientoDistanciaR * riesgo, usd: usd);
+  final nuevo = redondearPrecio(
+      nivelDeStop(
+          entrada: entrada,
+          stopInicial: stopInicial,
+          mejorCierre: cierre,
+          potencia: 1.0,
+          factor: Riesgo.stopAntes,
+          ritmo: Riesgo.stopRitmo,
+          paso: Riesgo.stopPaso),
+      usd: usd);
   return nuevo > stopActual ? nuevo : stopActual;
 }
 

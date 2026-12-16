@@ -695,7 +695,7 @@ class Vigilancia {
           e.entrada = entrada;
           e.stop = stop;
           e.objetivo = redondearPrecio(
-              entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop),
+              entrada + Riesgo.ratioOtrasCompras * (entrada - stop),
               usd: usd);
           t.write(' Plan: compra con orden limitada a ${_precio(entrada, moneda)} como máximo '
               '(el precio al salir la noticia; si se escapa por encima, no se persigue), stop loss '

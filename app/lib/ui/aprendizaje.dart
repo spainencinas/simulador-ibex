@@ -15,19 +15,21 @@ import 'foco.dart';
 Future<Map<String, dynamic>> _lanzarEntrenamiento(Map<String, dynamic> args) =>
     Isolate.run(() => entrenarConHistorico(args));
 
-/// Lo que cambia al subir el stop como lo hace el simulador frente a dejarlo fijo, con
-/// las cifras del último repaso del histórico: operaciones en ganancia y resultado medio.
-String frenteAlStopFijo(Map fijo, Map sube) {
+/// Lo que cambia con la forma de salir de ahora frente a [otra] (por ejemplo, «como lo
+/// hacía antes»), con las cifras del último repaso del histórico: resultado medio por
+/// operación y operaciones que acaban en ganancia.
+String frenteA(String otra, Map laOtra, Map ahora) {
+  final media = ((ahora['mediaPct'] as num) - (laOtra['mediaPct'] as num)).toDouble();
   final aciertos =
-      ((sube['aciertosPct'] as num) - (fijo['aciertosPct'] as num)).toDouble().round();
-  final media = ((sube['mediaPct'] as num) - (fijo['mediaPct'] as num)).toDouble();
+      ((ahora['aciertosPct'] as num) - (laOtra['aciertosPct'] as num)).toDouble().round();
+  final resultado = media.abs() < 0.005
+      ? 'el mismo resultado medio por operación'
+      : '${numero(media.abs(), 2)} puntos ${media > 0 ? 'más' : 'menos'} de resultado medio '
+          'por operación';
   final enGanancia = aciertos == 0
       ? 'las mismas operaciones en ganancia'
-      : '${aciertos.abs()} ${aciertos > 0 ? 'más' : 'menos'} en ganancia de cada 100 operaciones';
-  final resultado = media.abs() < 0.005
-      ? 'el mismo resultado medio'
-      : '${numero(media.abs(), 2)} puntos ${media > 0 ? 'más' : 'menos'} de resultado medio';
-  return 'Subirlo como lo hago, frente a dejarlo fijo: $enGanancia y $resultado por operación.';
+      : '${aciertos.abs()} ${aciertos > 0 ? 'más' : 'menos'} en ganancia de cada 100';
+  return 'Frente a $otra: $resultado y $enGanancia.';
 }
 
 class PantallaAprendizaje extends StatefulWidget {
@@ -400,8 +402,11 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
   /// a llevarlo pegado desde el primer día) y lo que va saliendo en las operaciones.
   List<Widget> _stopQueSube(Cartera c) {
     final historico = widget.almacen.leerJson('entrenamiento_auto')?['salidas'] as Map?;
+    // El repaso de una versión anterior medía otras formas de salir: no vale para esta tabla
+    final hayHistorico = varianteDeStop(historico?['espana'] as Map?, 'ahora') != null ||
+        varianteDeStop(historico?['eeuu'] as Map?, 'ahora') != null;
 
-    // Una forma de llevar el stop: resultado medio por operación y porcentaje de aciertos
+    // Una forma de salir: resultado medio por operación y porcentaje de aciertos
     Widget forma(String etiqueta, Map? e) {
       if (e == null || ((e['casos'] as num?) ?? 0) == 0) return Dato(etiqueta, '—');
       final x = (e['mediaPct'] as num).toDouble();
@@ -414,25 +419,34 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
 
     Widget bolsa(String clave, String nombre) {
       final m = historico?[clave] as Map?;
+      final ahora = varianteDeStop(m, 'ahora');
+      final antes = varianteDeStop(m, 'antes');
       final fijo = varianteDeStop(m, 'fijo');
-      final sube = varianteDeStop(m, 'sube');
       final pegado = varianteDeStop(m, 'pegado');
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-              '$nombre${sube == null ? '' : ' · histórico desde 2005, ${sube['casos']} operaciones'}',
+              '$nombre${ahora == null ? '' : ' · histórico desde 2005, ${ahora['casos']} operaciones'}',
               style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: forma('Stop fijo', fijo)),
-            Expanded(child: forma('Como lo hago', sube)),
-            Expanded(child: forma('Desde el día 1', pegado)),
+            Expanded(child: forma('Como lo hago ahora', ahora)),
+            Expanded(child: forma('Como lo hacía antes', antes)),
           ]),
-          if (fijo != null && sube != null) ...[
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: forma('Sin mover el stop', fijo)),
+            Expanded(child: forma('Stop a la par del valor', pegado)),
+          ]),
+          if (ahora != null && antes != null) ...[
             const SizedBox(height: 6),
-            Text(frenteAlStopFijo(fijo, sube), style: const TextStyle(fontSize: 12, color: gris)),
+            Text(frenteA('como lo hacía antes', antes, ahora),
+                style: const TextStyle(fontSize: 12, color: gris)),
           ],
+          if (ahora != null && fijo != null)
+            Text(frenteA('no mover el stop', fijo, ahora),
+                style: const TextStyle(fontSize: 12, color: gris)),
         ]),
       );
     }
@@ -445,23 +459,28 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
     final media = cerradas.isEmpty
         ? 0.0
         : cerradas.map((o) => o.resultadoPct).reduce((a, b) => a + b) / cerradas.length;
+    final veces = numero(Riesgo.ratioBeneficioRiesgo, 0);
 
     return [
-      const Seccion('Stop que sube con el precio'),
+      const Seccion('Stop que sube con el valor'),
       Card(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(
-                'Cada operación empieza con su stop inicial. Cuando al cierre ya gana lo que '
-                'arriesgaba, subo el stop detrás del precio (a la misma distancia que tenía al '
-                'principio) y ya no lo bajo: si el valor se da la vuelta, vendo ahí y conservo '
-                'parte de lo ganado (si abre de golpe por debajo del stop, vendo a ese precio). '
-                'No lo subo antes porque, medido en el histórico, un stop pegado al precio '
-                'desde el primer día saca de las operaciones demasiado pronto. Aquí comparo cada '
-                'día las tres formas: dejarlo fijo, subirlo como lo hago y subirlo desde el '
-                'primer día (resultado medio por operación, ya con comisiones).',
-                style: TextStyle(fontSize: 12, color: gris)),
+            Text(
+                'Cada operación empieza con su stop inicial. Desde el primer cierre por encima '
+                'de la compra, el stop sube la mitad de lo que sube el valor. Cuando la '
+                'operación ya gana lo que arriesgaba, el stop pasa al precio de compra (ya no '
+                'pierde, salvo que abra de golpe por debajo) y sigue subiendo la mitad de lo '
+                'que suba el valor. Nunca lo bajo. Como el stop ya protege, dejo correr más las '
+                'ganancias: el objetivo está en $veces veces lo arriesgado y el plazo en '
+                '${Riesgo.sesionesMaximas} sesiones. Las operaciones compradas con versiones '
+                'anteriores conservan su objetivo y su plazo.\n\n'
+                'Aquí comparo cada día, con el histórico, cuatro formas de salir: la de ahora, '
+                'la de antes (stop quieto hasta ganar lo arriesgado, objetivo en el doble y 20 '
+                'sesiones) y, con el objetivo de ahora, no mover el stop o subirlo lo mismo que '
+                'sube el valor. Es el resultado medio por operación, ya con comisiones.',
+                style: const TextStyle(fontSize: 12, color: gris)),
             const SizedBox(height: 12),
             bolsa('espana', 'Bolsa española'),
             bolsa('eeuu', 'Nasdaq'),
@@ -478,10 +497,10 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
                       color: cerradas.isEmpty ? null : colorDe(media))),
             ]),
             const SizedBox(height: 12),
-            if (historico == null)
+            if (!hayHistorico)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),
-                child: Text('El histórico se calcula en el próximo repaso diario.',
+                child: Text('El histórico se calcula en el próximo repaso (al abrir la app).',
                     style: TextStyle(fontSize: 12, color: gris)),
               ),
           ]),

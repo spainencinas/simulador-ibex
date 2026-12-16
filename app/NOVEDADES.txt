@@ -1,8 +1,8 @@
-Versión 0.7.5
+Versión 0.7.6
 
-- Stop que sube con el precio. Cada operación empieza con su stop inicial. Cuando al cierre ya gana lo que arriesgaba, subo el stop detrás del precio (a la misma distancia que tenía al principio) y sigo subiéndolo cada día que cierra más arriba. Nunca lo bajo: si el valor se da la vuelta, vendo ahí y conservo parte de lo ganado.
-- En Historial, cada operación enseña el stop inicial, el stop modificado (dónde estaba al vender) y cada subida con su fecha.
-- En Hoy, la operación abierta enseña el stop inicial, el de ahora y lo que saldría si se vendiera ahí. Cada vez que subo un stop, aviso.
-- No lo subo desde el primer día: medido en el histórico desde 2005, un stop pegado saca de las operaciones demasiado pronto y el resultado empeora.
-- Lo que dice el histórico de subirlo así: no hace ganar más de media (queda parecido), pero más operaciones acaban en ganancia: 46 de cada 100 en vez de 40 en la bolsa española.
-- En Aprendizaje hay un apartado nuevo, «Stop que sube con el precio», que compara las tres formas (fijo, como lo hago y pegado desde el primer día) con el histórico y con lo que va saliendo.
+- El stop sube en función de la subida, desde el primer día. En cuanto una operación cierra por encima de la compra, el stop sube la mitad de lo que haya subido el valor: si después se da la vuelta, la pérdida ya es menor que con el stop inicial.
+- Cuando la operación ya gana lo que arriesgaba, el stop pasa al precio de compra (ya no pierde) y sigue subiendo la mitad de lo que suba el valor. Nunca baja.
+- Como el stop ya protege, dejo correr más las ganancias: en las compras nuevas el objetivo pasa del doble al cuádruple de lo arriesgado y el plazo de 20 a 40 sesiones. Las operaciones que ya estaban abiertas conservan su objetivo y su plazo; el stop nuevo se les aplica desde hoy.
+- Medido en el histórico desde 2005, el conjunto da más por operación que la versión anterior en las dos bolsas, con pérdidas medias algo menores y ganancias medias mayores; a cambio acaban en ganancia menos operaciones (40 de cada 100 en vez de 46). Subir el stop antes sin tocar el objetivo restaba un poco: la mejora viene de dejar correr las ganancias.
+- En Aprendizaje, «Stop que sube con el valor» compara cada día la forma de ahora, la de antes, no mover el stop y subirlo lo mismo que el valor. Al actualizar, el repaso del histórico se repite solo con las reglas nuevas.
+- En Historial y en los avisos, una venta en un stop que había subido sin llegar a la compra sale como «stop subido (pérdida recortada)».
