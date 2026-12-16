@@ -7,6 +7,8 @@ name: Investigación
 #  - "[titulares]": reúne titulares antiguos de las empresas (también cifrados).
 #  - "[investigacion]": mide el predictor de subidas fuertes con el histórico
 #    y deja el informe en la rama investigacion-output.
+#  - "[aot]": compila a código nativo, por partes y con trazas, para localizar
+#    un fallo del compilador de Dart (informe en la misma rama).
 
 on:
   push:
@@ -101,6 +103,72 @@ jobs:
           echo "commit=$GITHUB_SHA" > salida/estado.txt
           cd salida && git init -q && git checkout -q -b investigacion-output && git add . \
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Análisis $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
+
+  aot:
+    # Compila a código nativo, por partes y con trazas, para localizar un fallo del
+    # compilador de Dart (los que no salen ni al analizar ni en las pruebas)
+    if: contains(github.event.head_commit.message, '[aot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-flutter-3.24.5-v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: Compilar el motor por partes
+        shell: bash
+        run: |
+          cd app
+          flutter pub get > /dev/null
+          for f in tool/aot/*.dart; do
+            n=$(basename "$f" .dart)
+            echo "=== $n" >> ../aot.log
+            if dart compile exe "$f" -o "/tmp/$n.exe" --extra-gen-snapshot-options=--trace_precompiler > "/tmp/$n.log" 2>&1; then
+              echo "COMPILA" >> ../aot.log
+            else
+              echo "FALLA" >> ../aot.log
+              grep -a "Precompiling" "/tmp/$n.log" | tail -3 | cut -c1-400 >> ../aot.log || true
+              grep -a -m4 "unreachable\|Crash occurred\|Unrecognized\|rror:" "/tmp/$n.log" | cut -c1-300 >> ../aot.log || true
+            fi
+          done
+          cat ../aot.log
+      - name: Compilar la app entera (arm64) con trazas
+        shell: bash
+        run: |
+          mkdir -p ~/.android
+          cp android-config/debug.keystore ~/.android/debug.keystore
+          cd app
+          flutter create --platforms=android --org com.encinas --project-name simulador_ibex . > /dev/null 2>&1
+          python3 ../android-config/configurar.py
+          echo "=== app entera (arm64)" >> ../aot.log
+          if flutter build apk --release --target-platform android-arm64 --extra-gen-snapshot-options=--trace_precompiler -v > /tmp/app.log 2>&1; then
+            echo "COMPILA" >> ../aot.log
+          else
+            echo "FALLA" >> ../aot.log
+            grep -a "Precompiling" /tmp/app.log | tail -5 | cut -c1-400 >> ../aot.log || true
+            grep -a -m5 "unreachable\|Crash occurred\|Unrecognized" /tmp/app.log | cut -c1-300 >> ../aot.log || true
+          fi
+          tail -15 ../aot.log
+      - name: Dejar el informe en la rama investigacion-output
+        if: always()
+        shell: bash
+        run: |
+          mkdir salida && cp aot.log salida/investigacion.log
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          cd salida && git init -q && git checkout -q -b investigacion-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Compilación nativa $GITHUB_SHA" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
 
   investigacion:
