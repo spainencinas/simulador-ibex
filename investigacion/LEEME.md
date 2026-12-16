@@ -88,6 +88,10 @@ Los titulares y los precios no están en el repositorio. Un commit con
   con una clase pequeña en su lugar, compila.
 - `[investigacion] prueba=nombre`: ejecuta `app/test_red/nombre_test.dart` y
   deja el informe en la rama `investigacion-output`.
+- `[pantallas]` (junto a `[analizar]`, para que no se compile ni se publique): dibuja las
+  pantallas de `app/test_pantallas` con las fuentes de verdad y deja las imágenes en la
+  rama `pantallas-output`. Sirve para ver una pantalla nueva antes de publicarla, ya que
+  aquí no hay móvil donde probarla.
 
 ## Entrar en el precio previsto o al momento (versión 0.7.4)
 
