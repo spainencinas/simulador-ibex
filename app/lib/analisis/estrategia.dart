@@ -26,6 +26,32 @@ class Riesgo {
   static const escapeMinAtr = 0.5;
   static const escapeMaxAtr = 1.0;
   static const escapeRetrasoAtr = 0.10; // en el repaso del histórico: lo que tardo en verlo
+
+  // Stop que sube con el precio. Mientras la operación no gana al cierre lo que
+  // arriesgaba (seguimientoDesdeR veces el riesgo), el stop se queda donde estaba; a
+  // partir de ahí sube detrás del precio y se queda a seguimientoDistanciaR veces el
+  // riesgo por debajo del mejor cierre. Nunca baja.
+  // Medido señal a señal desde 2005 (investigacion/LEEME.md): así el resultado medio no
+  // cambia y acaban en ganancia 6 de cada 100 operaciones más. Subirlo desde el primer
+  // día, o dejarlo más pegado, saca de las operaciones antes de tiempo y resta.
+  static const seguimientoDesdeR = 1.0;
+  static const seguimientoDistanciaR = 1.0;
+}
+
+/// El stop que le toca a una operación al cerrar una sesión a [cierre]: sube detrás
+/// del precio cuando la operación ya gana lo que arriesgaba; nunca baja.
+double stopDeSeguimiento({
+  required double entrada,
+  required double stopInicial,
+  required double stopActual,
+  required double cierre,
+  bool usd = false,
+}) {
+  final riesgo = entrada - stopInicial;
+  if (riesgo <= 0) return stopActual;
+  if (cierre - entrada < Riesgo.seguimientoDesdeR * riesgo - 1e-9) return stopActual;
+  final nuevo = redondearPrecio(cierre - Riesgo.seguimientoDistanciaR * riesgo, usd: usd);
+  return nuevo > stopActual ? nuevo : stopActual;
 }
 
 const pesosIniciales = <String, double>{

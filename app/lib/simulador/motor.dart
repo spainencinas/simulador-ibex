@@ -43,6 +43,11 @@ Future<Map<String, dynamic>> ejecutarEntrenamiento(Map<String, dynamic> args) =>
 Future<Map<String, dynamic>> ejecutarMedicionEntradas(Map<String, dynamic> args) =>
     Isolate.run(() => medirEntradas(args));
 
+/// Mide en el histórico, en un hilo aparte, cómo salen las operaciones según se lleve
+/// el stop: fijo, subiéndolo cuando ya gana lo que arriesgaba o pegado desde el principio.
+Future<Map<String, dynamic>> ejecutarMedicionSalidas(Map<String, dynamic> args) =>
+    Isolate.run(() => medirSalidas(args));
+
 /// Ejecuta la prueba histórica de las compras por subida fuerte en un hilo aparte.
 Future<Map<String, dynamic>> ejecutarPruebaSubidas(Map<String, dynamic> args) =>
     Isolate.run(() => probarSubidasFuertes(args));
@@ -682,6 +687,8 @@ class Motor {
   void _gestionarPosiciones(Cartera c, Map<String, Serie> series, DateTime ahora,
       List<Aviso> nuevos, {bool sombra = false}) {
     final siguen = <Posicion>[];
+    // Stops subidos en esta pasada: [posición, stop que tenía, cierre que lo sube]
+    final subidos = <(Posicion, double, double)>[];
     for (final p in sombra ? c.posicionesSombra : c.posiciones) {
       if (p.enDolares && c.cambioUsd > 0) p.ultimoCambio = c.cambioUsd;
       final s = series[p.simbolo];
@@ -690,7 +697,8 @@ class Motor {
         continue;
       }
       final mercado = mercadoDeSimbolo(p.simbolo);
-      final moneda = monedaDe(p.simbolo);
+      final stopAntes = p.stop;
+      double cierreQueLoSube = 0;
       var cerrada = false;
       for (final v in s.velas) {
         if (v.fecha.isBefore(p.fechaEntrada)) continue;
@@ -715,7 +723,7 @@ class Motor {
           motivo = 'hueco sobre el objetivo';
           precio = v.apertura;
         } else if (minimo <= p.stop) {
-          motivo = p.stop >= p.entrada ? 'stop en precio de entrada' : 'stop loss';
+          motivo = motivoDeStop(p);
           precio = p.stop;
         } else if (!nueva && v.maximo >= p.objetivo) {
           // El día de la compra no se cuenta el objetivo: el máximo pudo ser antes de comprar
@@ -728,14 +736,18 @@ class Motor {
             motivo = p.maxSesiones == null ? 'tiempo máximo' : 'fin del plazo de la noticia';
             precio = v.cierre;
           } else {
-            final riesgo = p.entrada - p.stopInicial;
-            if (v.cierre >= p.entrada + riesgo && p.stop < p.entrada) {
-              p.stop = p.entrada;
-              if (!sombra) {
-                _avisar(c, nuevos, 'info', 'Subo el stop de ${p.empresa}',
-                    'Ya gana más de lo que arriesgaba. Muevo el stop loss al precio de entrada '
-                        '(${fmtPrecio(p.entrada, moneda)}): esta operación ya no puede perder.');
-              }
+            // Al cierre: si la operación ya gana lo que arriesgaba, el stop sube detrás
+            // del precio. Nunca baja.
+            final nuevo = stopDeSeguimiento(
+                entrada: p.entrada,
+                stopInicial: p.stopInicial,
+                stopActual: p.stop,
+                cierre: v.cierre,
+                usd: p.enDolares);
+            if (nuevo > p.stop) {
+              p.stop = nuevo;
+              p.cambiosStop.add(CambioStop(v.fecha, nuevo));
+              cierreQueLoSube = v.cierre;
             }
           }
         }
@@ -745,13 +757,71 @@ class Motor {
           break;
         }
       }
-      if (!cerrada) siguen.add(p);
+      if (!cerrada) {
+        siguen.add(p);
+        if (p.stop > stopAntes) subidos.add((p, stopAntes, cierreQueLoSube));
+      }
     }
     if (sombra) {
       c.posicionesSombra = siguen;
     } else {
       c.posiciones = siguen;
+      _avisarStopsSubidos(c, nuevos, subidos);
     }
+  }
+
+  /// El motivo de una venta en el stop, según dónde estuviera el stop.
+  static String motivoDeStop(Posicion p) {
+    if (!p.stopSubido) return 'stop loss';
+    return (p.stop - p.entrada).abs() <= p.entrada * 0.0005
+        ? 'stop en precio de entrada'
+        : 'stop subido';
+  }
+
+  /// Un solo aviso con todos los stops que se han subido en esta pasada.
+  void _avisarStopsSubidos(
+      Cartera c, List<Aviso> nuevos, List<(Posicion, double, double)> subidos) {
+    if (subidos.isEmpty) return;
+    // Lo que pasa si el precio se da la vuelta y se vende en el stop nuevo
+    String siSeDaLaVuelta(Posicion p) {
+      final r = p.resultadoPctSiVendeA(p.stop);
+      return r > 0.05
+          ? 'vendo ahí y la operación acaba ganando alrededor de un ${pct(r)} en vez de '
+              'devolverlo todo'
+          : 'vendo ahí y la operación acaba casi en tablas '
+              '(${r >= 0 ? '+' : '−'}${pct(r.abs())}, por las comisiones) en vez de en pérdida';
+    }
+
+    if (subidos.length == 1) {
+      final (p, antes, cierre) = subidos.single;
+      final mon = monedaDe(p.simbolo);
+      final primera = antes <= p.stopInicial + 1e-9;
+      _avisar(
+          c,
+          nuevos,
+          'subestop',
+          'Subo el stop de ${p.empresa}',
+          'Cerró a ${fmtPrecio(cierre, mon)}: '
+              '${primera ? 'ya gana lo que arriesgaba' : 'sigue subiendo'}. '
+              'Subo el stop de ${fmtPrecio(antes, mon)} a ${fmtPrecio(p.stop, mon)}'
+              '${primera ? '' : ' (el inicial era ${fmtPrecio(p.stopInicial, mon)})'}. '
+              'Si el precio se da la vuelta, ${siSeDaLaVuelta(p)}. '
+              'El stop solo sube: nunca lo bajo.');
+      return;
+    }
+    _avisar(
+        c,
+        nuevos,
+        'subestop',
+        'Subo el stop de ${subidos.length} operaciones',
+        [
+          'Han cerrado ganando lo que arriesgaban o más, y subo sus stops detrás del precio '
+              '(el stop solo sube: nunca lo bajo).',
+          for (final (p, antes, _) in subidos)
+            '${p.empresa}: de ${fmtPrecio(antes, monedaDe(p.simbolo))} a '
+                '${fmtPrecio(p.stop, monedaDe(p.simbolo))}. Si se da la vuelta, '
+                '${siSeDaLaVuelta(p)}.',
+        ].join('\n'));
   }
 
   void _cerrar(Cartera c, Posicion p, double precio, DateTime fecha, String motivo,
@@ -813,6 +883,8 @@ class Motor {
       intradia: p.intradia,
       ruptura: p.ruptura,
       origen: p.origen,
+      stopFinal: p.stop,
+      cambiosStop: List.of(p.cambiosStop),
     );
     _cerradas.add(op);
     if (sombra) {
@@ -845,7 +917,10 @@ class Motor {
         '${res > 0 ? 'Vendido con ganancia' : 'Vendido con pérdida'}: ${p.empresa}',
         'Motivo: $motivo. Vendo ${p.acciones} acciones a ${fmtPrecio(venta, monedaDe(p.simbolo))}. '
             'Resultado: ${res >= 0 ? '+' : ''}${euros(res)} '
-            '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}). $leccion');
+            '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}). '
+            '${p.stopSubido ? 'Stop inicial ${fmtPrecio(p.stopInicial, monedaDe(p.simbolo))}; '
+                'al vender estaba subido a ${fmtPrecio(p.stop, monedaDe(p.simbolo))}. ' : ''}'
+            '$leccion');
   }
 
   // -------------------------------------------------------------------------
@@ -2095,11 +2170,30 @@ class Motor {
         if (r['error'] == null) entradas[m] = r;
       } catch (_) {}
     }
+    // Y cómo salen las operaciones según se lleve el stop: fijo, subiéndolo cuando ya
+    // gana lo que arriesgaba (lo que hace el simulador) o pegado desde el primer día
+    final salidas = <String, Map<String, dynamic>>{};
+    for (final m in ['espana', 'eeuu']) {
+      progreso?.call('Comprobando en el histórico el stop que sube con el precio...');
+      try {
+        final r = await ejecutarMedicionSalidas({
+          'ruta': al.ruta,
+          'anioDesde': 2005,
+          'importe': c0.importePorOperacion,
+          'mercado': m,
+          'umbral': c0.umbral,
+          'retroceso': c0.retroceso,
+          'pesos': c0.pesos,
+        });
+        if (r['error'] == null) salidas[m] = r;
+      } catch (_) {}
+    }
     al.guardarJson('entrenamiento_auto', {
       'fecha': DateTime.now().millisecondsSinceEpoch,
       'resultados': resultados,
       'subidasFuertes': subidas,
       'entradas': entradas,
+      'salidas': salidas,
     });
 
     // Se combinan las dos bolsas, cada una según su número de operaciones
@@ -2183,6 +2277,22 @@ class Motor {
             '${media(momento)} (${momento['casos']} casos)';
       }
 
+      String lineaSalidas(String m) {
+        final fijo = varianteDeStop(salidas[m], 'fijo');
+        final sube = varianteDeStop(salidas[m], 'sube');
+        if (fijo == null || sube == null || ((sube['casos'] as num?) ?? 0) == 0) return '';
+        String una(Map e) {
+          final x = (e['mediaPct'] as num).toDouble();
+          return '${x >= 0 ? '+' : '−'}${numero(x.abs(), 2)} % de media por operación y '
+              '${numero((e['aciertosPct'] as num).toDouble(), 0)} % de aciertos';
+        }
+
+        return '${m == 'espana' ? 'Bolsa española' : 'Nasdaq'}: con el stop fijo ${una(fijo)}; '
+            'subiéndolo ${una(sube)} (${sube['casos']} casos)';
+      }
+
+      final lineasSalidas =
+          [lineaSalidas('espana'), lineaSalidas('eeuu')].where((l) => l.isNotEmpty).toList();
       final lineasEntradas =
           [lineaEntradas('espana'), lineaEntradas('eeuu')].where((l) => l.isNotEmpty).toList();
       final lineasSubidas =
@@ -2197,6 +2307,9 @@ class Motor {
         'Resultado de estas reglas en ese periodo. ${linea('espana')} ${linea('eeuu')}'.trim(),
         if (lineasEntradas.isNotEmpty)
           'Las dos formas de entrar, señal a señal desde 2005. ${lineasEntradas.join('. ')}.',
+        if (lineasSalidas.isNotEmpty)
+          'El stop que sube cuando la operación ya gana lo que arriesgaba, frente a dejarlo '
+              'fijo. ${lineasSalidas.join('. ')}.',
         if (lineasSubidas.isNotEmpty)
           'Comprar las subidas fuertes (3 % o más con volumen) en ese periodo: '
               '${lineasSubidas.join('; ')}.',
@@ -2221,6 +2334,15 @@ class Motor {
     }
     if (c.evolucion.length > 3000) c.evolucion.removeAt(0);
   }
+}
+
+/// Una de las formas de llevar el stop ('fijo', 'sube' o 'pegado') en la medición del
+/// repaso diario de una bolsa, o null si no está.
+Map? varianteDeStop(Map? medicion, String nombre) {
+  for (final v in (medicion?['variantes'] as List?) ?? const []) {
+    if (v is Map && v['nombre'] == nombre) return v;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

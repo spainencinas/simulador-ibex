@@ -96,11 +96,25 @@ class Aprendizaje {
         .map((e) => nombreCorto[e.key] ?? e.key)
         .join(', ');
 
+    // Vendida en un stop que ya se había subido (al precio de compra o por encima)
+    final enStopSubido =
+        motivoSalida == 'stop subido' || motivoSalida == 'stop en precio de entrada';
+
     if (acierto) {
       if (motivoSalida == 'objetivo alcanzado' || motivoSalida == 'hueco sobre el objetivo') {
         return 'Acierto completo: llegó al objetivo. Refuerzo las señales que lo anticiparon: $presentes.';
       }
+      if (enStopSubido) {
+        return 'Acierto parcial: iba ganando más, se dio la vuelta y vendí en el stop que había '
+            'ido subiendo; así conservé parte de la ganancia. '
+            '${presentes.isEmpty ? '' : 'Las señales $presentes ganan algo de peso.'}';
+      }
       return 'Acierto parcial ($motivoSalida). Las señales $presentes ganan algo de peso.';
+    }
+    if (enStopSubido) {
+      return 'Sin acierto, pero sin daño: llegó a ganar lo que arriesgaba, se dio la vuelta y '
+          'salí en el stop subido, cerca del precio de compra. '
+          '${presentes.isEmpty ? '' : 'Apenas cambia el peso de: $presentes.'}';
     }
 
     final causas = <String>[];

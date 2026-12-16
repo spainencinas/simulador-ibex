@@ -23,8 +23,12 @@ void main() {
     print('Descarga: ${DateTime.now().difference(t0).inSeconds} s, sin datos ${errores.length}');
 
     final variantes = [
-      {'nombre': 'como hasta ahora (a la entrada cuando gana 1R)', 'seguir': 'no'},
+      {'nombre': 'hasta la 0.7.4 (a la entrada cuando gana 1R)', 'seguir': 'no'},
+      {'nombre': 'sin mover el stop nunca', 'seguir': 'cierre', 'distancia': 99.0},
       {'nombre': 'sigue al cierre a 1R desde el principio', 'seguir': 'cierre', 'distancia': 1.0},
+      {'nombre': 'sigue al cierre a 0,75R desde el principio', 'seguir': 'cierre', 'distancia': 0.75},
+      {'nombre': 'sigue al cierre a 0,5R desde el principio', 'seguir': 'cierre', 'distancia': 0.5},
+      {'nombre': 'sigue al máximo a 1R desde el principio', 'seguir': 'maximo', 'distancia': 1.0},
       {'nombre': 'sigue a 1R cuando ya gana 1R', 'seguir': 'cierre', 'distancia': 1.0, 'desde': 1.0},
       {'nombre': 'sigue a 1R cuando ya gana 0,75R', 'seguir': 'cierre', 'distancia': 1.0, 'desde': 0.75},
       {'nombre': 'sigue a 1R cuando ya gana 0,5R', 'seguir': 'cierre', 'distancia': 1.0, 'desde': 0.5},
@@ -70,6 +74,23 @@ void main() {
               '${(v['porPlazoPct'] as num).toStringAsFixed(0)} % · devuelve '
               '${(v['devueltoPct'] as num).toStringAsFixed(2)} %');
         }
+      }
+      // Lo que mide la app cada día (fijo, como lo hace y pegado desde el primer día) y,
+      // con la regla del motor, las dos formas de entrar
+      final diario = medirSalidas({'ruta': dir.path, 'mercado': m, 'importe': 2000.0});
+      print('\n===== $m: medición diaria de la app · ${diario['operaciones']} operaciones =====');
+      for (final v in (diario['variantes'] as List?) ?? const []) {
+        print('  ${(v['nombre'] as String).padRight(8)} media ${f(v['mediaPct'] as num)} % '
+            '(± ${(v['errorPct'] as num).toStringAsFixed(2)}) · aciertos '
+            '${(v['aciertosPct'] as num).toStringAsFixed(1)} % · '
+            '${(v['sesiones'] as num).toStringAsFixed(1)} ses');
+      }
+      final entradas = medirEntradas({'ruta': dir.path, 'mercado': m, 'importe': 2000.0});
+      for (final clave in ['limite', 'alMomento', 'todas']) {
+        final e = ((entradas['variantes'] as List?)?.first as Map?)?[clave] as Map?;
+        print('  con la regla del motor, ${clave.padRight(9)}: ${e?['casos']} casos · media '
+            '${e == null ? '-' : f(e['mediaPct'] as num)} % · aciertos '
+            '${e == null ? '-' : (e['aciertosPct'] as num).toStringAsFixed(1)} %');
       }
     }
   }, timeout: const Timeout(Duration(minutes: 40)));

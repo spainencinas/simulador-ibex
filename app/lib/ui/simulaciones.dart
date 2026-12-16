@@ -6,6 +6,7 @@ import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
+import 'historial.dart' show filasDeStop;
 
 /// Simulaciones fuera de la cartera: mismas reglas, sin usar el capital.
 class PantallaSimulaciones extends StatelessWidget {
@@ -87,7 +88,8 @@ class PantallaSimulaciones extends StatelessWidget {
           subtitle: Text(
               'Desde ${fmtFecha(p.fechaEntrada)} · entrada ${fmtPrecio(p.entrada, monedaDe(p.simbolo))}'
               ' · ahora ${fmtPrecio(p.ultimoPrecio, monedaDe(p.simbolo))}'
-              ' · stop ${fmtPrecio(p.stop, monedaDe(p.simbolo))}',
+              ' · stop ${fmtPrecio(p.stop, monedaDe(p.simbolo))}'
+              '${p.stopSubido ? ' (subido; el inicial era ${fmtPrecio(p.stopInicial, monedaDe(p.simbolo))})' : ''}',
               style: const TextStyle(fontSize: 12, color: gris)),
           trailing: Text('${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
               style: TextStyle(color: colorDe(p.resultadoPct), fontWeight: FontWeight.w600)),
@@ -110,7 +112,11 @@ class PantallaSimulaciones extends StatelessWidget {
               style: TextStyle(color: colorDe(o.resultadoPct), fontWeight: FontWeight.w600)),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(o.leccion, style: const TextStyle(fontSize: 13))],
+          children: [
+            ...filasDeStop(o),
+            const SizedBox(height: 10),
+            Text(o.leccion, style: const TextStyle(fontSize: 13)),
+          ],
         ),
     ]);
   }

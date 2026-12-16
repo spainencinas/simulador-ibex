@@ -1,7 +1,7 @@
-Versión 0.7.4
+Versión 0.7.5
 
-- Compra al momento. Si un valor con orden de compra no baja a mi precio y se va hacia arriba, ya no lo dejo pasar: lo compro al precio que hay en ese momento, en cuanto sube más de media jornada normal sobre el último cierre. El stop y el objetivo se ponen a su distancia de siempre desde el precio de compra.
-- Si cuando lo veo ya ha subido más de una jornada normal, no lo persigo: llegar tarde es lo que más cuesta.
-- Es más rápido con la app abierta (miro cada 5 minutos). Cerrada, Android solo me deja mirar cada 20 minutos más o menos.
-- En Aprendizaje hay un apartado nuevo, «Compras al momento», que compara estas compras con las hechas en el precio previsto: lo que dice el histórico desde 2005 y lo que va saliendo ahora.
-- Se puede desactivar en Configuración.
+- Stop que sube con el precio. Cada operación empieza con su stop inicial. Cuando al cierre ya gana lo que arriesgaba, subo el stop detrás del precio (a la misma distancia que tenía al principio) y sigo subiéndolo cada día que cierra más arriba. Nunca lo bajo: si el valor se da la vuelta, vendo ahí y conservo parte de lo ganado.
+- En Historial, cada operación enseña el stop inicial, el stop modificado (dónde estaba al vender) y cada subida con su fecha.
+- En Hoy, la operación abierta enseña el stop inicial, el de ahora y lo que saldría si se vendiera ahí. Cada vez que subo un stop, aviso.
+- No lo subo desde el primer día: medido en el histórico desde 2005, un stop pegado saca de las operaciones demasiado pronto y el resultado empeora.
+- En Aprendizaje hay un apartado nuevo, «Stop que sube con el precio», que compara las tres formas (fijo, como lo hago y pegado desde el primer día) con el histórico y con lo que va saliendo.

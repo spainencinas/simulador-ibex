@@ -9,6 +9,19 @@ double _d(dynamic x) => (x as num).toDouble();
 Map<String, bool> _cond(dynamic j) =>
     (j as Map).map((k, v) => MapEntry(k as String, v as bool));
 
+/// Una subida del stop de una operación: la sesión a cuyo cierre se subió y dónde quedó.
+class CambioStop {
+  final DateTime fecha;
+  final double stop;
+  const CambioStop(this.fecha, this.stop);
+
+  List<num> toJson() => [fecha.millisecondsSinceEpoch, stop];
+  static CambioStop fromJson(dynamic j) => CambioStop(_f((j as List)[0]), _d(j[1]));
+}
+
+List<CambioStop> _cambios(dynamic j) =>
+    [for (final x in (j as List? ?? const [])) CambioStop.fromJson(x)];
+
 /// Orden de compra limitada para la próxima sesión.
 ///
 /// El precio de compra, el stop y el objetivo se fijan la víspera (es la
@@ -123,6 +136,8 @@ class Posicion {
   final String origen; // '' = análisis técnico, 'noticia' = foco de noticias
   final double? minimoEntrada; // mínimo del día en el momento de comprar a mitad de sesión
   final int? maxSesiones; // plazo máximo propio (null = el general de 20 sesiones)
+  /// Cada vez que se ha subido el stop (el inicial está en [stopInicial]; el de ahora, en [stop]).
+  final List<CambioStop> cambiosStop;
 
   Posicion({
     required this.simbolo,
@@ -149,10 +164,21 @@ class Posicion {
     this.origen = '',
     this.minimoEntrada,
     this.maxSesiones,
-  });
+    List<CambioStop>? cambiosStop,
+  }) : cambiosStop = cambiosStop ?? <CambioStop>[];
 
   bool get enDolares => moneda == 'USD';
   double get _comisionVenta => Riesgo.comision + (enDolares ? Riesgo.comisionCambio : 0);
+
+  /// ¿Se ha subido el stop desde que se compró?
+  bool get stopSubido => stop > stopInicial + 1e-9;
+
+  /// Resultado (en % sobre lo invertido, con comisiones) si se vendiera a [precio].
+  double resultadoPctSiVendeA(double precio) =>
+      (acciones * precio * (1 - Riesgo.deslizamiento) * (1 - _comisionVenta) / ultimoCambio -
+              coste) /
+          coste *
+          100;
 
   /// Valor actual en euros
   double get valorActual => acciones * ultimoPrecio / ultimoCambio;
@@ -185,9 +211,20 @@ class Posicion {
         if (origen.isNotEmpty) 'origen': origen,
         'minimoEntrada': minimoEntrada,
         if (maxSesiones != null) 'maxSesiones': maxSesiones,
+        if (cambiosStop.isNotEmpty) 'cambiosStop': [for (final x in cambiosStop) x.toJson()],
       };
 
-  static Posicion fromJson(Map<String, dynamic> j) => Posicion(
+  static Posicion fromJson(Map<String, dynamic> j) {
+    final p = _desdeJson(j);
+    // Posiciones de versiones anteriores con el stop ya subido al precio de entrada:
+    // se apunta esa subida para que el historial la enseñe.
+    if (p.cambiosStop.isEmpty && p.stopSubido) {
+      p.cambiosStop.add(CambioStop(p.ultimaRevisada ?? p.fechaEntrada, p.stop));
+    }
+    return p;
+  }
+
+  static Posicion _desdeJson(Map<String, dynamic> j) => Posicion(
         simbolo: j['simbolo'] as String,
         empresa: j['empresa'] as String,
         fechaSenal: _f(j['fechaSenal']),
@@ -212,6 +249,7 @@ class Posicion {
         origen: j['origen'] as String? ?? '',
         minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
         maxSesiones: (j['maxSesiones'] as num?)?.toInt(),
+        cambiosStop: _cambios(j['cambiosStop']),
       );
 }
 
@@ -229,6 +267,10 @@ class Operacion {
   final bool intradia;
   final bool ruptura;
   final String origen;
+  /// Dónde estaba el stop al vender (null = operaciones de versiones anteriores, que
+  /// no lo guardaban) y cada vez que se subió.
+  final double? stopFinal;
+  final List<CambioStop> cambiosStop;
 
   Operacion({
     required this.simbolo,
@@ -252,9 +294,30 @@ class Operacion {
     this.intradia = false,
     this.ruptura = false,
     this.origen = '',
+    this.stopFinal,
+    this.cambiosStop = const [],
   });
 
   bool get acierto => resultadoEur > 0;
+
+  /// El stop que había al vender. En las operaciones de versiones anteriores no se
+  /// guardaba: solo se sabe cuando la venta fue justo en el stop.
+  double? get stopAlVender {
+    if (stopFinal != null) return stopFinal;
+    if (motivoSalida.startsWith('stop en precio de entrada')) return entrada;
+    if (motivoSalida.startsWith('stop loss')) return stopInicial;
+    return null;
+  }
+
+  /// ¿Se subió el stop durante la operación? (null = no se sabe)
+  bool? get stopSubido {
+    final s = stopAlVender;
+    return s == null ? null : s > stopInicial + 1e-9;
+  }
+
+  /// Cuántas veces se subió (0 si no se movió o no se sabe).
+  int get subidasStop =>
+      cambiosStop.isNotEmpty ? cambiosStop.length : (stopSubido == true ? 1 : 0);
   double get riesgoPct => (entrada - stopInicial) / entrada * 100;
 
   /// Resultado medido en veces el riesgo asumido (R)
@@ -282,6 +345,8 @@ class Operacion {
         'intradia': intradia,
         'ruptura': ruptura,
         if (origen.isNotEmpty) 'origen': origen,
+        if (stopFinal != null) 'stopFinal': stopFinal,
+        if (cambiosStop.isNotEmpty) 'cambiosStop': [for (final x in cambiosStop) x.toJson()],
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -306,6 +371,8 @@ class Operacion {
         intradia: (j['intradia'] as bool?) ?? false,
         ruptura: (j['ruptura'] as bool?) ?? false,
         origen: j['origen'] as String? ?? '',
+        stopFinal: j['stopFinal'] == null ? null : _d(j['stopFinal']),
+        cambiosStop: _cambios(j['cambiosStop']),
       );
 }
 

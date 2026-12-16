@@ -3,6 +3,51 @@ import 'package:flutter/material.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 
+/// El stop de una operación cerrada: el inicial, el modificado (dónde estaba al vender)
+/// y, si se subió, cada subida con su fecha.
+List<Widget> filasDeStop(Operacion o) {
+  final mon = o.moneda == 'USD' ? r'$' : '€';
+  final alVender = o.stopAlVender;
+  final subido = o.stopSubido;
+  final String modificado;
+  if (alVender == null || subido == null) {
+    modificado = 'Sin registrar';
+  } else if (!subido) {
+    modificado = 'No se movió';
+  } else {
+    modificado = fmtPrecio(alVender, mon);
+  }
+  final veces = o.subidasStop;
+  return [
+    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Dato('Stop inicial', fmtPrecio(o.stopInicial, mon), color: rojo)),
+      Expanded(
+          child: Dato('Stop modificado', modificado, color: subido == true ? ambar : null)),
+      Expanded(child: Dato('Objetivo', fmtPrecio(o.objetivo, mon), color: verde)),
+    ]),
+    if (subido == true && o.cambiosStop.isNotEmpty) ...[
+      const SizedBox(height: 6),
+      Text(
+          'El stop se subió ${veces == 1 ? 'una vez' : '$veces veces'}: '
+          '${[for (final x in o.cambiosStop) '${fmtDiaMes(x.fecha)} a ${fmtPrecio(x.stop, mon)}'].join(' · ')}',
+          style: const TextStyle(fontSize: 12, color: gris)),
+    ] else if (subido == true) ...[
+      const SizedBox(height: 6),
+      const Text('El stop se subió al precio de compra cuando la operación ya ganaba lo que arriesgaba.',
+          style: TextStyle(fontSize: 12, color: gris)),
+    ] else if (subido == null) ...[
+      const SizedBox(height: 6),
+      const Text(
+          'Esta operación es de una versión anterior, que no guardaba si el stop se movió.',
+          style: TextStyle(fontSize: 12, color: gris)),
+    ],
+  ];
+}
+
+/// "15/12": día y mes, para las listas de subidas del stop.
+String fmtDiaMes(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+
 class PantallaHistorial extends StatelessWidget {
   final Cartera cartera;
   const PantallaHistorial({super.key, required this.cartera});
@@ -90,9 +135,10 @@ class PantallaHistorial extends StatelessWidget {
               Row(children: [
                 Expanded(child: Dato('Entrada', fmtPrecio(o.entrada, o.moneda == 'USD' ? r'$' : '€'))),
                 Expanded(child: Dato('Salida', fmtPrecio(o.salida, o.moneda == 'USD' ? r'$' : '€'))),
-                Expanded(child: Dato('Stop inicial', fmtPrecio(o.stopInicial, o.moneda == 'USD' ? r'$' : '€'))),
                 Expanded(child: Dato('Sesiones', '${o.sesiones}')),
               ]),
+              const SizedBox(height: 10),
+              ...filasDeStop(o),
               const SizedBox(height: 10),
               const Text('Lo que he aprendido', style: TextStyle(fontSize: 12, color: gris)),
               const SizedBox(height: 4),

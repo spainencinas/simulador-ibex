@@ -456,9 +456,20 @@ class _TarjetaPosicion extends StatelessWidget {
             Row(children: [
               Expanded(child: Dato('Entrada', fmtPrecio(p.entrada, mon))),
               Expanded(child: Dato('Ahora', fmtPrecio(p.ultimoPrecio, mon), color: colorDe(p.ultimoPrecio - p.entrada))),
-              Expanded(child: Dato('Stop', fmtPrecio(p.stop, mon), color: rojo)),
+              Expanded(
+                  child: Dato(p.stopSubido ? 'Stop ↑' : 'Stop', fmtPrecio(p.stop, mon),
+                      color: p.stopSubido ? ambar : rojo)),
               Expanded(child: Dato('Objetivo', fmtPrecio(p.objetivo, mon), color: verde)),
             ]),
+            if (p.stopSubido) ...[
+              const SizedBox(height: 6),
+              Text(
+                  'Stop inicial ${fmtPrecio(p.stopInicial, mon)} → ahora ${fmtPrecio(p.stop, mon)} '
+                  '(subido ${p.cambiosStop.length <= 1 ? 'una vez' : '${p.cambiosStop.length} veces'}). '
+                  'Si se da la vuelta y vendo ahí: '
+                  '${signo(p.resultadoPctSiVendeA(p.stop))}${pct(p.resultadoPctSiVendeA(p.stop))}.',
+                  style: const TextStyle(color: gris, fontSize: 12)),
+            ],
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -497,6 +508,7 @@ class _FilaAviso extends StatelessWidget {
       'aprendizaje' => (Icons.psychology, verde),
       'venta' => (Icons.trending_up, verde),
       'stop' => (Icons.trending_down, rojo),
+      'subestop' => (Icons.shield_outlined, ambar),
       _ => (Icons.info_outline, gris),
     };
     return ExpansionTile(

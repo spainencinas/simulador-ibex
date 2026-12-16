@@ -4,6 +4,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simulador_ibex/analisis/estrategia.dart';
+import 'package:simulador_ibex/analisis/indicadores.dart';
 import 'package:simulador_ibex/analisis/noticias.dart';
 import 'package:simulador_ibex/analisis/prediccion.dart';
 import 'package:simulador_ibex/datos/almacen.dart';
@@ -12,6 +14,7 @@ import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/datos/yahoo.dart';
 import 'package:simulador_ibex/noticias/foco.dart';
 import 'package:simulador_ibex/simulador/backtest.dart';
+import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
 
 void main() {
@@ -178,6 +181,87 @@ void main() {
     print('  umbral ${c3.umbral} · retroceso ${c3.retroceso} · diario ${c3.diario.length} apuntes · '
         'pendiente ahora: ${motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)}');
     print('  pesos: ${c3.pesos.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+
+    // El stop que sube, medido en el histórico por el repaso diario
+    final salidas = al.leerJson('entrenamiento_auto')?['salidas'] as Map?;
+    var bolsasConStop = 0;
+    for (final m in ['espana', 'eeuu']) {
+      final r = salidas?[m] as Map?;
+      print('STOP QUE SUBE $m: ${r?['operaciones']} operaciones desde ${r?['desde']}');
+      for (final v in (r?['variantes'] as List?) ?? const []) {
+        print('   ${(v['nombre'] as String).padRight(7)} media ${(v['mediaPct'] as num).toStringAsFixed(2)} % '
+            '(± ${(v['errorPct'] as num).toStringAsFixed(2)}) · aciertos '
+            '${(v['aciertosPct'] as num).toStringAsFixed(1)} % · '
+            '${(v['sesiones'] as num).toStringAsFixed(1)} sesiones · por stop '
+            '${(v['porStopPct'] as num).toStringAsFixed(0)} % · por objetivo '
+            '${(v['porObjetivoPct'] as num).toStringAsFixed(0)} %');
+      }
+      if (varianteDeStop(r, 'sube') != null) bolsasConStop++;
+    }
+    if (aviso != null) expect(bolsasConStop, greaterThan(0));
+
+    // Y con velas reales: operaciones de prueba compradas hace 12 sesiones al cierre, en los
+    // valores españoles que más han subido desde entonces, para ver cómo se mueve el stop
+    final candidatos = <(double, Posicion)>[];
+    for (final s in valoresDe(Mercado.espana).keys) {
+      final serie = al.leerReciente(s);
+      if (serie == null || serie.velas.length < 60) continue;
+      final i = serie.velas.length - 12;
+      final v = serie.velas[i];
+      final atr = Indicadores.de(serie).atr14[i];
+      if (atr == null || atr <= 0) continue;
+      final entrada = v.cierre;
+      final stop = redondearPrecio(entrada - Riesgo.multiplicadorAtrStop * atr);
+      if (stop <= 0) continue;
+      candidatos.add((
+        serie.velas.last.cierre / entrada,
+        Posicion(
+          simbolo: s,
+          empresa: nombreDe(s),
+          fechaSenal: v.fecha,
+          fechaEntrada: v.fecha,
+          entrada: entrada,
+          stopInicial: stop,
+          objetivo: redondearPrecio(entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop)),
+          coste: 100 * entrada * (1 + Riesgo.comision),
+          puntuacion: 0,
+          acciones: 100,
+          condiciones: const {},
+          motivos: const [],
+          stop: stop,
+          ultimoPrecio: entrada,
+          minimoEntrada: v.minimo,
+        )
+      ));
+    }
+    candidatos.sort((a, b) => b.$1.compareTo(a.$1));
+    final cStop = Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
+    cStop.posiciones.addAll([for (final x in candidatos.take(6)) x.$2]);
+    final avisosStop = await motor.probarOrdenes(cStop, DateTime.now());
+    print('STOP CON VELAS REALES (${cStop.posiciones.length} abiertas, '
+        '${cStop.operaciones.length} cerradas):');
+    for (final p in cStop.posiciones) {
+      print('   ABIERTA ${p.empresa}: entrada ${p.entrada} (${p.fechaEntrada}) · ahora '
+          '${p.ultimoPrecio} · stop inicial ${p.stopInicial} → ahora ${p.stop} · objetivo '
+          '${p.objetivo} · subidas ${[for (final x in p.cambiosStop) '${x.fecha.day}/${x.fecha.month} ${x.stop}']}');
+      var anterior = p.stopInicial;
+      for (final x in p.cambiosStop) {
+        expect(x.stop, greaterThan(anterior));
+        anterior = x.stop;
+      }
+      expect(p.stop, anterior);
+    }
+    for (final o in cStop.operaciones) {
+      print('   CERRADA ${o.empresa}: ${o.motivoSalida} el ${o.fechaSalida} · entrada ${o.entrada} '
+          '· salida ${o.salida.toStringAsFixed(3)} · ${o.resultadoPct.toStringAsFixed(2)} % · stop '
+          'inicial ${o.stopInicial} → al vender ${o.stopFinal} · subidas '
+          '${[for (final x in o.cambiosStop) '${x.fecha.day}/${x.fecha.month} ${x.stop}']}');
+      expect(o.stopFinal, isNotNull);
+      expect(o.stopFinal!, greaterThanOrEqualTo(o.stopInicial));
+    }
+    for (final a in avisosStop) {
+      print('   AVISO [${a.tipo}] ${a.titulo}: ${a.texto}');
+    }
 
     // Prueba histórica de las compras por subida fuerte
     for (final m in ['espana', 'eeuu']) {

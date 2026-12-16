@@ -142,6 +142,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
       ..._diario(c),
       ...seccionPatronesRadar(widget.almacen),
       ..._comprasAlMomento(c),
+      ..._stopQueSube(c),
       ..._subidasFuertes(c),
       const Seccion('Cómo decido ahora'),
       Card(
@@ -368,6 +369,96 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             const SizedBox(height: 12),
             bolsa('espana', 'Bolsa española', false),
             bolsa('eeuu', 'Nasdaq', true),
+            if (historico == null)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('El histórico se calcula en el próximo repaso diario.',
+                    style: TextStyle(fontSize: 12, color: gris)),
+              ),
+          ]),
+        ),
+      ),
+    ];
+  }
+
+  /// El stop que sube con el precio: lo que dice el histórico (frente a dejarlo fijo o
+  /// a llevarlo pegado desde el primer día) y lo que va saliendo en las operaciones.
+  List<Widget> _stopQueSube(Cartera c) {
+    final historico = widget.almacen.leerJson('entrenamiento_auto')?['salidas'] as Map?;
+
+    // Una forma de llevar el stop: resultado medio por operación y porcentaje de aciertos
+    Widget forma(String etiqueta, Map? e) {
+      if (e == null || ((e['casos'] as num?) ?? 0) == 0) return Dato(etiqueta, '—');
+      final x = (e['mediaPct'] as num).toDouble();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Dato(etiqueta, '${signo(x)}${pct(x)}', color: colorDe(x)),
+        Text('${numero((e['aciertosPct'] as num).toDouble(), 0)} % de aciertos',
+            style: const TextStyle(fontSize: 11, color: gris)),
+      ]);
+    }
+
+    Widget bolsa(String clave, String nombre) {
+      final m = historico?[clave] as Map?;
+      final fijo = varianteDeStop(m, 'fijo');
+      final sube = varianteDeStop(m, 'sube');
+      final pegado = varianteDeStop(m, 'pegado');
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+              '$nombre${sube == null ? '' : ' · histórico desde 2005, ${sube['casos']} operaciones'}',
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: forma('Stop fijo', fijo)),
+            Expanded(child: forma('Como lo hago', sube)),
+            Expanded(child: forma('Desde el día 1', pegado)),
+          ]),
+        ]),
+      );
+    }
+
+    // Lo que va saliendo: operaciones (de la cartera y de fuera) en las que se subió el stop
+    final cerradas =
+        [...c.operaciones, ...c.operacionesSombra].where((o) => o.stopSubido == true).toList();
+    final abiertas = [...c.posiciones, ...c.posicionesSombra].where((p) => p.stopSubido).length;
+    final ganadas = cerradas.where((o) => o.acierto).length;
+    final media = cerradas.isEmpty
+        ? 0.0
+        : cerradas.map((o) => o.resultadoPct).reduce((a, b) => a + b) / cerradas.length;
+
+    return [
+      const Seccion('Stop que sube con el precio'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text(
+                'Cada operación empieza con su stop inicial. Cuando al cierre ya gana lo que '
+                'arriesgaba, subo el stop detrás del precio (a la misma distancia que tenía al '
+                'principio) y ya no lo bajo: si el valor se da la vuelta, vendo ahí y conservo '
+                'parte de lo ganado (si abre de golpe por debajo del stop, vendo a ese precio). '
+                'No lo subo antes porque, medido en el histórico, un stop pegado al precio '
+                'desde el primer día saca de las operaciones demasiado pronto. Aquí comparo las '
+                'tres formas: dejarlo fijo, subirlo como lo hago y subirlo desde el primer día. '
+                'Es el resultado medio por operación, ya con comisiones.',
+                style: TextStyle(fontSize: 12, color: gris)),
+            const SizedBox(height: 12),
+            bolsa('espana', 'Bolsa española'),
+            bolsa('eeuu', 'Nasdaq'),
+            Row(children: [
+              Expanded(
+                  child: Dato('Con el stop subido, ahora',
+                      '${cerradas.length} cerradas · $abiertas abiertas')),
+              Expanded(
+                  child: Dato(
+                      'En ganancia · resultado medio',
+                      cerradas.isEmpty
+                          ? '—'
+                          : '$ganadas de ${cerradas.length} · ${signo(media)}${pct(media)}',
+                      color: cerradas.isEmpty ? null : colorDe(media))),
+            ]),
+            const SizedBox(height: 12),
             if (historico == null)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),

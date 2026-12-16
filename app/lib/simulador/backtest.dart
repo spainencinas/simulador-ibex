@@ -302,8 +302,13 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       } else if (p.sesiones >= Riesgo.sesionesMaximas) {
         cerrar(p, ci);
       } else {
-        final riesgo = p.entrada - p.stopInicial;
-        if (ci >= p.entrada + riesgo && p.stop < p.entrada) p.stop = p.entrada;
+        // Al cierre, el stop sube detrás del precio si la operación ya gana lo que arriesgaba
+        p.stop = stopDeSeguimiento(
+            entrada: p.entrada,
+            stopInicial: p.stopInicial,
+            stopActual: p.stop,
+            cierre: ci,
+            usd: mercado == Mercado.eeuu);
         siguen.add(p);
       }
     }
@@ -575,8 +580,12 @@ Map<String, dynamic> probarSubidasFuertes(Map<String, dynamic> args) {
       } else if (p.sesiones >= Riesgo.sesionesMaximas) {
         cerrar(p, cierre);
       } else {
-        final riesgo = p.entrada - p.stopInicial;
-        if (cierre >= p.entrada + riesgo && p.stop < p.entrada) p.stop = p.entrada;
+        p.stop = stopDeSeguimiento(
+            entrada: p.entrada,
+            stopInicial: p.stopInicial,
+            stopActual: p.stop,
+            cierre: cierre,
+            usd: mercado == Mercado.eeuu);
         siguen.add(p);
       }
     }
@@ -750,8 +759,13 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
           salida = objetivo;
         } else if (sesiones >= Riesgo.sesionesMaximas) {
           salida = v[x].cierre;
-        } else if (v[x].cierre >= entrada + (entrada - stopInicial) && stop < entrada) {
-          stop = entrada;
+        } else {
+          stop = stopDeSeguimiento(
+              entrada: entrada,
+              stopInicial: stopInicial,
+              stopActual: stop,
+              cierre: v[x].cierre,
+              usd: usd);
         }
         if (salida != null) {
           if (Aprendizaje.resultadoSospechoso(entrada, salida)) return null;
@@ -841,10 +855,23 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
   };
 }
 
+/// Las tres formas de llevar el stop que se comparan en el repaso diario del histórico.
+/// La segunda es la que usa el simulador.
+const variantesDeStop = <Map<String, dynamic>>[
+  {'nombre': 'fijo', 'seguir': 'cierre', 'distancia': 99.0},
+  {
+    'nombre': 'sube',
+    'seguir': 'cierre',
+    'distancia': Riesgo.seguimientoDistanciaR,
+    'desde': Riesgo.seguimientoDesdeR,
+  },
+  {'nombre': 'pegado', 'seguir': 'cierre', 'distancia': Riesgo.seguimientoDistanciaR},
+];
+
 /// Mide, señal a señal, cómo salen las operaciones según la forma de mover el stop
 /// mientras el valor sube. Las entradas son las de siempre (en el precio previsto o al
 /// momento); lo que cambia es la salida. Como [medirEntradas]: sin capital ni
-/// aprendizaje por medio, con las reglas iniciales.
+/// aprendizaje por medio, con las reglas que se le pasen (o las iniciales).
 ///
 /// [variantes] = lista de mapas con:
 ///   'nombre'    texto para el informe
@@ -863,8 +890,14 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
   final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
   final umbral = (args['umbral'] as num?)?.toDouble() ?? umbralInicial;
   final retroceso = (args['retroceso'] as num?)?.toDouble() ?? retrocesoInicial;
+  // Con los pesos que se le pasen (los que tiene ahora el simulador) o con los iniciales
+  final pesos = <String, double>{
+    ...pesosIniciales,
+    ...?(args['pesos'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+  };
   final variantes = [
-    for (final v in (args['variantes'] as List)) Map<String, dynamic>.from(v as Map)
+    for (final v in ((args['variantes'] as List?) ?? variantesDeStop))
+      Map<String, dynamic>.from(v as Map)
   ];
   final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
   final usd = mercado == Mercado.eeuu;
@@ -975,7 +1008,7 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
       if (atr == null) continue;
       final c = condicionesEn(serie, ind, i,
           mercadoBajista: bajista, liquidezMin: liquidezMinimaPara(importe));
-      if (c == null || puntuar(c, pesosIniciales) < umbral) continue;
+      if (c == null || puntuar(c, pesos) < umbral) continue;
       final cierre = v[i].cierre;
       final plan = planOrden(cierre, atr, retroceso, usd: usd);
       if (plan.entrada <= 0 || plan.stop <= 0) continue;
