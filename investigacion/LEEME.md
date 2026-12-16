@@ -266,9 +266,12 @@ de una décima de R, para no avisar por céntimos), `ratioBeneficioRiesgo` = 4 y
 tabla; la medición de entradas, que usa la función del motor, da lo mismo. En el
 repaso completo con cartera (el que cambia mucho con cualquier detalle) sale +0,6 % al
 año en la bolsa española (con la 0.7.5, −6,1 %) y +5,1 % en el Nasdaq (−0,6 %), por
-debajo de sus índices (+3,3 % y +13,5 %). Esa cifra no vale al decimal: en tres pasadas
-del mismo día (12:46, 14:04 y 14:20, con los mismos datos salvo la vela en curso) salió
-+0,6 %, +1,3 % y +2,8 % en la bolsa española y +5,1 %, +4,0 % y +5,1 % en el Nasdaq. El
+debajo de sus índices (+3,3 % y +13,5 %). Esa cifra no vale ni al entero: en cinco
+pasadas del mismo día (de 12:46 a 14:45, con los mismos datos salvo la vela en curso y
+lo que Yahoo tenía en cada momento de la sesión anterior) salió +0,6 %, +1,3 %, +2,8 %,
++0,7 % y −2,6 % en la bolsa española y +5,1 %, +4,0 %, +5,1 %, +4,4 % y +3,6 % en el
+Nasdaq. Tampoco vale, por lo mismo, la comparación con el −6,1 % de la 0.7.5, que salió
+de una sola pasada: lo que sostiene la mejora es la medición señal a señal. El
 repaso aprende por el camino (cada operación cerrada retoca los pesos), así que una
 diferencia mínima al principio acaba en otra lista de operaciones. La app lo dice ahora
 en su aviso diario («orientativo»). Las mediciones señal a señal no tienen ese problema:
