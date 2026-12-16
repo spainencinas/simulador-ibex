@@ -78,6 +78,12 @@ Los titulares y los precios no están en el repositorio. Un commit con
   deja cifrado con `publica.pem` en la rama `build-output`; en claro solo queda
   si la prueba pasó.
 - `[analizar]`: revisa el código y pasa las pruebas, sin compilar la app.
+  No detecta las caídas del compilador nativo (el que genera la app para el
+  móvil): esas solo salen al compilar. Si pasa, la compilación se repite sola con
+  trazas y deja al final de `build.log` la última función que estaba compilando.
+  Caso conocido (Dart 3.5.4, versión 0.7.5): `precompiler.cc: unreachable code` al
+  compilar una función que desestructuraba un registro `(Posicion, double, double)`;
+  con una clase pequeña en su lugar, compila.
 - `[investigacion] prueba=nombre`: ejecuta `app/test_red/nombre_test.dart` y
   deja el informe en la rama `investigacion-output`.
 
