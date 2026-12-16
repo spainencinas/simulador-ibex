@@ -94,7 +94,7 @@ class VistaEscapadas extends StatelessWidget {
           ]),
         ),
       ),
-      for (final f in escapadas) _tarjeta(context, f),
+      for (final f in escapadas) _tarjeta(context, f, captura),
       if (cogidas.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -132,8 +132,15 @@ class VistaEscapadas extends StatelessWidget {
                   'y cuántas cayeron con fuerza.',
                   style: TextStyle(fontSize: 12, color: gris)),
               const SizedBox(height: 8),
-              for (final m in motivos)
+              for (final m in motivos) ...[
                 _fila(nombreCorto[m.condicion] ?? m.condicion, m.suben, m.caen),
+                if (_historicoCorto(captura, m.condicion).isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(_historicoCorto(captura, m.condicion),
+                        style: const TextStyle(fontSize: 12, color: gris)),
+                  ),
+              ],
             ],
             if (captura != null && ((captura['subidas'] as num?) ?? 0) > 0) ...[
               const Divider(height: 18),
@@ -146,6 +153,15 @@ class VistaEscapadas extends StatelessWidget {
         ),
       ),
     ];
+  }
+
+  /// En pocas palabras, lo que pasó en el histórico con lo descartado por un motivo.
+  String _historicoCorto(Map? captura, String motivo) {
+    final m = (captura?['motivos'] as Map?)?[motivo];
+    if (m is! Map || ((m['dias'] as num?) ?? 0) < 300) return '';
+    return 'En el histórico: de cada 100 descartes por esto, al día siguiente subieron con '
+        'fuerza ${numero((m['subePct'] as num).toDouble(), 1)} y cayeron con fuerza '
+        '${numero((m['caePct'] as num).toDouble(), 1)}.';
   }
 
   /// Una fila de la cuenta: motivo, subidas fuertes y caídas fuertes.
@@ -167,8 +183,9 @@ class VistaEscapadas extends StatelessWidget {
         ]),
       );
 
-  Widget _tarjeta(BuildContext context, Map<String, dynamic> f) {
+  Widget _tarjeta(BuildContext context, Map<String, dynamic> f, Map? captura) {
     final causa = f['causa'] as String;
+    final historico = historicoDelMotivo(captura, f['motivo'] as String?);
     final (IconData icono, Color color) = switch (causa) {
       'descartada' => (Icons.rule, ambar),
       'orden' => (Icons.shopping_cart_outlined, ambar),
@@ -192,6 +209,10 @@ class VistaEscapadas extends StatelessWidget {
         children: [
           if ('${f['explicacion']}'.isNotEmpty)
             Text('${f['explicacion']}', style: const TextStyle(fontSize: 13)),
+          if (historico.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(historico, style: const TextStyle(fontSize: 13)),
+          ],
           if (f['impulso'] != null) ...[
             const SizedBox(height: 6),
             Text('${f['impulso']}', style: const TextStyle(fontSize: 13)),

@@ -6,10 +6,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/escapadas.dart';
+import 'package:simulador_ibex/analisis/estrategia.dart' show motivoPrincipal;
 import 'package:simulador_ibex/analisis/prediccion.dart' show diaRadar;
 import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/datos/serie.dart';
 import 'package:simulador_ibex/datos/valores.dart';
+import 'package:simulador_ibex/simulador/backtest.dart' show medirCaptura;
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
 import 'package:simulador_ibex/ui/escapadas.dart' show fraseDeCaptura;
@@ -21,7 +23,8 @@ void main() {
 
   /// [n] sesiones tranquilas que acaban el lunes cerrando a 10,00, más la vela del martes
   /// que se le pase.
-  Serie serie(String simbolo, {Vela? delMartes, int n = 320, double volumen = 400000}) {
+  Serie serie(String simbolo,
+      {Vela? delMartes, int n = 320, double volumen = 400000, double ruido = 0.004}) {
     final rng = math.Random(simbolo.hashCode & 0xffff);
     final fechas = <DateTime>[];
     var d = lunes;
@@ -31,7 +34,7 @@ void main() {
     }
     final cierres = <double>[10.0];
     for (var k = 1; k < n; k++) {
-      cierres.add(cierres.last / (1 + (rng.nextDouble() - 0.5) * 0.004));
+      cierres.add(cierres.last / (1 + (rng.nextDouble() - 0.5) * ruido));
     }
     final velas = <Vela>[];
     for (var k = n - 1; k >= 0; k--) {
@@ -375,6 +378,46 @@ void main() {
     expect(sesionesRepasadas(12, conEn: false), 'últimas 12 sesiones repasadas');
   });
 
+  test('el motivo que más pesa: lo que más resta o lo que más falta', () {
+    const p = <String, double>{
+      'tendencia_alcista': 2.0,
+      'rsi_sano': 1.0,
+      'bajo_mm200': -3.0,
+      'vela_bajista': -1.5,
+      'noticias_positivas': 4.0, // no es técnica: nunca es «lo que faltaba»
+    };
+    var m = motivoPrincipal({'bajo_mm200': true, 'vela_bajista': true}, p)!;
+    expect([m.condicion, m.resta], ['bajo_mm200', true]);
+    m = motivoPrincipal({'vela_bajista': true}, p)!;
+    expect([m.condicion, m.resta], ['tendencia_alcista', false]); // faltan 2,0; restan 1,5
+    m = motivoPrincipal({'tendencia_alcista': true}, p)!;
+    expect([m.condicion, m.resta], ['rsi_sano', false]);
+    expect(motivoPrincipal({'tendencia_alcista': true, 'rsi_sano': true}, p), isNull);
+  });
+
+  test('cada motivo de descarte se contrasta con lo que pasó en el histórico', () {
+    Map<String, dynamic> medicion(double sube, double cae, {int dias = 120000}) => {
+          'desde': 2005,
+          'cualquierDiaSubePct': 6.4,
+          'cualquierDiaCaePct': 6.0,
+          'motivos': {
+            'bajo_mm200': {'dias': dias, 'subePct': sube, 'caePct': cae},
+          },
+        };
+    expect(
+        historicoDelMotivo(medicion(8.1, 8.9), 'bajo_mm200'),
+        'En el histórico desde 2005, de cada 100 veces que descarté un valor sobre todo por este '
+        'motivo (120.000 casos), al día siguiente subió con fuerza 8,1 y cayó con fuerza 8,9; un '
+        'día cualquiera, 6,4 y 6,0. Suben y caen con fuerza en la misma proporción que un día '
+        'cualquiera: con lo que se sabía la víspera, esta subida no se distinguía de una caída.');
+    expect(historicoDelMotivo(medicion(5.0, 9.0), 'bajo_mm200'), endsWith('es un descarte que protege.'));
+    expect(historicoDelMotivo(medicion(9.0, 5.0), 'bajo_mm200'), endsWith('es un descarte a revisar.'));
+    expect(historicoDelMotivo(medicion(9.0, 5.0, dias: 120), 'bajo_mm200'), ''); // pocos casos
+    expect(historicoDelMotivo(medicion(9.0, 5.0), 'sobrecompra'), '');
+    expect(historicoDelMotivo(medicion(9.0, 5.0), null), '');
+    expect(historicoDelMotivo(null, 'bajo_mm200'), '');
+  });
+
   test('la frase sobre si veo venir las subidas se saca de las cifras', () {
     Map<String, dynamic> k(double sube, double cae, double base) => {
           'desde': 2005,
@@ -442,6 +485,35 @@ void main() {
       expect(c.diario.first['x'], contains('Aún son pocos casos para sacar una conclusión'));
       // La misma sesión no se repasa dos veces
       expect(motor.probarEscapadas(c, madrid(15, 19)), isEmpty);
+    });
+
+    test('la medición del histórico cuadra: cada día analizado tiene señal o un motivo', () {
+      for (final simbolo in ['SAN.MC', 'TEF.MC', 'BBVA.MC', 'ITX.MC']) {
+        al.guardarSerie(serie(simbolo, ruido: 0.12)); // días de hasta ±6 %
+      }
+      final k = medirCaptura({
+        'ruta': al.ruta,
+        'mercado': 'espana',
+        'umbral': 4.5,
+        'importe': 2000.0,
+        'pesos': pesos,
+      });
+      expect(k['error'], isNull);
+      expect(k['desde'], 2005);
+      expect(k['dias'] as int, greaterThan(300));
+      expect(k['subidas'] as int, greaterThan(0));
+      expect(k['caidas'] as int, greaterThan(0));
+      var descartados = 0, subenDescartados = 0.0;
+      for (final m in (k['motivos'] as Map).values) {
+        descartados += (m as Map)['dias'] as int;
+        subenDescartados += (m['subePct'] as double) * (m['dias'] as int) / 100;
+        expect(m['subePct'] as double, inInclusiveRange(0, 100));
+        expect(m['caePct'] as double, inInclusiveRange(0, 100));
+      }
+      expect(descartados + (k['senales'] as int), k['dias']);
+      // Las subidas fuertes son las que tenían señal más las de lo descartado
+      final conSenal = (k['subidasConSenalPct'] as double) * (k['subidas'] as int) / 100;
+      expect(conSenal + subenDescartados, closeTo((k['subidas'] as int).toDouble(), 1e-6));
     });
 
     test('con la sesión abierta repasa la anterior, y la de hoy cuando cierra', () {

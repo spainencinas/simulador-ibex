@@ -308,6 +308,42 @@ double puntuar(Map<String, bool> cond, Map<String, double> pesos) {
   return p;
 }
 
+/// El motivo que más pesa en un descarte.
+class MotivoDescarte {
+  final String condicion;
+
+  /// true: es una condición en contra que se cumple (resta puntos); false: es una
+  /// condición a favor que no se cumple (le faltan esos puntos).
+  final bool resta;
+  const MotivoDescarte(this.condicion, this.resta);
+}
+
+final _tecnicas = condicionesTecnicas.toSet();
+
+/// Por qué un valor se queda sin llegar al umbral, dicho con una sola condición: la
+/// que más resta de las que se cumplen o, si pesa más, la técnica a favor de más peso
+/// que no se cumple. Devuelve null si no hay ninguna.
+MotivoDescarte? motivoPrincipal(Map<String, bool> cond, Map<String, double> pesos) {
+  String? falta, resta;
+  var pesoFalta = 0.05, pesoResta = -0.05;
+  for (final e in pesos.entries) {
+    final cumple = cond[e.key] == true;
+    if (cumple) {
+      if (e.value < pesoResta) {
+        resta = e.key;
+        pesoResta = e.value;
+      }
+    } else if (e.value > pesoFalta && _tecnicas.contains(e.key)) {
+      falta = e.key;
+      pesoFalta = e.value;
+    }
+  }
+  if (resta != null && (falta == null || -pesoResta >= pesoFalta)) {
+    return MotivoDescarte(resta, true);
+  }
+  return falta == null ? null : MotivoDescarte(falta, false);
+}
+
 class Plan {
   final double entrada, stop, objetivo;
   Plan(this.entrada, this.stop, this.objetivo);

@@ -232,27 +232,16 @@ Map<String, dynamic> revisarEscapadas({
         if (restaba.isNotEmpty) 'Le restaba: ${restaba.take(3).map(nombre).join(', ')}.',
       ];
       // El motivo que más pesa: lo que más restaba o lo que más le faltaba
-      final MapEntry<String, double>? principal;
-      final bool resta;
-      if (restaba.isNotEmpty && (faltaba.isEmpty || -restaba.first.value >= faltaba.first.value)) {
-        principal = restaba.first;
-        resta = true;
-      } else if (faltaba.isNotEmpty) {
-        principal = faltaba.first;
-        resta = false;
-      } else {
-        principal = null;
-        resta = false;
-      }
+      final principal = motivoPrincipal(cond, pesos);
       final porQue = principal == null
           ? 'no sumaba lo suficiente'
-          : '${resta ? 'le restaba' : 'le faltaba'} '
-              '${_enFrase[principal.key] ?? (nombreCorto[principal.key] ?? principal.key).toLowerCase()}';
+          : '${principal.resta ? 'le restaba' : 'le faltaba'} '
+              '${_enFrase[principal.condicion] ?? (nombreCorto[principal.condicion] ?? principal.condicion).toLowerCase()}';
       final porPoco = umbralDeAyer - punt <= 1.0;
       return {
         ...base,
         'causa': 'descartada',
-        if (principal != null) 'motivo': principal.key,
+        if (principal != null) 'motivo': principal.condicion,
         'titulo': 'La descarté${porPoco ? ' por poco' : ''}: ${_n(punt, 1)} puntos de '
             '${_n(umbralDeAyer, 1)} ($porQue).',
         'explicacion': partes.join(' '),
@@ -504,6 +493,37 @@ List<MotivoRepetido> motivosQueSeRepiten(Map<String, dynamic> acumulado, {int cu
       return porTotal != 0 ? porTotal : a.condicion.compareTo(b.condicion);
     });
   return filas.take(cuantos).toList();
+}
+
+/// Lo que dice el histórico de un motivo de descarte ([medicion] es lo que devuelve la
+/// medición diaria de una bolsa, `medirCaptura`): los días en que un valor se quedó
+/// fuera sobre todo por [motivo], cuántas veces subió o cayó con fuerza al día
+/// siguiente, comparado con un día cualquiera. Vacío si no hay datos bastantes.
+String historicoDelMotivo(Map? medicion, String? motivo) {
+  final m = motivo == null ? null : (medicion?['motivos'] as Map?)?[motivo];
+  if (medicion == null || m is! Map) return '';
+  final dias = (m['dias'] as num?)?.toInt() ?? 0;
+  final sube = (m['subePct'] as num?)?.toDouble() ?? 0;
+  final cae = (m['caePct'] as num?)?.toDouble() ?? 0;
+  final baseSube = (medicion['cualquierDiaSubePct'] as num?)?.toDouble() ?? 0;
+  final baseCae = (medicion['cualquierDiaCaePct'] as num?)?.toDouble() ?? 0;
+  if (dias < 300 || cae <= 0 || baseSube <= 0 || baseCae <= 0) return '';
+  final proporcion = (sube / cae) / (baseSube / baseCae);
+  final String lectura;
+  if (proporcion > 1.2) {
+    lectura = 'Por este motivo se quedan fuera más subidas que caídas de lo normal: es un '
+        'descarte a revisar.';
+  } else if (proporcion < 1 / 1.2) {
+    lectura = 'Por este motivo se quedan fuera más caídas que subidas de lo normal: es un '
+        'descarte que protege.';
+  } else {
+    lectura = 'Suben y caen con fuerza en la misma proporción que un día cualquiera: con lo '
+        'que se sabía la víspera, esta subida no se distinguía de una caída.';
+  }
+  return 'En el histórico desde ${medicion['desde']}, de cada 100 veces que descarté un valor '
+      'sobre todo por este motivo (${_n(dias.toDouble(), 0)} casos), al día siguiente subió con '
+      'fuerza ${_n(sube, 1)} y cayó con fuerza ${_n(cae, 1)}; un día cualquiera, '
+      '${_n(baseSube, 1)} y ${_n(baseCae, 1)}. $lectura';
 }
 
 /// «En la última sesión repasada» o «En las últimas N sesiones repasadas».

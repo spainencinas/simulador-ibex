@@ -1776,7 +1776,7 @@ class Motor {
         escapadas.isEmpty
             ? '${nombreMercado(m)}: tenía las subidas fuertes de la sesión'
             : '${nombreMercado(m)}: ${escapadas.length == 1 ? 'se me escapó una subida' : 'se me escaparon ${escapadas.length} subidas'}',
-        '${r['resumen']}'
+        'Sesión del ${fmtFecha(sesion)}. ${r['resumen']}'
             '${lineas.isEmpty ? '' : '\n${lineas.join('\n')}'}'
             '${escapadas.length > 4 ? '\n... y ${escapadas.length - 4} más.' : ''}'
             '\nEl detalle de cada una, en la pestaña Foco, vista Escapadas.');
@@ -1791,7 +1791,7 @@ class Motor {
     c.anotar(
         'escapadas',
         'Subidas que no tenía: ${nombreMercado(m)}',
-        '${r['resumen']}\n'
+        'Sesión del ${fmtFecha(sesion)}. ${r['resumen']}\n'
             '${sesionesRepasadas(acumulado['sesiones'] as int)}: de lo que descarté por '
             'puntuación, ${par('descartada')}; de lo que tenía con orden o señal sin entrar, '
             '${par('orden')}; de lo que no analizo, ${par('filtro')}. Un descarte solo es un '

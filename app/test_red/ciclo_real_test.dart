@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simulador_ibex/analisis/escapadas.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart';
 import 'package:simulador_ibex/analisis/indicadores.dart';
 import 'package:simulador_ibex/analisis/noticias.dart';
@@ -184,6 +185,7 @@ void main() {
 
     // Subidas fuertes que no tenía: el repaso de la última sesión cerrada de cada bolsa
     print('ERROR DE ESCAPADAS: ${al.leerJson('estado')?['errorEscapadas']}');
+    final captura = al.leerJson('entrenamiento_auto')?['captura'] as Map?;
     for (final m in Mercado.values) {
       final e = al.leerJson('escapadas_${m.name}');
       if (e == null) {
@@ -196,17 +198,29 @@ void main() {
           'plan ${e['conPlan']} · escáner ${e['conEscaner']}: ${e['resumen']}');
       print('   motivos de descarte: suben ${e['motivos']} · caen ${e['motivosCaidas']}');
       for (final f in ((e['subidas'] as List?) ?? const []).take(8)) {
+        final historico = historicoDelMotivo(captura?[m.name] as Map?, f['motivo'] as String?);
         print('   ${f['empresa']} +${(f['var'] as num).toStringAsFixed(1)} % [${f['causa']}] '
             '${f['titulo']} ${f['explicacion']}'
+            '${historico.isEmpty ? '' : ' // $historico'}'
             '${f['impulso'] == null ? '' : ' // ${f['impulso']}'}'
             '${f['radarPuesto'] == null ? '' : ' (radar: puesto ${f['radarPuesto']} de ${f['radarDe']})'}'
             '${f['noticia'] == null ? '' : ' (foco: ${f['noticia']})'}');
       }
       expect(e['resumen'], isNotEmpty);
     }
-    final captura = al.leerJson('entrenamiento_auto')?['captura'] as Map?;
     for (final m in ['espana', 'eeuu']) {
-      print('CAPTURA $m: ${captura?[m]}');
+      final k = captura?[m] as Map?;
+      final sinMotivos = Map<dynamic, dynamic>.of(k ?? const {})..remove('motivos');
+      print('CAPTURA $m: $sinMotivos');
+      final motivos = ((k?['motivos'] as Map?) ?? const {}).entries.toList()
+        ..sort((a, b) => ((b.value as Map)['dias'] as num).compareTo((a.value as Map)['dias'] as num));
+      for (final e in motivos) {
+        final v = e.value as Map;
+        print('   descartado por ${e.key}: ${v['dias']} días · sube fuerte '
+            '${(v['subePct'] as num).toStringAsFixed(2)} % · cae fuerte '
+            '${(v['caePct'] as num).toStringAsFixed(2)} % · media del día siguiente '
+            '${(v['mediaPct'] as num).toStringAsFixed(3)} %');
+      }
     }
 
     // El stop que sube, medido en el histórico por el repaso diario

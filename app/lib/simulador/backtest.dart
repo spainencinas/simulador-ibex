@@ -1247,6 +1247,10 @@ Map<String, dynamic> medirCaptura(Map<String, dynamic> args) {
   double dias = 0, senales = 0;
   double subidas = 0, subidasConSenal = 0, subidasSinAnalisis = 0;
   double caidas = 0, caidasConSenal = 0, caidasSinAnalisis = 0;
+  double sumaMov = 0, sumaMovSenal = 0;
+  // Por motivo principal de descarte: [días, subidas fuertes, caídas fuertes, suma del
+  // movimiento del día siguiente]
+  final porMotivo = <String, List<double>>{};
   for (final s in valoresDe(mercado).keys) {
     final serie = almacen.leerSerieCompleta(s);
     if (serie == null || serie.velas.length < 260) continue;
@@ -1266,8 +1270,19 @@ Map<String, dynamic> medirCaptura(Map<String, dynamic> args) {
         continue;
       }
       dias += 1;
+      sumaMov += mov;
       final senal = puntuar(c, pesos) >= umbral;
-      if (senal) senales += 1;
+      if (senal) {
+        senales += 1;
+        sumaMovSenal += mov;
+      } else {
+        final motivo = motivoPrincipal(c, pesos)?.condicion ?? 'otros';
+        final t = porMotivo[motivo] ??= [0, 0, 0, 0];
+        t[0] += 1;
+        if (sube) t[1] += 1;
+        if (cae) t[2] += 1;
+        t[3] += mov;
+      }
       if (sube) {
         subidas += 1;
         if (senal) subidasConSenal += 1;
@@ -1295,5 +1310,18 @@ Map<String, dynamic> medirCaptura(Map<String, dynamic> args) {
     'trasSenalCaePct': pct(caidasConSenal, senales),
     'cualquierDiaSubePct': pct(subidas, dias),
     'cualquierDiaCaePct': pct(caidas, dias),
+    // Movimiento medio del día siguiente (%), con señal y un día cualquiera
+    'mediaTrasSenalPct': senales == 0 ? 0.0 : sumaMovSenal / senales,
+    'mediaCualquierDiaPct': dias == 0 ? 0.0 : sumaMov / dias,
+    // Lo que pasó al día siguiente con lo descartado, según el motivo que más pesó
+    'motivos': {
+      for (final e in porMotivo.entries)
+        e.key: {
+          'dias': e.value[0].toInt(),
+          'subePct': pct(e.value[1], e.value[0]),
+          'caePct': pct(e.value[2], e.value[0]),
+          'mediaPct': e.value[0] == 0 ? 0.0 : e.value[3] / e.value[0],
+        }
+    },
   };
 }
