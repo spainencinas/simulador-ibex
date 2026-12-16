@@ -257,7 +257,12 @@ Lo que sale:
 
 En la app: `Riesgo.stopAntes`, `stopRitmo` y `stopPaso` (el stop se mueve en escalones
 de una décima de R, para no avisar por céntimos), `ratioBeneficioRiesgo` = 4 y
-`sesionesMaximas` = 40. Las compras por subida fuerte y por noticias (en prueba)
+`sesionesMaximas` = 40. Tal como va en la app, con los escalones, la regla da +0,30 % y
++0,62 % por operación (39,1 % y 39,4 % de aciertos), algo más que la continua de la
+tabla; la medición de entradas, que usa la función del motor, da lo mismo. En el
+repaso completo con cartera (el que cambia mucho con cualquier detalle) sale +0,6 % al
+año en la bolsa española (con la 0.7.5, −6,1 %) y +5,1 % en el Nasdaq (−0,6 %), por
+debajo de sus índices (+3,3 % y +13,5 %). Las compras por subida fuerte y por noticias (en prueba)
 conservan objetivo 2R y su plazo: no se han medido con el nuevo. Las operaciones
 abiertas con versiones anteriores conservan su objetivo y su plazo de 20 sesiones. El
 repaso diario compara cuatro formas (la de ahora, la de antes, sin mover el stop y a la

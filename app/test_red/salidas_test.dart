@@ -2,8 +2,8 @@
 // Se lanza con "[investigacion] prueba=salidas" en el commit.
 //
 // Cruza formas de llevar el stop (filas) con el objetivo y el plazo (tablas). De cada
-// combinación: resultado medio por operación ya con comisiones, diferencia con lo que hace
-// hoy la app operación a operación (con su margen de error), resultado frente al índice en
+// combinación: resultado medio por operación ya con comisiones, diferencia con lo que hacía
+// la 0.7.5 operación a operación (con su margen de error), resultado frente al índice en
 // los mismos días, aciertos, pérdida media de las que pierden, ganancia media de las que
 // ganan, sesiones y el resultado en cada mitad del periodo (antes y después de 2016).
 import 'dart:io';
@@ -35,8 +35,8 @@ void main() {
     const cuarto = {'seguir': 'curva', 'potencia': 1.0, 'factor': 0.25};
     const curva2 = {'seguir': 'curva', 'potencia': 2.0};
     final objetivos = <String, Map<String, dynamic>>{
-      'objetivo 2R, 20 sesiones (como ahora)': {},
-      'objetivo 3R, 20 sesiones': {'objetivoR': 3.0},
+      'objetivo 2R, 20 sesiones (hasta la 0.7.5)': {'objetivoR': 2.0, 'sesiones': 20},
+      'objetivo 3R, 20 sesiones': {'objetivoR': 3.0, 'sesiones': 20},
       'objetivo 3R, 30 sesiones': {'objetivoR': 3.0, 'sesiones': 30},
       'objetivo 4R, 30 sesiones': {'objetivoR': 4.0, 'sesiones': 30},
       'objetivo 4R, 40 sesiones': {'objetivoR': 4.0, 'sesiones': 40},
@@ -44,13 +44,14 @@ void main() {
       'sin objetivo, 40 sesiones': {'objetivo': false, 'sesiones': 40},
     };
     final stops = <String, Map<String, dynamic>>{
-      // La primera es la referencia: lo que hace la app (0.7.5)
+      // La primera, con el primer objetivo, es la referencia: lo que hacía la 0.7.5
       'B 0.7.5: nada antes; luego a la par': nada,
       'A fijo': {'seguir': 'cierre', 'distancia': 99.0},
       'C a la par desde el primer día': {'seguir': 'curva', 'potencia': 1.0},
       'G mitad antes; luego a la par': mitad,
       'G75 mitad antes; luego 0,75': {...mitad, 'ritmo': 0.75},
       'G50 mitad antes; luego 0,5': {...mitad, 'ritmo': 0.5},
+      'G50e como G50, en escalones (0.7.6)': {...mitad, 'ritmo': 0.5, 'paso': 0.1},
       'B75 nada antes; luego 0,75': {...nada, 'ritmo': 0.75},
       'B50 nada antes; luego 0,5': {...nada, 'ritmo': 0.5},
       'H cuarto antes; luego a la par': cuarto,
