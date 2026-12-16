@@ -906,6 +906,7 @@ class _CuentaSalida {
 ///   'distancia' a cuánto queda el stop del mejor cierre
 ///   'desde'     ganancia al cierre a partir de la cual empieza a seguirlo ('cierre')
 ///   'potencia'  y 'factor': la forma de la subida antes de ganar 1R ('curva')
+///   'ritmo'     cuánto sube el stop por cada 1 que sube el cierre desde que gana 1R
 ///   'dias'      sesiones cerradas en ganancia a partir de las cuales el stop sube a
 ///               'nivelDias' (R respecto a la compra, o 'minimo' = el mínimo desde la
 ///               compra); 'diasSeguidos' = true si tienen que ser seguidas
@@ -970,6 +971,7 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
       final desdeR = (va['desde'] as num?)?.toDouble() ?? 0.0;
       final potencia = (va['potencia'] as num?)?.toDouble() ?? 0.0;
       final factor = (va['factor'] as num?)?.toDouble() ?? 1.0;
+      final ritmo = (va['ritmo'] as num?)?.toDouble() ?? 1.0;
       final dias = (va['dias'] as num?)?.toInt() ?? 0;
       final diasSeguidos = va['diasSeguidos'] == true;
       final alMinimo = va['nivelDias'] == 'minimo';
@@ -1032,7 +1034,8 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
                 mejorCierre: mejorCierre,
                 potencia: potencia,
                 factor: factor,
-                distancia: d);
+                distancia: d,
+                ritmo: ritmo);
           } else if (modo == 'maximo') {
             nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
           } else if (modo == 'escalones') {

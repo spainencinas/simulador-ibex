@@ -46,9 +46,10 @@ class Riesgo {
 /// [stopInicial]) y g = lo que gana en ese mejor cierre, en veces R:
 ///  - mientras g < 1, el stop sube poco a poco desde el inicial:
 ///    stop inicial + [factor] × (2 − [distancia]) × g^[potencia] × R
-///    (con [potencia] 0 no se mueve hasta que gana 1R; con 1 sube a la par que el precio;
-///    con 2 o 3, despacio al principio y más deprisa según se acerca a ganar 1R);
-///  - desde g = 1, sigue al mejor cierre a [distancia] × R.
+///    (con [potencia] 0 no se mueve hasta que gana 1R; con 1 sube en proporción a lo que
+///    sube el precio; con 2 o 3, despacio al principio y más deprisa al acercarse a 1R);
+///  - al ganar 1R queda a [distancia] × R del cierre (con 1, en el precio de compra);
+///  - desde ahí sube [ritmo] por cada 1 que sube el mejor cierre (1 = a la par).
 /// Devuelve el nivel sin redondear; quien lo usa se queda con el más alto que haya tenido.
 double nivelDeStop({
   required double entrada,
@@ -57,11 +58,12 @@ double nivelDeStop({
   required double potencia,
   double factor = 1.0,
   double distancia = 1.0,
+  double ritmo = 1.0,
 }) {
   final riesgo = entrada - stopInicial;
   if (riesgo <= 0) return stopInicial;
   final g = (mejorCierre - entrada) / riesgo;
-  if (g >= 1 - 1e-9) return mejorCierre - distancia * riesgo;
+  if (g >= 1 - 1e-9) return entrada + (1 - distancia + ritmo * (g - 1)) * riesgo;
   if (g <= 0 || potencia <= 0) return stopInicial;
   return stopInicial + factor * (2 - distancia) * math.pow(g, potencia) * riesgo;
 }

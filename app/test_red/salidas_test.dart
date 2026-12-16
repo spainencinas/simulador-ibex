@@ -28,42 +28,39 @@ void main() {
     }, reintentarFallidos: true);
     print('Descarga: ${DateTime.now().difference(t0).inSeconds} s, sin datos ${errores.length}');
 
-    const antes075 = {'seguir': 'curva', 'potencia': 0.0};
+    // "antes" = lo que hace el stop mientras la operación gana menos de lo que arriesgaba
+    // (1R); "ritmo" = cuánto sube después por cada 1 que sube el cierre
+    const nada = {'seguir': 'curva', 'potencia': 0.0};
+    const mitad = {'seguir': 'curva', 'potencia': 1.0, 'factor': 0.5};
+    const cuarto = {'seguir': 'curva', 'potencia': 1.0, 'factor': 0.25};
+    const curva2 = {'seguir': 'curva', 'potencia': 2.0};
     final objetivos = <String, Map<String, dynamic>>{
       'objetivo 2R, 20 sesiones (como ahora)': {},
+      'objetivo 3R, 20 sesiones': {'objetivoR': 3.0},
       'objetivo 3R, 30 sesiones': {'objetivoR': 3.0, 'sesiones': 30},
+      'objetivo 4R, 30 sesiones': {'objetivoR': 4.0, 'sesiones': 30},
       'objetivo 4R, 40 sesiones': {'objetivoR': 4.0, 'sesiones': 40},
+      'sin objetivo, 30 sesiones': {'objetivo': false, 'sesiones': 30},
       'sin objetivo, 40 sesiones': {'objetivo': false, 'sesiones': 40},
     };
     final stops = <String, Map<String, dynamic>>{
       // La primera es la referencia: lo que hace la app (0.7.5)
-      'B 0.7.5: nada hasta 1R, luego a 1R': antes075,
+      'B 0.7.5: nada antes; luego a la par': nada,
       'A fijo': {'seguir': 'cierre', 'distancia': 99.0},
-      'X hasta la 0.7.4 (a la compra con 1R)': {'seguir': 'no'},
-      'C a la par desde el primer día (a 1R)': {'seguir': 'curva', 'potencia': 1.0},
-      'D curva 1,5 hasta 1R, luego a 1R': {'seguir': 'curva', 'potencia': 1.5},
-      'E curva 2 hasta 1R, luego a 1R': {'seguir': 'curva', 'potencia': 2.0},
-      'F curva 3 hasta 1R, luego a 1R': {'seguir': 'curva', 'potencia': 3.0},
-      'G mitad de la subida hasta 1R, luego a 1R': {'seguir': 'curva', 'potencia': 1.0, 'factor': 0.5},
-      'H cuarto de la subida hasta 1R, luego a 1R': {'seguir': 'curva', 'potencia': 1.0, 'factor': 0.25},
-      'I nada hasta 1R, luego a 1,5R': {'seguir': 'curva', 'potencia': 0.0, 'distancia': 1.5},
-      'J a la par (mitad) hasta 1R, luego a 1,5R': {'seguir': 'curva', 'potencia': 1.0, 'distancia': 1.5},
-      'K curva 2 hasta 1R, luego a 1,5R': {'seguir': 'curva', 'potencia': 2.0, 'distancia': 1.5},
-      'L nada hasta 1R, luego a 2R': {'seguir': 'curva', 'potencia': 0.0, 'distancia': 2.0},
-      'M 0.7.5 + 3 días ganando: a −0,5R': {...antes075, 'dias': 3, 'nivelDias': -0.5},
-      'N 0.7.5 + 3 días ganando: a la compra': {...antes075, 'dias': 3, 'nivelDias': 0.0},
-      'O 0.7.5 + 3 días ganando: al mínimo': {...antes075, 'dias': 3, 'nivelDias': 'minimo'},
-      'P 0.7.5 + 2 días ganando: a −0,5R': {...antes075, 'dias': 2, 'nivelDias': -0.5},
-      'Q 0.7.5 + 5 días ganando: a −0,5R': {...antes075, 'dias': 5, 'nivelDias': -0.5},
-      'R 0.7.5 + 3 días seguidos: a −0,5R': {...antes075, 'dias': 3, 'diasSeguidos': true, 'nivelDias': -0.5},
-      'S 0.7.5 + 5 días ganando: al mínimo': {...antes075, 'dias': 5, 'nivelDias': 'minimo'},
-      'T 0.7.5 + mínimo de 3 sesiones': {...antes075, 'minimoDe': 3},
-      'U 0.7.5 + mínimo de 5 sesiones': {...antes075, 'minimoDe': 5},
-      'V 0.7.5 + mínimo de 8 sesiones': {...antes075, 'minimoDe': 8},
-      'W curva 2 + 3 días ganando: a −0,5R': {'seguir': 'curva', 'potencia': 2.0, 'dias': 3, 'nivelDias': -0.5},
-      // Para comprobar la medición: las dos tienen que dar lo mismo que B y que C
-      'Y (comprobación de B)': {'seguir': 'cierre', 'distancia': 1.0, 'desde': 1.0},
-      'Z (comprobación de C)': {'seguir': 'cierre', 'distancia': 1.0},
+      'C a la par desde el primer día': {'seguir': 'curva', 'potencia': 1.0},
+      'G mitad antes; luego a la par': mitad,
+      'G75 mitad antes; luego 0,75': {...mitad, 'ritmo': 0.75},
+      'G50 mitad antes; luego 0,5': {...mitad, 'ritmo': 0.5},
+      'B75 nada antes; luego 0,75': {...nada, 'ritmo': 0.75},
+      'B50 nada antes; luego 0,5': {...nada, 'ritmo': 0.5},
+      'H cuarto antes; luego a la par': cuarto,
+      'H75 cuarto antes; luego 0,75': {...cuarto, 'ritmo': 0.75},
+      'H50 cuarto antes; luego 0,5': {...cuarto, 'ritmo': 0.5},
+      'E curva 2 antes; luego a la par': curva2,
+      'E75 curva 2 antes; luego 0,75': {...curva2, 'ritmo': 0.75},
+      'E50 curva 2 antes; luego 0,5': {...curva2, 'ritmo': 0.5},
+      'I nada antes; a 1,5R desde 1R': {...nada, 'distancia': 1.5},
+      'J mitad antes (hasta −0,5R); a 1,5R desde 1R': {'seguir': 'curva', 'potencia': 1.0, 'distancia': 1.5},
     };
     final variantes = <Map<String, dynamic>>[
       for (final o in objetivos.entries)
