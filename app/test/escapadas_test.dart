@@ -4,6 +4,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/escapadas.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart' show motivoPrincipal;
@@ -14,7 +15,8 @@ import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/simulador/backtest.dart' show medirCaptura;
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
-import 'package:simulador_ibex/ui/escapadas.dart' show fraseDeCaptura;
+import 'package:simulador_ibex/ui/escapadas.dart';
+import 'package:simulador_ibex/ui/foco.dart' show PantallaFoco;
 
 void main() {
   final lunes = DateTime(2026, 12, 14);
@@ -540,6 +542,78 @@ void main() {
       final guardado = al.leerJson('escapadas_espana')!;
       expect(guardado['sesion'], martes.millisecondsSinceEpoch);
       expect(guardado['ultimas'], hasLength(2));
+    });
+
+    /// Lo que deja el repaso diario del histórico, con el motivo de la subida de Santander.
+    void guardarMedicion() {
+      final santander = (al.leerJson('escapadas_espana')!['subidas'] as List)
+          .firstWhere((f) => f['simbolo'] == 'SAN.MC') as Map;
+      al.guardarJson('entrenamiento_auto', {
+        'captura': {
+          'espana': {
+            'desde': 2005,
+            'subidas': 27312,
+            'subidasConSenalPct': 9.4,
+            'caidasConSenalPct': 8.1,
+            'senalPct': 13.9,
+            'cualquierDiaSubePct': 6.4,
+            'cualquierDiaCaePct': 6.0,
+            'motivos': {
+              if (santander['motivo'] != null)
+                santander['motivo'] as String: {'dias': 180138, 'subePct': 8.48, 'caePct': 8.22},
+            },
+          },
+        },
+      });
+    }
+
+    testWidgets('la vista Escapadas enseña el repaso guardado y el detalle de cada subida',
+        (tester) async {
+      final c = carteraConTelefonica();
+      motor.probarEscapadas(c, madrid(15, 18));
+      guardarMedicion();
+      tester.view.physicalSize = const Size(1080, 4800);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: VistaEscapadas(almacen: al, cartera: c))));
+      expect(find.text('BOLSA ESPAÑOLA · SESIÓN DEL 15/12/2026'), findsOneWidget);
+      expect(find.text('Banco Santander'), findsOneWidget);
+      expect(find.text('+5,0 %'), findsOneWidget);
+      expect(find.textContaining('Las tenía: Telefónica +3,5 %'), findsOneWidget);
+      expect(find.text('Lo que se repite · última sesión repasada'), findsOneWidget);
+      expect(find.text('¿Veo venir las subidas fuertes?'), findsOneWidget);
+      expect(find.textContaining('tenía señal de compra la víspera en 9,4'), findsOneWidget);
+      // Al abrir la tarjeta sale la explicación y el botón del gráfico
+      await tester.tap(find.text('Banco Santander'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ver gráfico y noticias'), findsOneWidget);
+      final guardado = (al.leerJson('escapadas_espana')!['subidas'] as List)
+          .firstWhere((f) => f['simbolo'] == 'SAN.MC') as Map;
+      expect(find.text('${guardado['explicacion']}'), findsOneWidget);
+      if (guardado['motivo'] != null) {
+        expect(find.textContaining('En el histórico desde 2005, de cada 100 veces'), findsOneWidget);
+        expect(find.text('Por qué las descarté'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('las cinco vistas de Foco caben en un móvil estrecho y Escapadas se abre',
+        (tester) async {
+      final c = carteraConTelefonica();
+      motor.probarEscapadas(c, madrid(15, 18));
+      tester.view.physicalSize = const Size(640, 2400); // 320 puntos de ancho
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+          MaterialApp(home: Scaffold(body: PantallaFoco(almacen: al, cartera: c))));
+      for (final vista in ['Noticias', 'Radar', 'Escáner', 'Escapadas', 'Ranking']) {
+        expect(find.text(vista), findsOneWidget);
+      }
+      await tester.tap(find.text('Escapadas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Banco Santander'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
