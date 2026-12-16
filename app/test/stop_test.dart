@@ -12,6 +12,7 @@ import 'package:simulador_ibex/datos/serie.dart';
 import 'package:simulador_ibex/simulador/aprendizaje.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
+import 'package:simulador_ibex/ui/aprendizaje.dart' show frenteAlStopFijo;
 
 void main() {
   final lunes = DateTime(2026, 12, 14);
@@ -335,6 +336,24 @@ void main() {
       // Y con el stop sin mover no se inventa ninguna
       expect(Posicion.fromJson(posicion().toJson()).cambiosStop, isEmpty);
     });
+  });
+
+  test('la comparación con el stop fijo se dice con las cifras del último repaso', () {
+    expect(
+        frenteAlStopFijo(
+            {'aciertosPct': 43.5, 'mediaPct': 0.10}, {'aciertosPct': 45.7, 'mediaPct': 0.04}),
+        'Subirlo como lo hago, frente a dejarlo fijo: 2 más en ganancia de cada 100 operaciones '
+        'y 0,06 puntos menos de resultado medio por operación.');
+    expect(
+        frenteAlStopFijo(
+            {'aciertosPct': 44.0, 'mediaPct': 0.20}, {'aciertosPct': 41.4, 'mediaPct': 0.31}),
+        'Subirlo como lo hago, frente a dejarlo fijo: 3 menos en ganancia de cada 100 operaciones '
+        'y 0,11 puntos más de resultado medio por operación.');
+    expect(
+        frenteAlStopFijo(
+            {'aciertosPct': 44.0, 'mediaPct': 0.20}, {'aciertosPct': 44.2, 'mediaPct': 0.202}),
+        'Subirlo como lo hago, frente a dejarlo fijo: las mismas operaciones en ganancia y el '
+        'mismo resultado medio por operación.');
   });
 
   test('la lección explica las ventas en un stop subido', () {

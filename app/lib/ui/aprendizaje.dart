@@ -15,6 +15,21 @@ import 'foco.dart';
 Future<Map<String, dynamic>> _lanzarEntrenamiento(Map<String, dynamic> args) =>
     Isolate.run(() => entrenarConHistorico(args));
 
+/// Lo que cambia al subir el stop como lo hace el simulador frente a dejarlo fijo, con
+/// las cifras del último repaso del histórico: operaciones en ganancia y resultado medio.
+String frenteAlStopFijo(Map fijo, Map sube) {
+  final aciertos =
+      ((sube['aciertosPct'] as num) - (fijo['aciertosPct'] as num)).toDouble().round();
+  final media = ((sube['mediaPct'] as num) - (fijo['mediaPct'] as num)).toDouble();
+  final enGanancia = aciertos == 0
+      ? 'las mismas operaciones en ganancia'
+      : '${aciertos.abs()} ${aciertos > 0 ? 'más' : 'menos'} en ganancia de cada 100 operaciones';
+  final resultado = media.abs() < 0.005
+      ? 'el mismo resultado medio'
+      : '${numero(media.abs(), 2)} puntos ${media > 0 ? 'más' : 'menos'} de resultado medio';
+  return 'Subirlo como lo hago, frente a dejarlo fijo: $enGanancia y $resultado por operación.';
+}
+
 class PantallaAprendizaje extends StatefulWidget {
   final Almacen almacen;
   final Motor motor;
@@ -414,6 +429,10 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
             Expanded(child: forma('Como lo hago', sube)),
             Expanded(child: forma('Desde el día 1', pegado)),
           ]),
+          if (fijo != null && sube != null) ...[
+            const SizedBox(height: 6),
+            Text(frenteAlStopFijo(fijo, sube), style: const TextStyle(fontSize: 12, color: gris)),
+          ],
         ]),
       );
     }
@@ -439,9 +458,9 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
                 'principio) y ya no lo bajo: si el valor se da la vuelta, vendo ahí y conservo '
                 'parte de lo ganado (si abre de golpe por debajo del stop, vendo a ese precio). '
                 'No lo subo antes porque, medido en el histórico, un stop pegado al precio '
-                'desde el primer día saca de las operaciones demasiado pronto. Aquí comparo las '
-                'tres formas: dejarlo fijo, subirlo como lo hago y subirlo desde el primer día. '
-                'Es el resultado medio por operación, ya con comisiones.',
+                'desde el primer día saca de las operaciones demasiado pronto. Aquí comparo cada '
+                'día las tres formas: dejarlo fijo, subirlo como lo hago y subirlo desde el '
+                'primer día (resultado medio por operación, ya con comisiones).',
                 style: TextStyle(fontSize: 12, color: gris)),
             const SizedBox(height: 12),
             bolsa('espana', 'Bolsa española'),

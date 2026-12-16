@@ -115,40 +115,49 @@ cerraba ganando lo que arriesgaba (1R). La pregunta es si compensa seguir subié
 detrás del precio, y desde cuándo. Se mide igual que las entradas: señal a señal, con
 las reglas iniciales, desde 2005, resultado medio por operación ya con comisiones
 (`medirSalidas` en `app/lib/simulador/backtest.dart`; se lanza con
-`[investigacion] prueba=salidas`). Unas 20.470 operaciones en la bolsa española y
-11.310 en el Nasdaq. Con el objetivo en 2R y 20 sesiones de plazo, como hasta ahora:
+`[investigacion] prueba=salidas`). Son 20.486 operaciones en la bolsa española y
+11.294 en el Nasdaq (medición del 16 de diciembre de 2026). Con el objetivo en 2R y
+20 sesiones de plazo, como hasta ahora; entre paréntesis, el margen de error de la
+media, y al lado el porcentaje de operaciones que acaban en ganancia:
 
 | Forma de llevar el stop | Bolsa española | Nasdaq |
 |---|---|---|
-| Sin moverlo nunca | +0,10 % | +0,32 % |
-| Al precio de compra cuando gana 1R (hasta la 0.7.4) | +0,06 %, 39,7 % de aciertos | +0,30 %, 40,8 % |
-| **Sigue al cierre a 1R cuando ya gana 1R (0.7.5)** | **+0,04 % (±0,04), 45,7 %** | **+0,27 % (±0,06), 47,3 %** |
-| Sigue al cierre a 1R cuando ya gana 0,75R | −0,00 % | +0,25 % |
-| Sigue al cierre a 1R cuando ya gana 0,5R | −0,05 % | +0,22 % |
-| Sigue al cierre a 1R desde el primer día | −0,10 % | +0,15 % |
-| Sigue al cierre a 0,75R desde el primer día | −0,23 % | −0,03 % |
-| Sigue al cierre a 0,5R desde el primer día | −0,39 % | −0,21 % |
-| Sigue al máximo a 1R desde el primer día | −0,17 % | +0,02 % |
-| Sigue a 0,75R cuando ya gana 1R | +0,01 % | +0,22 % |
-| Sigue a 0,5R cuando ya gana 1R | −0,03 % | +0,20 % |
-| Sigue a 1R cuando ya gana 1,5R | +0,07 % | +0,31 % |
-| A escalones de medio R desde 1R | +0,05 % | +0,30 % |
+| Sin moverlo nunca | +0,10 % (±0,05) · 43,5 % | +0,33 % (±0,07) · 44,5 % |
+| Al precio de compra cuando gana 1R (hasta la 0.7.4) | +0,07 % (±0,04) · 39,8 % | +0,30 % (±0,07) · 40,8 % |
+| **Sigue al cierre a 1R cuando ya gana 1R (0.7.5)** | **+0,04 % (±0,04) · 45,7 %** | **+0,27 % (±0,07) · 47,2 %** |
+| Sigue al cierre a 1R cuando ya gana 0,75R | +0,00 % · 43,1 % | +0,25 % · 44,5 % |
+| Sigue al cierre a 1R cuando ya gana 0,5R | −0,04 % · 40,7 % | +0,22 % · 42,1 % |
+| Sigue al cierre a 1R desde el primer día | −0,09 % · 38,3 % | +0,15 % · 39,5 % |
+| Sigue al cierre a 0,75R desde el primer día | −0,23 % · 34,2 % | −0,03 % · 35,8 % |
+| Sigue al cierre a 0,5R desde el primer día | −0,38 % · 30,7 % | −0,21 % · 33,2 % |
+| Sigue al máximo a 1R desde el primer día | −0,17 % · 37,9 % | +0,03 % · 38,8 % |
+| Sigue a 0,75R cuando ya gana 1R | +0,01 % · 47,0 % | +0,22 % · 48,7 % |
+| Sigue a 0,5R cuando ya gana 1R | −0,03 % · 47,1 % | +0,20 % · 49,0 % |
+| Sigue a 1R cuando ya gana 1,5R | +0,08 % · 44,2 % | +0,31 % · 45,3 % |
+| A escalones de medio R desde 1R | +0,06 % · 41,0 % | +0,30 % · 42,3 % |
 
-- Cuanto antes se empieza a subir y cuanto más pegado se lleva, peor: el ruido normal
+- Mover el stop no mejora el resultado medio: la mejor media es la de no tocarlo. Y
+  cuanto antes se empieza a subir y cuanto más pegado se lleva, peor: el ruido normal
   de unos días saca de operaciones que luego habrían seguido.
-- La regla elegida (seguir al cierre a 1R una vez que gana 1R) deja el resultado medio
-  donde estaba (la diferencia con la regla anterior cabe en el margen de error) y hace
-  que acaben en ganancia 6 operaciones más de cada 100. Es lo que pide un stop que
-  protege lo ganado sin estropear el resultado.
+- La regla elegida (seguir al cierre a 1R una vez que gana 1R) es, de las que suben el
+  stop detrás del precio sin apretarlo, la que menos resta: entre 0,03 y 0,06 puntos
+  por operación frente a las dos primeras filas, del orden del margen de error. A
+  cambio es la que deja más operaciones en ganancia sin acercar el stop: 6 más de cada
+  100 que la regla anterior y 2 o 3 más que no moverlo. Desde 2015 el orden es el mismo.
+- La regla anterior (llevarlo al precio de compra y dejarlo ahí) era la que menos
+  aciertos daba de las tres: muchas operaciones volvían al precio de compra y salían
+  perdiendo las comisiones.
+- El motor usa la misma función que el repaso (`stopDeSeguimiento`): medido con ella
+  sale lo mismo (+0,04 % y 45,7 % en la bolsa española; +0,27 % y 47,2 % en el Nasdaq).
 - Con el objetivo en 2R el stop solo puede subir entre el precio de compra y +1R: el
   objetivo vende antes. Lo que más cambia el resultado no es el stop sino dejar más
   recorrido: con objetivo en 3R y 30 sesiones, +0,25 % y +0,51 %; en 4R y 40 sesiones,
-  +0,43 % y +0,83 %; sin objetivo y 40 sesiones, +0,58 % y +1,07 % (con un 28 % de
+  +0,44 % y +0,83 %; sin objetivo y 40 sesiones, +0,59 % y +1,07 % (con un 28 % de
   aciertos y unas 21 sesiones por operación); sin objetivo y siguiendo a 2R desde 2R,
-  +0,60 % y +1,03 %.
+  +0,61 % y +1,03 %.
 - Esas cifras de «más recorrido» hay que leerlas con cuidado: más sesiones dentro es
   más tiempo expuesto a lo que haga el mercado, y los valores son los que cotizan hoy
   (los que quebraron o fueron excluidos no están, y en la lista del Nasdaq eso pesa
   mucho). No se ha cambiado el objetivo: es una decisión aparte.
-- La app repite cada día la comparación de tres formas (fijo, la suya y pegado desde
-  el primer día) con sus reglas del momento y la enseña en Aprendizaje.
+- La app repite cada día la comparación de tres formas (fijo, la suya y desde el
+  primer día) con sus reglas del momento y la enseña en Aprendizaje.

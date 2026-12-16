@@ -31,9 +31,12 @@ class Riesgo {
   // arriesgaba (seguimientoDesdeR veces el riesgo), el stop se queda donde estaba; a
   // partir de ahí sube detrás del precio y se queda a seguimientoDistanciaR veces el
   // riesgo por debajo del mejor cierre. Nunca baja.
-  // Medido señal a señal desde 2005 (investigacion/LEEME.md): así el resultado medio no
-  // cambia y acaban en ganancia 6 de cada 100 operaciones más. Subirlo desde el primer
-  // día, o dejarlo más pegado, saca de las operaciones antes de tiempo y resta.
+  // Medido señal a señal desde 2005 (investigacion/LEEME.md): mover el stop no mejora
+  // el resultado medio (lo mejor de media es no tocarlo), y de las formas de subirlo
+  // esta es la que menos resta: frente a la regla anterior (al precio de compra cuando
+  // ganaba 1R) deja la media casi igual y acaban en ganancia 6 operaciones más de cada
+  // 100. Subirlo desde el primer día, o llevarlo más pegado, saca de las operaciones
+  // antes de tiempo y resta bastante más.
   static const seguimientoDesdeR = 1.0;
   static const seguimientoDistanciaR = 1.0;
 }

@@ -4,4 +4,5 @@ Versión 0.7.5
 - En Historial, cada operación enseña el stop inicial, el stop modificado (dónde estaba al vender) y cada subida con su fecha.
 - En Hoy, la operación abierta enseña el stop inicial, el de ahora y lo que saldría si se vendiera ahí. Cada vez que subo un stop, aviso.
 - No lo subo desde el primer día: medido en el histórico desde 2005, un stop pegado saca de las operaciones demasiado pronto y el resultado empeora.
+- Lo que dice el histórico de subirlo así: no hace ganar más de media (queda parecido), pero más operaciones acaban en ganancia: 46 de cada 100 en vez de 40 en la bolsa española.
 - En Aprendizaje hay un apartado nuevo, «Stop que sube con el precio», que compara las tres formas (fijo, como lo hago y pegado desde el primer día) con el histórico y con lo que va saliendo.
