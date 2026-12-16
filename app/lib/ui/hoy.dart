@@ -510,6 +510,7 @@ class _FilaAviso extends StatelessWidget {
       'venta' => (Icons.trending_up, verde),
       'stop' => (Icons.trending_down, rojo),
       'subestop' => (Icons.shield_outlined, ambar),
+      'escapadas' => (Icons.call_missed_outgoing, ambar),
       _ => (Icons.info_outline, gris),
     };
     return ExpansionTile(

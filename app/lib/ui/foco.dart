@@ -8,6 +8,7 @@ import '../noticias/vigilante.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
+import 'escapadas.dart';
 import 'mercado.dart';
 import 'oportunidades.dart';
 
@@ -38,8 +39,18 @@ Future<void> _abrir(String enlace) async {
   } catch (_) {}
 }
 
+class _Etiqueta extends StatelessWidget {
+  final String texto;
+  const _Etiqueta(this.texto);
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(texto, softWrap: false, maxLines: 1));
+}
+
 /// Pestaña Foco: las noticias que pueden mover valores, el radar de
-/// movimientos fuertes, el escáner del mercado y el ranking.
+/// movimientos fuertes, el escáner del mercado, las subidas que se escaparon
+/// y el ranking.
 class PantallaFoco extends StatefulWidget {
   final Almacen almacen;
   final Cartera cartera;
@@ -64,12 +75,16 @@ class _PantallaFocoState extends State<PantallaFoco> {
                 showSelectedIcon: false,
                 style: const ButtonStyle(
                     visualDensity: VisualDensity.compact,
-                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4))),
+                    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 2))),
+                // Cinco vistas en una fila: si en un móvil estrecho no caben, la letra
+                // se encoge en vez de cortarse
                 segments: const [
-                  ButtonSegment(value: 0, label: Text('Noticias')),
-                  ButtonSegment(value: 1, label: Text('Radar')),
-                  ButtonSegment(value: 2, label: Text('Escáner')),
-                  ButtonSegment(value: 3, label: Text('Ranking')),
+                  ButtonSegment(value: 0, label: _Etiqueta('Noticias')),
+                  ButtonSegment(value: 1, label: _Etiqueta('Radar')),
+                  ButtonSegment(value: 2, label: _Etiqueta('Escáner')),
+                  ButtonSegment(value: 4, label: _Etiqueta('Escapadas')),
+                  ButtonSegment(value: 3, label: _Etiqueta('Ranking')),
                 ],
                 selected: {_vista},
                 onSelectionChanged: (s) => setState(() => _vista = s.first),
@@ -82,6 +97,7 @@ class _PantallaFocoState extends State<PantallaFoco> {
             0 => VistaNoticias(almacen: widget.almacen, cartera: widget.cartera),
             1 => VistaRadar(almacen: widget.almacen, cartera: widget.cartera),
             2 => VistaEscaner(almacen: widget.almacen, cartera: widget.cartera),
+            4 => VistaEscapadas(almacen: widget.almacen, cartera: widget.cartera),
             _ => PantallaOportunidades(almacen: widget.almacen, cartera: widget.cartera),
           },
         ),

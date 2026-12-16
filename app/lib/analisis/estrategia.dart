@@ -218,23 +218,32 @@ const nombreCorto = <String, String>{
   'dividendo_proximo': 'Dividendo próximo',
 };
 
+/// Por qué un valor no se analiza en la vela [i], o null si pasa los filtros de
+/// calidad: 'historia' (menos de 200 sesiones), 'precio' (cotiza demasiado bajo),
+/// 'liquidez' (se negocia poco) o 'datos' (saltos anormales en las últimas semanas).
+String? filtroDeCalidad(Serie s, Indicadores ind, int i, {double liquidezMin = liquidezMinima}) {
+  if (i < 200 || ind.mm200[i] == null || ind.atr14[i] == null) return 'historia';
+  final v = s.velas;
+  if (v[i].cierre < precioMinimo) return 'precio';
+  final liquidez = ind.liquidez20[i];
+  if (liquidez == null || liquidez < liquidezMin) return 'liquidez';
+  for (var k = i - 29; k <= i; k++) {
+    final anterior = v[k - 1].cierre;
+    if (anterior <= 0) return 'datos';
+    final r = v[k].cierre / anterior;
+    if (r > 1.5 || r < 0.5) return 'datos';
+  }
+  return null;
+}
+
 /// Condiciones técnicas en la vela [i]. Devuelve null si no hay historia
-/// suficiente o si el valor no pasa los filtros de calidad.
+/// suficiente o si el valor no pasa los filtros de calidad ([filtroDeCalidad]).
 /// [mercadoBajista]: el índice de su bolsa está bajo su media de 200 días.
 Map<String, bool>? condicionesEn(Serie s, Indicadores ind, int i,
     {bool mercadoBajista = false, double liquidezMin = liquidezMinima}) {
-  if (i < 200 || ind.mm200[i] == null || ind.atr14[i] == null) return null;
+  if (filtroDeCalidad(s, ind, i, liquidezMin: liquidezMin) != null) return null;
   final v = s.velas;
   final c = v[i].cierre;
-  if (c < precioMinimo) return null;
-  final liquidez = ind.liquidez20[i];
-  if (liquidez == null || liquidez < liquidezMin) return null;
-  for (var k = i - 29; k <= i; k++) {
-    final anterior = v[k - 1].cierre;
-    if (anterior <= 0) return null;
-    final r = v[k].cierre / anterior;
-    if (r > 1.5 || r < 0.5) return null;
-  }
   double val(List<double?> l, int k) => (k >= 0 ? l[k] : null) ?? double.nan;
 
   final rsi = val(ind.rsi14, i);

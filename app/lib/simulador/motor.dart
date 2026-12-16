@@ -17,6 +17,7 @@ import 'dart:math' as math;
 
 import '../analisis/dividendos.dart';
 import '../analisis/escaneo.dart';
+import '../analisis/escapadas.dart';
 import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../analisis/noticias.dart';
@@ -47,6 +48,11 @@ Future<Map<String, dynamic>> ejecutarMedicionEntradas(Map<String, dynamic> args)
 /// el stop: fijo, subiéndolo cuando ya gana lo que arriesgaba o pegado desde el principio.
 Future<Map<String, dynamic>> ejecutarMedicionSalidas(Map<String, dynamic> args) =>
     Isolate.run(() => medirSalidas(args));
+
+/// Mide en el histórico, en un hilo aparte, cuántas subidas (y caídas) fuertes tenían
+/// señal de compra la víspera.
+Future<Map<String, dynamic>> ejecutarMedicionCaptura(Map<String, dynamic> args) =>
+    Isolate.run(() => medirCaptura(args));
 
 /// Ejecuta la prueba histórica de las compras por subida fuerte en un hilo aparte.
 Future<Map<String, dynamic>> ejecutarPruebaSubidas(Map<String, dynamic> args) =>
@@ -319,6 +325,16 @@ class Motor {
         final claves = c.intradia.keys.toList();
         for (final k in claves.take(claves.length - 20)) {
           c.intradia.remove(k);
+        }
+      }
+      // Subidas fuertes que no tenía: por qué las descarté o por qué no las vi. Antes
+      // del radar, que sustituye la predicción de la víspera por la de mañana.
+      estado.remove('errorEscapadas');
+      for (final m in Mercado.values) {
+        try {
+          _revisarEscapadas(m, c, ahora, nuevos);
+        } catch (e) {
+          estado['errorEscapadas'] = '${nombreMercado(m)}: $e';
         }
       }
       // Radar de movimientos fuertes para la próxima sesión de cada bolsa
@@ -1289,6 +1305,16 @@ class Motor {
   // 3 bis) Vigilante de noticias: lee la prensa, pone en el foco los valores
   //        afectados y simula compras con las noticias favorables
   // -------------------------------------------------------------------------
+  /// (Para las pruebas.) Repasa las subidas fuertes de la última sesión cerrada de cada
+  /// bolsa con los datos guardados y devuelve los avisos que salen.
+  List<Aviso> probarEscapadas(Cartera c, DateTime ahora) {
+    final nuevos = <Aviso>[];
+    for (final m in Mercado.values) {
+      _revisarEscapadas(m, c, ahora, nuevos);
+    }
+    return nuevos;
+  }
+
   /// (Para las pruebas.) Los pasos de órdenes, posiciones y plan de compras con la
   /// hora que se le diga, con los datos guardados y sin usar la red.
   Future<List<Aviso>> probarOrdenes(Cartera c, DateTime ahora, {bool senales = false}) async {
@@ -1636,6 +1662,141 @@ class Motor {
   }
 
   // -------------------------------------------------------------------------
+  // 3 bis) Oportunidades que se escaparon: repaso de cada sesión cerrada
+  // -------------------------------------------------------------------------
+
+  /// Tras el cierre de una bolsa (una vez por sesión): mira qué valores han subido con
+  /// fuerza sin que los tuviera y por qué (los descarté, tenía orden y no entró, no
+  /// los analizo...), y lo mismo con los que han caído, para comparar.
+  void _revisarEscapadas(Mercado m, Cartera c, DateTime ahora, List<Aviso> nuevos) {
+    final indice = al.leerReciente(indiceDe(m));
+    if (indice == null || indice.velas.length < 3) return;
+    // La última sesión cerrada: la de hoy si ya ha terminado; si no, la anterior (por si
+    // no se repasó en su momento)
+    var iSes = indice.velas.length - 1;
+    if (!velaCompletaEn(m, indice.velas[iSes].fecha, ahora)) iSes--;
+    final sesion = indice.velas[iSes].fecha;
+    final previo = al.leerJson('escapadas_${m.name}');
+    if ((previo?['sesion'] as num?)?.toInt() == sesion.millisecondsSinceEpoch) return;
+
+    // Lo que tenía durante esa sesión (comprado antes o ese mismo día)
+    bool dentro(DateTime entrada, DateTime? salida) =>
+        !entrada.isAfter(sesion) && (salida == null || !salida.isBefore(sesion));
+    final enCartera = {
+      for (final p in c.posiciones)
+        if (dentro(p.fechaEntrada, null)) p.simbolo,
+      for (final o in c.operaciones)
+        if (dentro(o.fechaEntrada, o.fechaSalida)) o.simbolo,
+    };
+    final fuera = {
+      for (final p in c.posicionesSombra)
+        if (dentro(p.fechaEntrada, null)) p.simbolo,
+      for (final o in c.operacionesSombra)
+        if (dentro(o.fechaEntrada, o.fechaSalida)) o.simbolo,
+    };
+    final compradasEseDia = {
+      for (final p in [...c.posiciones, ...c.posicionesSombra])
+        if (p.fechaEntrada == sesion) p.simbolo,
+      for (final o in [...c.operaciones, ...c.operacionesSombra])
+        if (o.fechaEntrada == sesion) o.simbolo,
+    };
+    Map? plan;
+    for (final p in (al.leerJson('plan_${m.name}')?['planes'] as List?) ?? const []) {
+      if (p is Map && p['sesion'] == sesion.millisecondsSinceEpoch) plan = p;
+    }
+    // El ranking que se hizo con el cierre anterior: normalmente ya está apartado como
+    // «anterior»; si todavía no se ha hecho el de hoy, es el actual
+    final vispera = indice.velas[iSes - 1].fecha.millisecondsSinceEpoch;
+    Map<String, dynamic>? rankingDeLaVispera;
+    for (final nombre in ['${archivoRanking(m)}_anterior', archivoRanking(m)]) {
+      final j = al.leerJson(nombre);
+      if ((j?['fecha'] as num?)?.toInt() == vispera) rankingDeLaVispera = j;
+    }
+    // Noticias a favor que ya estaban en el foco antes de que abriera esa sesión
+    final apertura = sesion.add(Duration(hours: m == Mercado.espana ? 9 : 15));
+    final noticias = <String, String>{
+      for (final e in Vigilancia(al).entradas())
+        if (e.signo > 0 && mercadoDeSimbolo(e.simbolo) == m && e.desde.isBefore(apertura))
+          e.simbolo: e.nombre,
+    };
+    final r = revisarEscapadas(
+      mercado: m,
+      simbolos: valoresDe(m).keys,
+      leer: al.leerReciente,
+      indice: indice,
+      sesion: sesion,
+      pesos: c.pesos,
+      umbral: c.umbral,
+      retroceso: c.retroceso,
+      liquidezMin: liquidezMinimaPara(c.importePorOperacion),
+      compraAlMomento: c.compraAlMomento,
+      enCartera: enCartera,
+      fueraDeCartera: fuera,
+      compradasEnSesion: compradasEseDia,
+      ahora: ahora,
+      rankingPrevio: rankingDeLaVispera,
+      plan: plan == null ? null : Map<String, dynamic>.from(plan),
+      radarPrevio: al.leerJson('radar_${m.name}'),
+      noticias: noticias,
+    );
+    if (r['error'] != null) return;
+    // Con los datos de la sesión a medias no se repasa: se vuelve a intentar después
+    if ((r['conSesion'] as int) * 10 < (r['conDatos'] as int) * 7) return;
+
+    // Las últimas 30 sesiones, para ver qué causas se repiten
+    final ultimas = [
+      {
+        'sesion': r['sesion'],
+        'total': r['total'],
+        'cogidas': r['cogidas'],
+        'escapadas': r['escapadas'],
+        'caidas': r['caidas'],
+        'cuenta': r['cuenta'],
+        'cuentaCaidas': r['cuentaCaidas'],
+      },
+      ...((previo?['ultimas'] as List?) ?? const []).take(29),
+    ];
+    r['ultimas'] = ultimas;
+    al.guardarJson('escapadas_${m.name}', r);
+
+    final subidas = (r['subidas'] as List).cast<Map<String, dynamic>>();
+    final escapadas = subidas.where((f) => f['causa'] != 'cogida').toList();
+    if (subidas.isEmpty) return;
+    final lineas = [
+      for (final f in escapadas.take(4))
+        '${f['empresa']} +${numero((f['var'] as num).toDouble(), 1)} %: ${f['titulo']}'
+    ];
+    _avisar(
+        c,
+        nuevos,
+        'escapadas',
+        escapadas.isEmpty
+            ? '${nombreMercado(m)}: tenía las subidas fuertes de la sesión'
+            : '${nombreMercado(m)}: ${escapadas.length == 1 ? 'se me escapó una subida' : 'se me escaparon ${escapadas.length} subidas'}',
+        '${r['resumen']}'
+            '${lineas.isEmpty ? '' : '\n${lineas.join('\n')}'}'
+            '${escapadas.length > 4 ? '\n... y ${escapadas.length - 4} más.' : ''}'
+            '\nEl detalle de cada una, en la pestaña Foco, vista Escapadas.');
+
+    // Al diario de aprendizaje, con lo que se repite en las últimas sesiones
+    final acumulado = acumularEscapadas(ultimas);
+    final sube = (acumulado['subidas'] as Map).cast<String, int>();
+    final cae = (acumulado['caidas'] as Map).cast<String, int>();
+    String par(String causa) => '${sube[causa] ?? 0} subieron con fuerza y ${cae[causa] ?? 0} '
+        'cayeron con fuerza';
+    final conclusion = conclusionDeEscapadas(acumulado);
+    c.anotar(
+        'escapadas',
+        'Subidas que no tenía: ${nombreMercado(m)}',
+        '${r['resumen']}\n'
+            '${sesionesRepasadas(acumulado['sesiones'] as int)}: de lo que descarté por '
+            'puntuación, ${par('descartada')}; de lo que tenía con orden o señal sin entrar, '
+            '${par('orden')}; de lo que no analizo, ${par('filtro')}. Un descarte solo es un '
+            'error si deja fuera más subidas que caídas.'
+            '${conclusion.isEmpty ? '' : '\n$conclusion'}');
+  }
+
+  // -------------------------------------------------------------------------
   // 3 ter) Radar de movimientos fuertes para la próxima sesión
   // -------------------------------------------------------------------------
 
@@ -1911,7 +2072,13 @@ class Motor {
     }
     analisis.sort(porPuntos);
 
-    // Ranking para la pantalla de oportunidades
+    // Ranking para la pantalla de oportunidades. El anterior se conserva: al cerrar la
+    // sesión siguiente sirve para repasar por qué descarté lo que luego subió.
+    final rankingViejo = al.leerJson(archivoRanking(mercado));
+    if (rankingViejo != null &&
+        (rankingViejo['fecha'] as num?)?.toInt() != fechaRef.millisecondsSinceEpoch) {
+      al.guardarJson('${archivoRanking(mercado)}_anterior', rankingViejo);
+    }
     al.guardarJson(archivoRanking(mercado), {
       'fecha': fechaRef.millisecondsSinceEpoch,
       'umbral': c.umbral,
@@ -2059,6 +2226,27 @@ class Motor {
         ));
       }
     }
+
+    // Apunte de lo que se ha puesto para esa sesión (para el repaso de escapadas)
+    final planes = ((al.leerJson('plan_${mercado.name}')?['planes'] as List?) ?? const [])
+        .where((p) => p is Map && p['sesion'] != sesion.millisecondsSinceEpoch)
+        .take(3)
+        .toList();
+    al.guardarJson('plan_${mercado.name}', {
+      'planes': [
+        {
+          'sesion': sesion.millisecondsSinceEpoch,
+          'fechaSenal': fechaRef.millisecondsSinceEpoch,
+          'huecos': math.max(0, huecos),
+          'ordenes': [
+            for (final o in c.ordenes)
+              if (mercadoDeSimbolo(o.simbolo) == mercado && o.fechaSenal == fechaRef)
+                {'simbolo': o.simbolo, 'entrada': o.entrada, 'stop': o.stop}
+          ],
+        },
+        ...planes,
+      ],
+    });
 
     if (mercado == Mercado.espana) {
       c.ultimaSenal = fechaRef;
@@ -2208,12 +2396,29 @@ class Motor {
         if (r['error'] == null) salidas[m] = r;
       } catch (_) {}
     }
+    // Y si mis señales ven venir las subidas fuertes: cuántas tenían señal la víspera
+    final captura = <String, Map<String, dynamic>>{};
+    for (final m in ['espana', 'eeuu']) {
+      progreso?.call('Comprobando en el histórico cuántas subidas fuertes veía venir...');
+      try {
+        final r = await ejecutarMedicionCaptura({
+          'ruta': al.ruta,
+          'anioDesde': 2005,
+          'importe': c0.importePorOperacion,
+          'mercado': m,
+          'umbral': c0.umbral,
+          'pesos': c0.pesos,
+        });
+        if (r['error'] == null) captura[m] = r;
+      } catch (_) {}
+    }
     al.guardarJson('entrenamiento_auto', {
       'fecha': DateTime.now().millisecondsSinceEpoch,
       'resultados': resultados,
       'subidasFuertes': subidas,
       'entradas': entradas,
       'salidas': salidas,
+      'captura': captura,
       'reglas': versionDeReglas,
     });
 
@@ -2315,6 +2520,18 @@ class Motor {
             '(${ahora['casos']} casos)';
       }
 
+      String lineaCaptura(String m) {
+        final k = captura[m];
+        if (k == null || ((k['subidas'] as num?) ?? 0) == 0) return '';
+        String p(String clave) => numero((k[clave] as num).toDouble(), 1);
+        return '${m == 'espana' ? 'Bolsa española' : 'Nasdaq'}: de cada 100 subidas fuertes '
+            '(${numero(subidaFuerte, 0)} % o más en un día), tenía señal de compra la víspera '
+            'en ${p('subidasConSenalPct')}; de cada 100 caídas fuertes, en '
+            '${p('caidasConSenalPct')}; doy señal ${p('senalPct')} de cada 100 días';
+      }
+
+      final lineasCaptura =
+          [lineaCaptura('espana'), lineaCaptura('eeuu')].where((l) => l.isNotEmpty).toList();
       final lineasSalidas =
           [lineaSalidas('espana'), lineaSalidas('eeuu')].where((l) => l.isNotEmpty).toList();
       final lineasEntradas =
@@ -2335,6 +2552,9 @@ class Motor {
           'Cómo salgo de las operaciones (el stop sube con el valor desde la primera subida y '
               'el objetivo está en ${numero(Riesgo.ratioBeneficioRiesgo, 0)} veces lo '
               'arriesgado), señal a señal desde 2005. ${lineasSalidas.join('. ')}.',
+        if (lineasCaptura.isNotEmpty)
+          '¿Veo venir las subidas fuertes? ${lineasCaptura.join('. ')}. Si mis señales las '
+              'anticiparan, el primer número sería bastante mayor que los otros dos.',
         if (lineasSubidas.isNotEmpty)
           'Comprar las subidas fuertes (3 % o más con volumen) en ese periodo: '
               '${lineasSubidas.join('; ')}.',

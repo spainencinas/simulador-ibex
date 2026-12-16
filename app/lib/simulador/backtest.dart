@@ -1215,3 +1215,85 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
     'variantes': [for (var k = 0; k < variantes.length; k++) resumen(k)],
   };
 }
+
+/// ¿Las señales de compra ven venir las subidas fuertes? Recorre todas las sesiones de
+/// todos los valores desde [anioDesde] y cuenta, de las subidas fuertes del día
+/// siguiente (3 % o más), cuántas tenían señal la víspera; lo mismo con las caídas
+/// fuertes, y cada cuánto se da señal. Si las señales no distinguen, los tres
+/// porcentajes salen parecidos.
+Map<String, dynamic> medirCaptura(Map<String, dynamic> args) {
+  final ruta = args['ruta'] as String;
+  final desde = DateTime((args['anioDesde'] as int?) ?? 2005);
+  final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
+  final umbral = (args['umbral'] as num?)?.toDouble() ?? umbralInicial;
+  final pesos = <String, double>{
+    ...pesosIniciales,
+    ...?(args['pesos'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+  };
+  final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
+  final almacen = Almacen(ruta);
+  final indice = almacen.leerSerieCompleta(indiceDe(mercado));
+  if (indice == null || indice.velas.length < 300) {
+    return {'error': 'Falta el histórico del ${nombreDe(indiceDe(mercado))}.'};
+  }
+  final indIndice = Indicadores.de(indice);
+  final bajistaEn = <int, bool>{
+    for (var g = 0; g < indice.velas.length; g++)
+      indice.velas[g].fecha.millisecondsSinceEpoch:
+          indIndice.mm200[g] != null && indice.velas[g].cierre < indIndice.mm200[g]!
+  };
+  final liquidezMin = liquidezMinimaPara(importe);
+
+  double dias = 0, senales = 0;
+  double subidas = 0, subidasConSenal = 0, subidasSinAnalisis = 0;
+  double caidas = 0, caidasConSenal = 0, caidasSinAnalisis = 0;
+  for (final s in valoresDe(mercado).keys) {
+    final serie = almacen.leerSerieCompleta(s);
+    if (serie == null || serie.velas.length < 260) continue;
+    final ind = Indicadores.de(serie);
+    final v = serie.velas;
+    for (var i = 200; i < v.length - 1; i++) {
+      if (v[i].fecha.isBefore(desde) || v[i].cierre <= 0) continue;
+      final bajista = bajistaEn[v[i].fecha.millisecondsSinceEpoch];
+      if (bajista == null) continue;
+      final mov = (v[i + 1].cierre / v[i].cierre - 1) * 100;
+      if (mov.abs() > 60) continue; // un salto así suele ser un error en los datos
+      final sube = mov >= subidaFuerte, cae = mov <= -subidaFuerte;
+      final c = condicionesEn(serie, ind, i, mercadoBajista: bajista, liquidezMin: liquidezMin);
+      if (c == null) {
+        if (sube) subidasSinAnalisis += 1;
+        if (cae) caidasSinAnalisis += 1;
+        continue;
+      }
+      dias += 1;
+      final senal = puntuar(c, pesos) >= umbral;
+      if (senal) senales += 1;
+      if (sube) {
+        subidas += 1;
+        if (senal) subidasConSenal += 1;
+      } else if (cae) {
+        caidas += 1;
+        if (senal) caidasConSenal += 1;
+      }
+    }
+  }
+  double pct(double a, double b) => b == 0 ? 0.0 : a / b * 100;
+  return {
+    'mercado': mercado == Mercado.eeuu ? 'eeuu' : 'espana',
+    'desde': desde.year,
+    'dias': dias.toInt(),
+    'senales': senales.toInt(),
+    'senalPct': pct(senales, dias),
+    'subidas': subidas.toInt(),
+    'subidasConSenalPct': pct(subidasConSenal, subidas),
+    'caidas': caidas.toInt(),
+    'caidasConSenalPct': pct(caidasConSenal, caidas),
+    'subidasSinAnalisis': subidasSinAnalisis.toInt(),
+    'caidasSinAnalisis': caidasSinAnalisis.toInt(),
+    // Y al revés: tras una señal, cuántas veces sube o cae con fuerza al día siguiente
+    'trasSenalSubePct': pct(subidasConSenal, senales),
+    'trasSenalCaePct': pct(caidasConSenal, senales),
+    'cualquierDiaSubePct': pct(subidas, dias),
+    'cualquierDiaCaePct': pct(caidas, dias),
+  };
+}

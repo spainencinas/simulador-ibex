@@ -182,6 +182,31 @@ void main() {
         'pendiente ahora: ${motor.entrenamientoPendiente(DateTime.now(), alAbrir: true)}');
     print('  pesos: ${c3.pesos.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
 
+    // Subidas fuertes que no tenía: el repaso de la última sesión cerrada de cada bolsa
+    print('ERROR DE ESCAPADAS: ${al.leerJson('estado')?['errorEscapadas']}');
+    for (final m in Mercado.values) {
+      final e = al.leerJson('escapadas_${m.name}');
+      if (e == null) {
+        print('ESCAPADAS ${m.name}: sin repaso');
+        continue;
+      }
+      print('ESCAPADAS ${m.name} · sesión '
+          '${DateTime.fromMillisecondsSinceEpoch((e['sesion'] as num).toInt())} · con datos '
+          '${e['conSesion']} de ${e['conDatos']} · ranking de la víspera ${e['conRanking']} · '
+          'plan ${e['conPlan']}: ${e['resumen']}');
+      for (final f in ((e['subidas'] as List?) ?? const []).take(8)) {
+        print('   ${f['empresa']} +${(f['var'] as num).toStringAsFixed(1)} % [${f['causa']}] '
+            '${f['titulo']} ${f['explicacion']}'
+            '${f['radarPuesto'] == null ? '' : ' (radar: puesto ${f['radarPuesto']} de ${f['radarDe']})'}'
+            '${f['noticia'] == null ? '' : ' (foco: ${f['noticia']})'}');
+      }
+      expect(e['resumen'], isNotEmpty);
+    }
+    final captura = al.leerJson('entrenamiento_auto')?['captura'] as Map?;
+    for (final m in ['espana', 'eeuu']) {
+      print('CAPTURA $m: ${captura?[m]}');
+    }
+
     // El stop que sube, medido en el histórico por el repaso diario
     final salidas = al.leerJson('entrenamiento_auto')?['salidas'] as Map?;
     var bolsasConStop = 0;
