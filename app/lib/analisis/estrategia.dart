@@ -41,6 +41,31 @@ class Riesgo {
   static const seguimientoDistanciaR = 1.0;
 }
 
+/// El nivel al que una forma de llevar el stop lo pone cuando el mejor cierre desde la
+/// compra es [mejorCierre]. Con R = lo que arriesga la operación ([entrada] −
+/// [stopInicial]) y g = lo que gana en ese mejor cierre, en veces R:
+///  - mientras g < 1, el stop sube poco a poco desde el inicial:
+///    stop inicial + [factor] × (2 − [distancia]) × g^[potencia] × R
+///    (con [potencia] 0 no se mueve hasta que gana 1R; con 1 sube a la par que el precio;
+///    con 2 o 3, despacio al principio y más deprisa según se acerca a ganar 1R);
+///  - desde g = 1, sigue al mejor cierre a [distancia] × R.
+/// Devuelve el nivel sin redondear; quien lo usa se queda con el más alto que haya tenido.
+double nivelDeStop({
+  required double entrada,
+  required double stopInicial,
+  required double mejorCierre,
+  required double potencia,
+  double factor = 1.0,
+  double distancia = 1.0,
+}) {
+  final riesgo = entrada - stopInicial;
+  if (riesgo <= 0) return stopInicial;
+  final g = (mejorCierre - entrada) / riesgo;
+  if (g >= 1 - 1e-9) return mejorCierre - distancia * riesgo;
+  if (g <= 0 || potencia <= 0) return stopInicial;
+  return stopInicial + factor * (2 - distancia) * math.pow(g, potencia) * riesgo;
+}
+
 /// El stop que le toca a una operación al cerrar una sesión a [cierre]: sube detrás
 /// del precio cuando la operación ya gana lo que arriesgaba; nunca baja.
 double stopDeSeguimiento({
