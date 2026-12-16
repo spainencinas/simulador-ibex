@@ -852,7 +852,9 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
 ///               'cierre' (sigue al cierre más alto), 'maximo' (sigue al máximo más alto)
 ///               o 'escalones' (sube un escalón cada vez que gana medio riesgo más)
 ///   'distancia' a cuánto queda el stop, en veces el riesgo inicial (R)
+///   'desde'     ganancia al cierre (en R) a partir de la cual empieza a seguirlo
 ///   'objetivo'  true = se vende al llegar al objetivo; false = se deja correr
+///   'objetivoR' a cuántos R se pone el objetivo (por defecto, el de siempre)
 ///   'sesiones'  plazo máximo
 ///   'estrechar' true = la distancia se acorta según gana (1R → 0,75R → 0,5R)
 Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
@@ -889,11 +891,15 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
     final ind = Indicadores.de(serie);
     final v = serie.velas;
 
-    void seguir(int k, int i, double entrada, double stopInicial, double objetivo) {
+    void seguir(int k, int i, double entrada, double stopInicial, double objetivoBase) {
       final va = variantes[k];
       final modo = (va['seguir'] as String?) ?? 'no';
       final distancia = (va['distancia'] as num?)?.toDouble() ?? 1.0;
+      final desdeR = (va['desde'] as num?)?.toDouble() ?? 0.0;
       final conObjetivo = va['objetivo'] != false;
+      final objetivoR = (va['objetivoR'] as num?)?.toDouble();
+      final objetivo =
+          objetivoR == null ? objetivoBase : entrada + objetivoR * (entrada - stopInicial);
       final plazo = (va['sesiones'] as num?)?.toInt() ?? Riesgo.sesionesMaximas;
       final estrechar = va['estrechar'] == true;
       final riesgo = entrada - stopInicial;
@@ -931,7 +937,7 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
           }
           double nuevo = stop;
           if (modo == 'cierre') {
-            nuevo = mejorCierre - d * riesgo;
+            if (mejorCierre - entrada >= desdeR * riesgo) nuevo = mejorCierre - d * riesgo;
           } else if (modo == 'maximo') {
             nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
           } else if (modo == 'escalones') {
