@@ -2548,7 +2548,10 @@ class Motor {
         if (cambios.isEmpty) 'Las reglas se quedan prácticamente igual.' else '${cambios.join('. ')}.',
         'Umbral de compra: ${numero(umbralAntes, 2)} → ${numero(c.umbral, 2)}. '
             'Precio de compra: cierre − ${numero(c.retroceso, 2)} × ATR.',
-        'Resultado de estas reglas en ese periodo. ${linea('espana')} ${linea('eeuu')}'.trim(),
+        'Resultado de estas reglas en ese periodo (orientativo: con una cartera de pocas '
+            'operaciones a la vez, esta cifra cambia bastante de un repaso a otro). '
+            '${linea('espana')} ${linea('eeuu')}'
+            .trim(),
         if (lineasEntradas.isNotEmpty)
           'Las dos formas de entrar, señal a señal desde 2005. ${lineasEntradas.join('. ')}.',
         if (lineasSalidas.isNotEmpty)

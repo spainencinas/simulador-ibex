@@ -137,6 +137,13 @@ void main() {
             {'simbolo': 'ITX.MC', 'senal': true, 'motivos': const <String>[]},
             {'simbolo': 'IBE.MC', 'senal': false, 'motivos': ['se negocia poco']},
             {'simbolo': 'TEF.MC', 'senal': false, 'motivos': ['ya lo tengo o tengo una orden']},
+            // Con una orden puesta después del cierre, el escaneo dice «ya tengo una orden»
+            {
+              'simbolo': 'ELE.MC',
+              'senal': false,
+              'motivos': ['ya lo tengo o tengo una orden', 'RSI muy alto (84)'],
+            },
+            {'simbolo': 'BBVA.MC', 'senal': false, 'motivos': ['ya lo tengo o tengo una orden']},
           ],
         },
         noticias: {'SAN.MC': 'Contrato'},
@@ -223,7 +230,12 @@ void main() {
       expect(de('IBE.MC')['impulso'], isNull);
       expect(de('IBE.MC')['explicacion'],
           endsWith('Por lo mismo tampoco la compro por impulso cuando la veo subir.'));
-      expect(de('BBVA.MC')['impulso'], isNull); // el escáner no dijo nada de ella
+      // «Ya tengo una orden» no explica la sesión repasada: se quita de los motivos...
+      expect(de('ELE.MC')['impulso'],
+          'Tampoco la compré por impulso al verla subir: RSI muy alto (84).');
+      // ...y la que tenía orden para esa sesión ya explica por qué no entró al momento
+      expect(de('BBVA.MC')['impulso'], isNull);
+      expect(de('REP.MC')['impulso'], isNull); // el escáner no dijo nada de ella
     });
 
     test('apunta el motivo que más pesó en cada descarte, suba o caiga', () {

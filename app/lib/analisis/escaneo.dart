@@ -34,6 +34,9 @@ String _v(double pct) => '${pct >= 0 ? '+' : ''}${_n(pct, 1)} %';
 /// Subida mínima del día para considerarla "fuerte".
 const subidaFuerte = 3.0;
 
+/// Motivo para no comprar por impulso un valor que ya está en la cartera o con orden.
+const motivoOcupado = 'ya lo tengo o tengo una orden';
+
 Map<String, dynamic> escanearBolsa({
   required Mercado mercado,
   required Iterable<String> simbolos,
@@ -149,7 +152,7 @@ Map<String, dynamic> escanearBolsa({
 
     // Reglas de compra por subida fuerte (ruptura con volumen)
     final fallos = <String>[];
-    if (ocupados.contains(simbolo)) fallos.add('ya lo tengo o tengo una orden');
+    if (ocupados.contains(simbolo)) fallos.add(motivoOcupado);
     if (v.cierre < precioMinimo) fallos.add('cotiza por debajo de ${_n(precioMinimo)} $moneda');
     if (liquidez < liquidezMin) {
       fallos.add('se negocia poco (${_n(liquidez, 0)} $moneda al día; '

@@ -12,7 +12,7 @@ import 'dart:math' as math;
 
 import '../datos/serie.dart';
 import '../datos/valores.dart';
-import 'escaneo.dart' show subidaFuerte;
+import 'escaneo.dart' show motivoOcupado, subidaFuerte;
 import 'estrategia.dart';
 import 'indicadores.dart';
 import 'prediccion.dart' show diaRadar;
@@ -333,17 +333,24 @@ Map<String, dynamic> revisarEscapadas({
     final e = delEscaner[simbolo];
     final cierraElFiltro = r['filtro'] == 'liquidez' || r['filtro'] == 'precio';
     if (e != null && causa != 'cogida' && causa != 'fuera' && !cierraElFiltro) {
-      final fallos = [
+      final todos = [
         for (final x in (e['motivos'] as List?) ?? const [])
           if (x is String) x
       ];
-      if (e['senal'] == true) {
-        impulsoAlCierre++;
-        impulso = 'Al cierre sí cumplía mis reglas de compra por impulso (subida fuerte que '
-            'supera el máximo de la víspera, con volumen), pero no la compré durante la '
-            'sesión: cuando la miré todavía no las cumplía, o no estaba analizando en ese '
-            'momento (repaso la bolsa cada 15 minutos, con la app o su tarea en segundo plano '
-            'activas).';
+      // «Ya lo tengo o tengo una orden» habla del momento del escaneo (puede ser una orden
+      // puesta después del cierre, para la sesión siguiente): no explica la sesión repasada
+      final fallos = todos.where((x) => x != motivoOcupado).toList();
+      final cumplia = e['senal'] == true || (todos.isNotEmpty && fallos.isEmpty);
+      if (cumplia) {
+        // Con una orden puesta para esa sesión, lo suyo era la compra al momento (ya explicada)
+        if (causa != 'orden') {
+          impulsoAlCierre++;
+          impulso = 'Al cierre sí cumplía mis reglas de compra por impulso (subida fuerte que '
+              'supera el máximo de la víspera, con volumen), pero no la compré durante la '
+              'sesión: cuando la miré todavía no las cumplía, o no estaba analizando en ese '
+              'momento (repaso la bolsa cada 15 minutos, con la app o su tarea en segundo plano '
+              'activas).';
+        }
       } else if (fallos.isNotEmpty) {
         impulso = 'Tampoco la compré por impulso al verla subir: ${fallos.join('; ')}.';
       }

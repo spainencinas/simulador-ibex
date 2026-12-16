@@ -262,8 +262,112 @@ de una décima de R, para no avisar por céntimos), `ratioBeneficioRiesgo` = 4 y
 tabla; la medición de entradas, que usa la función del motor, da lo mismo. En el
 repaso completo con cartera (el que cambia mucho con cualquier detalle) sale +0,6 % al
 año en la bolsa española (con la 0.7.5, −6,1 %) y +5,1 % en el Nasdaq (−0,6 %), por
-debajo de sus índices (+3,3 % y +13,5 %). Las compras por subida fuerte y por noticias (en prueba)
+debajo de sus índices (+3,3 % y +13,5 %). Esa cifra no vale al decimal: en tres pasadas
+del mismo día (12:46, 14:04 y 14:20, con los mismos datos salvo la vela en curso) salió
++0,6 %, +1,3 % y +2,8 % en la bolsa española y +5,1 %, +4,0 % y +5,1 % en el Nasdaq. El
+repaso aprende por el camino (cada operación cerrada retoca los pesos), así que una
+diferencia mínima al principio acaba en otra lista de operaciones. La app lo dice ahora
+en su aviso diario («orientativo»). Las mediciones señal a señal no tienen ese problema:
+entre esas mismas pasadas se mueven una centésima. Las compras por subida fuerte y por noticias (en prueba)
 conservan objetivo 2R y su plazo: no se han medido con el nuevo. Las operaciones
 abiertas con versiones anteriores conservan su objetivo y su plazo de 20 sesiones. El
 repaso diario compara cuatro formas (la de ahora, la de antes, sin mover el stop y a la
 par del valor) y Aprendizaje las enseña.
+
+## Oportunidades que se escaparon (versión 0.7.6)
+
+Petición: que la app vea las oportunidades que se le han escapado y revise por qué las
+descartó o por qué no las vio.
+
+Qué hace (`app/lib/analisis/escapadas.dart`, `Motor._revisarEscapadas`): al cerrar cada
+bolsa, una vez por sesión, mira qué valores de los que sigue han subido un 3 % o más y,
+de los que no tenía, dice el motivo:
+
+- **Descartada por puntuación**: los puntos que tenía con el cierre de la víspera, el
+  umbral, lo que le faltaba y lo que le restaba, y el motivo que más pesó
+  (`motivoPrincipal`: la condición en contra de más peso que se cumplía o, si pesa más,
+  la técnica a favor de más peso que no se cumplía). Usa el ranking guardado la víspera
+  (con las noticias de entonces); si no lo hay, vuelve a puntuar con las velas.
+- **Con orden o señal que no entró**: el precio de compra, el mínimo del día y por qué
+  tampoco entró al momento (abrió por encima del tope, no llegó al nivel, o pasó por la
+  zona sin que la app estuviera mirando).
+- **Con señal pero sin orden**: la cartera estaba completa o los huecos fueron para
+  otras con más puntuación (`plan_<bolsa>` guarda lo que se puso para cada sesión).
+- **No la analizo**: poca liquidez, precio por debajo de 0,20, menos de 200 sesiones o
+  datos con saltos (`filtroDeCalidad`).
+- A cada una se le añade lo que decidió el escáner de esa sesión (por qué no la compró
+  por impulso al verla subir, o que al cierre sí cumplía las reglas), el puesto que
+  tenía en el radar la víspera y si había una noticia a favor en el foco.
+
+Hace la misma cuenta con los valores que han caído un 3 % o más, guarda las 30 últimas
+sesiones y solo saca una conclusión cuando hay al menos 30 subidas y 30 caídas fuertes
+de valores analizados (compara en cuántas de cada tenía el valor o una señal, con dos
+errores típicos de margen). Un descarte solo es un error si deja fuera más subidas que
+caídas.
+
+Además, el repaso diario del histórico (`medirCaptura`) mide desde 2005, con los pesos
+y el umbral de la app en ese momento, cuántas subidas y caídas fuertes tenían señal de
+compra la víspera, y qué pasó al día siguiente con lo descartado según el motivo que
+más pesó. Con datos reales (16 de diciembre de 2026, `[ensayo]`):
+
+| | Bolsa española | Nasdaq |
+|---|---|---|
+| Días-valor analizados | 423.470 | 176.366 |
+| Con señal de compra | 13,9 % | 19,2 % |
+| Subidas fuertes al día siguiente (de valores analizados) | 27.312 | 13.663 |
+| ... de ellas, con señal la víspera | 9,4 % | 14,3 % |
+| Caídas fuertes al día siguiente | 25.531 | 12.130 |
+| ... de ellas, con señal la víspera | 8,1 % | 14,5 % |
+| Tras una señal: sube fuerte / cae fuerte | 4,4 % / 3,5 % | 5,8 % / 5,2 % |
+| Un día cualquiera: sube fuerte / cae fuerte | 6,4 % / 6,0 % | 7,7 % / 6,9 % |
+| Movimiento medio del día siguiente: tras señal / cualquiera | +0,036 % / +0,036 % | +0,076 % / +0,103 % |
+| Subidas fuertes de valores que no se analizan (filtros) | 4.957 | 79 |
+
+Lo descartado, según el motivo que más pesó (días; sube fuerte / cae fuerte al día
+siguiente; movimiento medio):
+
+| Motivo principal | Bolsa española | Nasdaq |
+|---|---|---|
+| Bajo su media de 200 | 180.138; 8,48 % / 8,22 %; +0,024 % | 54.227; 10,88 % / 9,29 %; +0,119 % |
+| Le faltaba el cruce 14/50 | 89.439; 4,21 % / 3,69 %; +0,055 % | 56.239; 5,97 % / 5,51 %; +0,111 % |
+| Mercado bajista | 51.614; 5,62 % / 5,61 %; +0,016 % | 11.325; 9,02 % / 8,87 %; +0,067 % |
+| Le faltaba la tendencia alcista | 22.286; 5,95 % / 5,03 %; +0,056 % | 8.893; 6,32 % / 5,13 %; +0,093 % |
+| Sobrecompra | 10.942; 8,16 % / 7,39 %; +0,101 % | 5.588; 7,05 % / 6,10 %; +0,093 % |
+| Vela bajista | 8.821; 4,25 % / 3,74 %; +0,104 % | 4.563; 5,39 % / 5,46 %; +0,084 % |
+| Demasiado estirada | 1.488; 13,78 % / 14,05 %; −0,054 % | 1.573; 14,11 % / 12,02 %; +0,226 % |
+
+Lo que sale:
+
+- Las señales no anticipan el salto de un día. Las subidas fuertes tienen señal la
+  víspera menos veces (9,4 % y 14,3 %) que un día cualquiera (13,9 % y 19,2 %), y casi
+  las mismas que las caídas fuertes (8,1 % y 14,5 %). Las señales se dan en valores
+  tranquilos y en tendencia; los saltos de un día, en un sentido y en otro, se dan sobre
+  todo en valores muy movidos y castigados, que la puntuación deja fuera.
+- El motivo de descarte más frecuente entre las subidas fuertes es estar bajo la media
+  de 200 sesiones. Lo descartado por eso sube con fuerza más a menudo que un día
+  cualquiera (8,5 % frente a 6,4 %), pero también cae con fuerza más a menudo (8,2 %
+  frente a 6,0 %): la proporción es la de cualquier día y el movimiento medio del día
+  siguiente no es mejor. Con lo que se sabe la víspera, esas subidas no se distinguen
+  de las caídas.
+- Ningún motivo de descarte deja fuera claramente más subidas que caídas de lo normal:
+  el que más, «le faltaba la tendencia alcista», queda en 1,1 veces la proporción de un
+  día cualquiera, y la app marca «a revisar» a partir de 1,2. Los que mejor movimiento
+  medio tienen al día siguiente son sobrecompra y vela bajista en la bolsa española
+  (+0,10 % frente a +0,04 % de un día cualquiera): es una diferencia pequeña, a un día
+  vista y sin descontar que los valores se mueven juntos; la estrategia opera a varias
+  semanas, así que por sí sola no justifica cambiar los pesos.
+- Tampoco es rentable perseguirlas: comprar las subidas fuertes con volumen da de media
+  −0,34 % a −0,49 % por operación en la bolsa española (según la pasada) y +0,93 % en el
+  Nasdaq (se mide cada día en el repaso del histórico).
+- Primer repaso con datos reales (sesión del lunes 14 de diciembre, en la prueba, con una
+  cartera recién creada): en la bolsa española subieron
+  con fuerza 5 valores; 4 descartados por puntuación (3 por estar bajo su media de 200 y
+  1 por poco, con 4,0 puntos de 4,5) y 1 que no se analiza por precio. Ese mismo día, de
+  lo descartado cayeron con fuerza 5. En el Nasdaq, 2 subidas fuertes descartadas y 15
+  caídas fuertes entre lo descartado.
+
+Reservas: solo se repasan los valores que la app sigue (los que no están en su lista
+no los ve); los que no tienen la vela de esa sesión se cuentan aparte; el repaso se
+hace con el cierre que da Yahoo unos minutos después de cerrar; y «subida fuerte» es el
+cierre frente al cierre anterior, no el máximo del día.
+
