@@ -99,6 +99,7 @@ void main() {
         },
         _descartada('ORY.MC', 'Oryzon Genomics', 5.0, '−3,5',
             resta: 'Bajo media 200 (−3,0), Vela bajista (−1,5)'),
+        _descartada('MCM.MC', 'Miquel y Costas', 3.5, '−3,0'),
         {
           'causa': 'filtro',
           'filtro': 'precio',
@@ -109,7 +110,6 @@ void main() {
           'empresa': 'Nyesa',
           'var': 4.3,
         },
-        _descartada('MCM.MC', 'Miquel y Costas', 3.5, '−3,0'),
       ],
       'total': 5,
       'cogidas': 0,

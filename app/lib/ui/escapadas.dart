@@ -234,7 +234,9 @@ class VistaEscapadas extends StatelessWidget {
           ],
           if (f['noticia'] != null) ...[
             const SizedBox(height: 6),
-            Text('En el foco de noticias había algo a su favor antes de la sesión: ${f['noticia']}.',
+            Text(
+                'Antes de la sesión se había publicado una noticia a su favor que tengo en el '
+                'foco: ${f['noticia']}.',
                 style: const TextStyle(fontSize: 12, color: gris)),
           ],
           Align(

@@ -166,8 +166,10 @@ void main() {
         'cogida': 1,
         'fuera': 1,
       });
-      // De mayor a menor subida
-      expect((r['subidas'] as List).first['simbolo'], 'ELE.MC');
+      // Primero las que tenían orden o señal, luego las descartadas; las que no analizo, al
+      // final, y dentro de cada grupo de mayor a menor subida
+      expect([for (final f in r['subidas'] as List) f['simbolo']],
+          ['BBVA.MC', 'ITX.MC', 'SAN.MC', 'REP.MC', 'TEF.MC', 'ELE.MC', 'IBE.MC']);
     });
 
     test('la que descartó dice cuántos puntos tenía y qué le faltaba', () {

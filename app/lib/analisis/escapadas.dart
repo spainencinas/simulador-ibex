@@ -390,7 +390,14 @@ Map<String, dynamic> revisarEscapadas({
       if (noticias[simbolo] != null) 'noticia': noticias[simbolo],
     });
   }
-  subidas.sort((a, b) => (b['var'] as double).compareTo(a['var'] as double));
+  // Primero las que más enseñan (tenía orden o señal, las descarté) y al final las que ni
+  // analizo; dentro de cada grupo, de mayor a menor subida
+  const grupos = ['orden', 'sin_hueco', 'descartada', 'fuera', 'cogida', 'filtro'];
+  subidas.sort((a, b) {
+    final porGrupo =
+        grupos.indexOf(a['causa'] as String).compareTo(grupos.indexOf(b['causa'] as String));
+    return porGrupo != 0 ? porGrupo : (b['var'] as double).compareTo(a['var'] as double);
+  });
 
   final total = subidas.length;
   final cogidas = cuenta['cogida'] ?? 0;
