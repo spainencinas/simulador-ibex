@@ -123,6 +123,19 @@ void main() {
             {'simbolo': 'SAN.MC', 'pSube': 9.0, 'pCae': 9.0},
           ],
         },
+        escaneo: {
+          'sesion': martes.millisecondsSinceEpoch,
+          'fuertes': [
+            {
+              'simbolo': 'SAN.MC',
+              'senal': false,
+              'motivos': ['no supera el máximo de ayer (10,020 €)', 'el volumen no acompaña (1,2 veces lo normal)'],
+            },
+            {'simbolo': 'ITX.MC', 'senal': true, 'motivos': const <String>[]},
+            {'simbolo': 'IBE.MC', 'senal': false, 'motivos': ['se negocia poco']},
+            {'simbolo': 'TEF.MC', 'senal': false, 'motivos': ['ya lo tengo o tengo una orden']},
+          ],
+        },
         noticias: {'SAN.MC': 'Contrato'},
       );
     });
@@ -148,7 +161,8 @@ void main() {
     test('la que descartó dice cuántos puntos tenía y qué le faltaba', () {
       final f = de('SAN.MC');
       expect(f['causa'], 'descartada');
-      expect(f['titulo'], 'La descarté: 3,1 puntos de 4,5 (le faltaba tendencia alcista).');
+      expect(f['titulo'], 'La descarté: 3,1 puntos de 4,5 (le faltaba la tendencia alcista).');
+      expect(f['motivo'], 'tendencia_alcista');
       expect(
           f['explicacion'],
           'Con el cierre del 14/12/2026 tenía 3,1 puntos y para comprar hacen falta 4,5. '
@@ -185,7 +199,33 @@ void main() {
 
     test('las que tenía, dentro o fuera de la cartera', () {
       expect(de('TEF.MC')['causa'], 'cogida');
+      expect(de('TEF.MC')['titulo'], 'La tenía en la cartera.');
+      expect(de('TEF.MC')['impulso'], isNull);
       expect(de('REP.MC')['causa'], 'fuera');
+    });
+
+    test('añade lo que decidió el escáner al verla subir', () {
+      expect(
+          de('SAN.MC')['impulso'],
+          'Tampoco la compré por impulso al verla subir: no supera el máximo de ayer (10,020 €); '
+          'el volumen no acompaña (1,2 veces lo normal).');
+      expect(de('ITX.MC')['impulso'],
+          startsWith('Al cierre sí cumplía mis reglas de compra por impulso'));
+      expect(r['impulsoAlCierre'], 1);
+      expect(
+          r['resumen'],
+          contains(' 1 cumplía al cierre mis reglas de compra por impulso y no la cogí durante '
+              'la sesión.'));
+      // Lo que no analizo por liquidez tampoco lo compro por impulso: no se repite el motivo
+      expect(de('IBE.MC')['impulso'], isNull);
+      expect(de('IBE.MC')['explicacion'],
+          endsWith('Por lo mismo tampoco la compro por impulso cuando la veo subir.'));
+      expect(de('BBVA.MC')['impulso'], isNull); // el escáner no dijo nada de ella
+    });
+
+    test('apunta el motivo que más pesó en cada descarte, suba o caiga', () {
+      expect(r['motivos'], {'tendencia_alcista': 1});
+      expect(r['motivosCaidas'], {'tendencia_alcista': 1});
     });
 
     test('hace la misma cuenta con las caídas fuertes', () {
@@ -230,6 +270,31 @@ void main() {
       );
     }
 
+    test('una compra hecha esa misma sesión se dice', () {
+      final series = {
+        '^IBEX': serie('^IBEX', delMartes: Vela(martes, 10.0, 10.1, 9.95, 10.05, 1000000)),
+        'SAN.MC': serie('SAN.MC', delMartes: sube(10.50)),
+      };
+      final r = revisarEscapadas(
+        mercado: Mercado.espana,
+        simbolos: ['SAN.MC'],
+        leer: (s) => series[s],
+        indice: series['^IBEX']!,
+        sesion: martes,
+        pesos: pesos,
+        umbral: 4.5,
+        retroceso: 0.25,
+        liquidezMin: 50000,
+        compraAlMomento: true,
+        enCartera: {'SAN.MC'},
+        fueraDeCartera: const {},
+        compradasEnSesion: {'SAN.MC'},
+        ahora: madrid(15, 18),
+      );
+      expect((r['subidas'] as List).single['titulo'], 'La compré esa misma sesión.');
+      expect(r['escapadas'], 0);
+    });
+
     test('vuelve a puntuarla con las velas: aquí no llegaba al umbral', () {
       final r = repaso(umbral: 4.5);
       final f = (r['subidas'] as List).single as Map;
@@ -269,6 +334,23 @@ void main() {
     expect(a['sesiones'], 2);
     expect(a['subidas'], {'descartada': 3, 'filtro': 1, 'orden': 1});
     expect(a['caidas'], {'descartada': 3, 'cogida': 1});
+    expect(a['motivos'], isEmpty); // sesiones guardadas sin el motivo: no rompen la cuenta
+  });
+
+  test('los motivos de descarte que más se repiten, con sus subidas y sus caídas', () {
+    final a = acumularEscapadas([
+      {
+        'motivos': {'bajo_mm200': 3, 'tendencia_alcista': 1},
+        'motivosCaidas': {'bajo_mm200': 4},
+      },
+      {
+        'motivos': {'bajo_mm200': 1, 'sobrecompra': 1},
+        'motivosCaidas': {'mercado_bajista': 2, 'tendencia_alcista': 1},
+      },
+    ]);
+    final filas = motivosQueSeRepiten(a, cuantos: 3);
+    expect([for (final f in filas) '${f.condicion} ${f.suben} ${f.caen}'],
+        ['bajo_mm200 4 4', 'mercado_bajista 0 2', 'tendencia_alcista 1 1']);
   });
 
   test('la conclusión de lo que se repite espera a tener casos y compara subidas con caídas', () {

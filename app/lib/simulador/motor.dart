@@ -1737,6 +1737,7 @@ class Motor {
       rankingPrevio: rankingDeLaVispera,
       plan: plan == null ? null : Map<String, dynamic>.from(plan),
       radarPrevio: al.leerJson('radar_${m.name}'),
+      escaneo: al.leerJson('escaneo_${m.name}'),
       noticias: noticias,
     );
     if (r['error'] != null) return;
@@ -1753,6 +1754,8 @@ class Motor {
         'caidas': r['caidas'],
         'cuenta': r['cuenta'],
         'cuentaCaidas': r['cuentaCaidas'],
+        'motivos': r['motivos'],
+        'motivosCaidas': r['motivosCaidas'],
       },
       ...((previo?['ultimas'] as List?) ?? const []).take(29),
     ];

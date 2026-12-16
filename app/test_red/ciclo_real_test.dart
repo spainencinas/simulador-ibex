@@ -193,10 +193,12 @@ void main() {
       print('ESCAPADAS ${m.name} · sesión '
           '${DateTime.fromMillisecondsSinceEpoch((e['sesion'] as num).toInt())} · con datos '
           '${e['conSesion']} de ${e['conDatos']} · ranking de la víspera ${e['conRanking']} · '
-          'plan ${e['conPlan']}: ${e['resumen']}');
+          'plan ${e['conPlan']} · escáner ${e['conEscaner']}: ${e['resumen']}');
+      print('   motivos de descarte: suben ${e['motivos']} · caen ${e['motivosCaidas']}');
       for (final f in ((e['subidas'] as List?) ?? const []).take(8)) {
         print('   ${f['empresa']} +${(f['var'] as num).toStringAsFixed(1)} % [${f['causa']}] '
             '${f['titulo']} ${f['explicacion']}'
+            '${f['impulso'] == null ? '' : ' // ${f['impulso']}'}'
             '${f['radarPuesto'] == null ? '' : ' (radar: puesto ${f['radarPuesto']} de ${f['radarDe']})'}'
             '${f['noticia'] == null ? '' : ' (foco: ${f['noticia']})'}');
       }

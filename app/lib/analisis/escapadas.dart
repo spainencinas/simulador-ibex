@@ -28,6 +28,28 @@ const causasEscapada = <String, String>{
   'filtro': 'No la analizo',
 };
 
+/// Cada condición dicha dentro de una frase: «le faltaba ...», «le restaba ...».
+const _enFrase = <String, String>{
+  'tendencia_alcista': 'la tendencia alcista',
+  'sobre_mm14': 'estar sobre su media de 14 sesiones',
+  'cruce_mm14_mm50': 'el cruce de la media de 14 sobre la de 50',
+  'rsi_sano': 'un RSI sano',
+  'macd_creciente': 'el MACD creciente',
+  'volumen_alto': 'el volumen alto',
+  'rebote_mm50': 'el rebote en la media de 50',
+  'sobrecompra': 'la sobrecompra',
+  'bajo_mm200': 'estar bajo su media de 200 sesiones',
+  'demasiado_estirado': 'estar demasiado estirada',
+  'mercado_bajista': 'el mercado bajista',
+  'vela_alcista': 'una vela alcista',
+  'vela_bajista': 'una vela bajista',
+  'ruptura_maximos': 'la ruptura de máximos',
+  'cruce_dorado': 'el cruce dorado',
+  'noticias_positivas': 'las noticias a favor',
+  'noticias_negativas': 'las noticias en contra',
+  'dividendo_proximo': 'el dividendo próximo',
+};
+
 String _n(double x, [int dec = 2]) {
   final neg = x < 0;
   final partes = x.abs().toStringAsFixed(dec).split('.');
@@ -54,6 +76,8 @@ String _fecha(DateTime d) =>
 /// noticias; si no, se vuelve a calcular con las velas). [plan]: las órdenes que se
 /// pusieron para esa sesión. [radarPrevio]: lo que decía el radar la víspera.
 /// [noticias]: valores con una noticia a favor en el foco antes de la sesión.
+/// [escaneo]: el escaneo de esa misma sesión, con lo que decidió de cada subida fuerte
+/// (la segunda oportunidad de cogerla: comprarla por impulso al verla subir).
 Map<String, dynamic> revisarEscapadas({
   required Mercado mercado,
   required Iterable<String> simbolos,
@@ -72,6 +96,7 @@ Map<String, dynamic> revisarEscapadas({
   Map<String, dynamic>? rankingPrevio,
   Map<String, dynamic>? plan,
   Map<String, dynamic>? radarPrevio,
+  Map<String, dynamic>? escaneo,
   Map<String, String> noticias = const {},
 }) {
   final usd = mercado == Mercado.eeuu;
@@ -112,6 +137,14 @@ Map<String, dynamic> revisarEscapadas({
         puestoRadar[f['simbolo'] as String] = k + 1;
         pRadar[f['simbolo'] as String] = ((f['pSube'] as num?) ?? 0).toDouble();
       }
+    }
+  }
+
+  // Lo que dijo el escáner de esa sesión sobre comprarla por impulso
+  final delEscaner = <String, Map>{};
+  if (escaneo != null && (escaneo['sesion'] as num?)?.toInt() == sesion.millisecondsSinceEpoch) {
+    for (final f in (escaneo['fuertes'] as List?) ?? const []) {
+      if (f is Map && f['simbolo'] is String) delEscaner[f['simbolo'] as String] = f;
     }
   }
 
@@ -158,7 +191,8 @@ Map<String, dynamic> revisarEscapadas({
         'causa': 'filtro',
         'filtro': filtro,
         'titulo': 'No la analizo: $corto.',
-        'explicacion': 'No la tenía entre mis candidatas porque $texto.',
+        'explicacion': 'No la tenía entre mis candidatas porque $texto.'
+            '${filtro == 'liquidez' || filtro == 'precio' ? ' Por lo mismo tampoco la compro por impulso cuando la veo subir.' : ''}',
       };
     }
 
@@ -197,18 +231,30 @@ Map<String, dynamic> revisarEscapadas({
         if (faltaba.isNotEmpty) 'Le faltaba: ${faltaba.take(3).map(nombre).join(', ')}.',
         if (restaba.isNotEmpty) 'Le restaba: ${restaba.take(3).map(nombre).join(', ')}.',
       ];
-      final String porQue;
+      // El motivo que más pesa: lo que más restaba o lo que más le faltaba
+      final MapEntry<String, double>? principal;
+      final bool resta;
       if (restaba.isNotEmpty && (faltaba.isEmpty || -restaba.first.value >= faltaba.first.value)) {
-        porQue = 'le restaba ${(nombreCorto[restaba.first.key] ?? restaba.first.key).toLowerCase()}';
+        principal = restaba.first;
+        resta = true;
       } else if (faltaba.isNotEmpty) {
-        porQue = 'le faltaba ${(nombreCorto[faltaba.first.key] ?? faltaba.first.key).toLowerCase()}';
+        principal = faltaba.first;
+        resta = false;
       } else {
-        porQue = 'no sumaba lo suficiente';
+        principal = null;
+        resta = false;
       }
+      final porQue = principal == null
+          ? 'no sumaba lo suficiente'
+          : '${resta ? 'le restaba' : 'le faltaba'} '
+              '${_enFrase[principal.key] ?? (nombreCorto[principal.key] ?? principal.key).toLowerCase()}';
+      final porPoco = umbralDeAyer - punt <= 1.0;
       return {
         ...base,
         'causa': 'descartada',
-        'titulo': 'La descarté: ${_n(punt, 1)} puntos de ${_n(umbralDeAyer, 1)} ($porQue).',
+        if (principal != null) 'motivo': principal.key,
+        'titulo': 'La descarté${porPoco ? ' por poco' : ''}: ${_n(punt, 1)} puntos de '
+            '${_n(umbralDeAyer, 1)} ($porQue).',
         'explicacion': partes.join(' '),
       };
     }
@@ -270,7 +316,8 @@ Map<String, dynamic> revisarEscapadas({
 
   final subidas = <Map<String, dynamic>>[];
   final cuenta = <String, int>{}, cuentaCaidas = <String, int>{};
-  var conDatos = 0, conSesion = 0, caidas = 0;
+  final porMotivo = <String, int>{}, porMotivoCaidas = <String, int>{};
+  var conDatos = 0, conSesion = 0, caidas = 0, impulsoAlCierre = 0;
   for (final simbolo in simbolos) {
     final s = leer(simbolo);
     if (s == null || s.velas.length < 30) continue;
@@ -282,12 +329,36 @@ Map<String, dynamic> revisarEscapadas({
     if (varDia.abs() < subidaFuerte || varDia.abs() > 60) continue;
     final r = clasificar(simbolo, s, i);
     final causa = r['causa'] as String;
+    final motivo = r['motivo'] as String?;
     if (varDia < 0) {
       caidas++;
       cuentaCaidas[causa] = (cuentaCaidas[causa] ?? 0) + 1;
+      if (motivo != null) porMotivoCaidas[motivo] = (porMotivoCaidas[motivo] ?? 0) + 1;
       continue;
     }
     cuenta[causa] = (cuenta[causa] ?? 0) + 1;
+    if (motivo != null) porMotivo[motivo] = (porMotivo[motivo] ?? 0) + 1;
+
+    // La segunda oportunidad: lo que decidió el escáner al verla subir
+    String? impulso;
+    final e = delEscaner[simbolo];
+    final cierraElFiltro = r['filtro'] == 'liquidez' || r['filtro'] == 'precio';
+    if (e != null && causa != 'cogida' && causa != 'fuera' && !cierraElFiltro) {
+      final fallos = [
+        for (final x in (e['motivos'] as List?) ?? const [])
+          if (x is String) x
+      ];
+      if (e['senal'] == true) {
+        impulsoAlCierre++;
+        impulso = 'Al cierre sí cumplía mis reglas de compra por impulso (subida fuerte que '
+            'supera el máximo de la víspera, con volumen), pero no la compré durante la '
+            'sesión: cuando la miré todavía no las cumplía, o no estaba analizando en ese '
+            'momento (repaso la bolsa cada 15 minutos, con la app o su tarea en segundo plano '
+            'activas).';
+      } else if (fallos.isNotEmpty) {
+        impulso = 'Tampoco la compré por impulso al verla subir: ${fallos.join('; ')}.';
+      }
+    }
     final puesto = puestoRadar[simbolo];
     subidas.add({
       ...r,
@@ -295,6 +366,7 @@ Map<String, dynamic> revisarEscapadas({
       'empresa': nombreDe(simbolo),
       'var': varDia,
       'cierre': s.velas[i].cierre,
+      if (impulso != null) 'impulso': impulso,
       if (puesto != null) 'radarPuesto': puesto,
       if (puesto != null) 'radarDe': enRadar,
       if (puesto != null) 'radarSube': pRadar[simbolo],
@@ -333,6 +405,11 @@ Map<String, dynamic> revisarEscapadas({
           '${partes.join('; ')}.');
     }
   }
+  if (impulsoAlCierre > 0) {
+    resumen.write(' $impulsoAlCierre ${impulsoAlCierre == 1 ? 'cumplía' : 'cumplían'} al cierre mis '
+        'reglas de compra por impulso y no ${impulsoAlCierre == 1 ? 'la' : 'las'} cogí durante la '
+        'sesión.');
+  }
   // La otra cara: de lo que dejé fuera, cuánto cayó con fuerza
   final descSube = cuenta['descartada'] ?? 0, descCae = cuentaCaidas['descartada'] ?? 0;
   if (descSube + descCae > 0) {
@@ -367,6 +444,10 @@ Map<String, dynamic> revisarEscapadas({
     'caidas': caidas,
     'cuenta': cuenta,
     'cuentaCaidas': cuentaCaidas,
+    'motivos': porMotivo,
+    'motivosCaidas': porMotivoCaidas,
+    'impulsoAlCierre': impulsoAlCierre,
+    'conEscaner': delEscaner.isNotEmpty,
     'conRanking': ranking.isNotEmpty,
     'conPlan': ordenesDelPlan != null,
     'resumen': resumen.toString(),
@@ -377,18 +458,52 @@ Map<String, dynamic> revisarEscapadas({
 /// tenía y, al lado, caídas fuertes con la misma causa.
 Map<String, dynamic> acumularEscapadas(List sesiones) {
   final sube = <String, int>{}, cae = <String, int>{};
+  final motivosSube = <String, int>{}, motivosCae = <String, int>{};
+  void sumar(Map<String, int> total, Object? parte) {
+    if (parte is! Map) return;
+    parte.forEach((k, v) {
+      if (k is String && v is num) total[k] = (total[k] ?? 0) + v.toInt();
+    });
+  }
+
   var n = 0;
   for (final s in sesiones) {
     if (s is! Map) continue;
     n++;
-    ((s['cuenta'] as Map?) ?? const {}).forEach((k, v) {
-      sube[k as String] = (sube[k] ?? 0) + (v as num).toInt();
-    });
-    ((s['cuentaCaidas'] as Map?) ?? const {}).forEach((k, v) {
-      cae[k as String] = (cae[k] ?? 0) + (v as num).toInt();
-    });
+    sumar(sube, s['cuenta']);
+    sumar(cae, s['cuentaCaidas']);
+    sumar(motivosSube, s['motivos']);
+    sumar(motivosCae, s['motivosCaidas']);
   }
-  return {'sesiones': n, 'subidas': sube, 'caidas': cae};
+  return {
+    'sesiones': n,
+    'subidas': sube,
+    'caidas': cae,
+    'motivos': motivosSube,
+    'motivosCaidas': motivosCae,
+  };
+}
+
+/// Un motivo principal de descarte con las subidas y las caídas fuertes que dejó fuera.
+class MotivoRepetido {
+  final String condicion;
+  final int suben, caen;
+  const MotivoRepetido(this.condicion, this.suben, this.caen);
+}
+
+/// Los motivos principales de descarte que más se repiten en lo acumulado
+/// ([acumularEscapadas]), de más a menos casos.
+List<MotivoRepetido> motivosQueSeRepiten(Map<String, dynamic> acumulado, {int cuantos = 5}) {
+  final sube = (acumulado['motivos'] as Map?) ?? const {};
+  final cae = (acumulado['motivosCaidas'] as Map?) ?? const {};
+  final filas = [
+    for (final k in {...sube.keys, ...cae.keys})
+      MotivoRepetido(k as String, (sube[k] as num?)?.toInt() ?? 0, (cae[k] as num?)?.toInt() ?? 0)
+  ]..sort((a, b) {
+      final porTotal = (b.suben + b.caen).compareTo(a.suben + a.caen);
+      return porTotal != 0 ? porTotal : a.condicion.compareTo(b.condicion);
+    });
+  return filas.take(cuantos).toList();
 }
 
 /// «En la última sesión repasada» o «En las últimas N sesiones repasadas».

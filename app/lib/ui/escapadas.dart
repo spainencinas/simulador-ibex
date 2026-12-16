@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../analisis/escaneo.dart' show subidaFuerte;
 import '../analisis/escapadas.dart';
+import '../analisis/estrategia.dart' show nombreCorto;
 import '../datos/almacen.dart';
 import '../datos/valores.dart';
 import '../simulador/modelos.dart';
@@ -69,6 +70,7 @@ class VistaEscapadas extends StatelessWidget {
     final sube = (acumulado['subidas'] as Map).cast<String, int>();
     final cae = (acumulado['caidas'] as Map).cast<String, int>();
     final conclusion = conclusionDeEscapadas(acumulado);
+    final motivos = motivosQueSeRepiten(acumulado);
 
     return [
       Seccion('${r['etiqueta']} · sesión del ${fmtFecha(sesion)}'),
@@ -116,29 +118,22 @@ class VistaEscapadas extends StatelessWidget {
             const SizedBox(height: 8),
             for (final causa in causasEscapada.keys)
               if ((sube[causa] ?? 0) + (cae[causa] ?? 0) > 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(children: [
-                    Expanded(
-                        flex: 5,
-                        child: Text(causasEscapada[causa]!, style: const TextStyle(fontSize: 13))),
-                    Expanded(
-                        flex: 2,
-                        child: Text('▲ ${sube[causa] ?? 0}',
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                                fontSize: 13, color: verde, fontWeight: FontWeight.w600))),
-                    Expanded(
-                        flex: 2,
-                        child: Text('▼ ${cae[causa] ?? 0}',
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                                fontSize: 13, color: rojo, fontWeight: FontWeight.w600))),
-                  ]),
-                ),
+                _fila(causasEscapada[causa]!, sube[causa] ?? 0, cae[causa] ?? 0),
             if (conclusion.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(conclusion, style: const TextStyle(fontSize: 13)),
+            ],
+            if (motivos.isNotEmpty) ...[
+              const Divider(height: 18),
+              const Text('Por qué las descarté', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              const Text(
+                  'El motivo que más pesó en cada descarte: cuántas de esas subieron con fuerza '
+                  'y cuántas cayeron con fuerza.',
+                  style: TextStyle(fontSize: 12, color: gris)),
+              const SizedBox(height: 8),
+              for (final m in motivos)
+                _fila(nombreCorto[m.condicion] ?? m.condicion, m.suben, m.caen),
             ],
             if (captura != null && ((captura['subidas'] as num?) ?? 0) > 0) ...[
               const Divider(height: 18),
@@ -152,6 +147,25 @@ class VistaEscapadas extends StatelessWidget {
       ),
     ];
   }
+
+  /// Una fila de la cuenta: motivo, subidas fuertes y caídas fuertes.
+  Widget _fila(String texto, int suben, int caen) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [
+          Expanded(flex: 5, child: Text(texto, style: const TextStyle(fontSize: 13))),
+          Expanded(
+              flex: 2,
+              child: Text('▲ $suben',
+                  textAlign: TextAlign.right,
+                  style:
+                      const TextStyle(fontSize: 13, color: verde, fontWeight: FontWeight.w600))),
+          Expanded(
+              flex: 2,
+              child: Text('▼ $caen',
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 13, color: rojo, fontWeight: FontWeight.w600))),
+        ]),
+      );
 
   Widget _tarjeta(BuildContext context, Map<String, dynamic> f) {
     final causa = f['causa'] as String;
@@ -178,6 +192,10 @@ class VistaEscapadas extends StatelessWidget {
         children: [
           if ('${f['explicacion']}'.isNotEmpty)
             Text('${f['explicacion']}', style: const TextStyle(fontSize: 13)),
+          if (f['impulso'] != null) ...[
+            const SizedBox(height: 6),
+            Text('${f['impulso']}', style: const TextStyle(fontSize: 13)),
+          ],
           if (puesto != null) ...[
             const SizedBox(height: 6),
             Text(
