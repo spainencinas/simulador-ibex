@@ -103,6 +103,35 @@ jobs:
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Análisis $GITHUB_SHA" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
 
+  pantallas:
+    # Dibuja pantallas de la app con datos de ejemplo y deja las imágenes en la rama
+    # pantallas-output (ponerlo junto a "[analizar]" para que no se compile ni se publique)
+    if: contains(github.event.head_commit.message, '[pantallas]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: Dibujar las pantallas
+        shell: bash
+        run: |
+          cd app
+          flutter pub get > /dev/null
+          flutter test test_pantallas --update-goldens --reporter expanded 2>&1 | tee ../pantallas.log || true
+      - name: Dejar las imágenes en la rama pantallas-output
+        shell: bash
+        run: |
+          mkdir salida && cp pantallas.log salida/
+          cp app/test_pantallas/imagenes/*.png salida/ 2>/dev/null || true
+          echo "commit=$GITHUB_SHA" > salida/estado.txt
+          ls -la salida
+          cd salida && git init -q && git checkout -q -b pantallas-output && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Pantallas $GITHUB_SHA" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" pantallas-output
+
   investigacion:
     if: contains(github.event.head_commit.message, '[investigacion]')
     runs-on: ubuntu-latest

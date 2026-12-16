@@ -73,10 +73,14 @@ class _PantallaFocoState extends State<PantallaFoco> {
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
               child: SegmentedButton<int>(
                 showSelectedIcon: false,
-                style: const ButtonStyle(
+                style: ButtonStyle(
                     visualDensity: VisualDensity.compact,
-                    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
-                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 2))),
+                    textStyle: WidgetStatePropertyAll(Theme.of(context)
+                        .textTheme
+                        .labelLarge
+                        ?.copyWith(fontSize: 12, letterSpacing: 0)),
+                    padding:
+                        const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 2))),
                 // Cinco vistas en una fila: si en un móvil estrecho no caben, la letra
                 // se encoge en vez de cortarse
                 segments: const [
