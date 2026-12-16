@@ -175,11 +175,11 @@ void main() {
         'espana': {
           'desde': 2005,
           'subidas': 27312,
-          'subidasConSenalPct': 9.41,
-          'caidasConSenalPct': 8.07,
-          'senalPct': 13.86,
-          'cualquierDiaSubePct': 6.45,
-          'cualquierDiaCaePct': 6.03,
+          'subidasConSenalPct': 9.4134,
+          'caidasConSenalPct': 8.0686,
+          'senalPct': 13.8595,
+          'cualquierDiaSubePct': 6.4496,
+          'cualquierDiaCaePct': 6.0290,
           'motivos': {
             'bajo_mm200': motivo(180138, 8.48, 8.22),
             'cruce_mm14_mm50': motivo(89439, 4.21, 3.69),
@@ -189,11 +189,11 @@ void main() {
         'eeuu': {
           'desde': 2005,
           'subidas': 13663,
-          'subidasConSenalPct': 14.32,
-          'caidasConSenalPct': 14.46,
-          'senalPct': 19.22,
-          'cualquierDiaSubePct': 7.75,
-          'cualquierDiaCaePct': 6.88,
+          'subidasConSenalPct': 14.3234,
+          'caidasConSenalPct': 14.4600,
+          'senalPct': 19.2225,
+          'cualquierDiaSubePct': 7.7470,
+          'cualquierDiaCaePct': 6.8777,
           'motivos': {
             'bajo_mm200': motivo(54227, 10.88, 9.29),
             'mercado_bajista': motivo(11325, 9.02, 8.87),
@@ -203,7 +203,7 @@ void main() {
     });
 
     final c = Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
-    tester.view.physicalSize = const Size(1080, 9000); // 360 puntos de ancho, todo de una vez
+    tester.view.physicalSize = const Size(1080, 10800); // 360 puntos de ancho, todo de una vez
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(app(PantallaFoco(almacen: al, cartera: c)));

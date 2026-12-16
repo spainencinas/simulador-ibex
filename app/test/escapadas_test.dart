@@ -432,6 +432,15 @@ void main() {
     expect(historicoDelMotivo(null, 'bajo_mm200'), '');
   });
 
+  test('el motivo se nombra según reste o falte', () {
+    expect(etiquetaDeMotivo('bajo_mm200', -3.0), 'Bajo media 200');
+    expect(etiquetaDeMotivo('tendencia_alcista', 2.0), 'Sin tendencia alcista');
+    expect(etiquetaDeMotivo('cruce_mm14_mm50', 1.5), 'Sin cruce 14/50');
+    // Si el aprendizaje le ha dado la vuelta al peso, se dice como lo que es ahora
+    expect(etiquetaDeMotivo('tendencia_alcista', -0.4), 'Tendencia alcista');
+    expect(etiquetaDeMotivo('mercado_bajista', 0.3), 'Le faltaba: Mercado bajista');
+  });
+
   test('la frase sobre si veo venir las subidas se saca de las cifras', () {
     Map<String, dynamic> k(double sube, double cae, double base) => {
           'desde': 2005,

@@ -50,6 +50,27 @@ const _enFrase = <String, String>{
   'dividendo_proximo': 'el dividendo próximo',
 };
 
+/// Una condición a favor que no se cumplía, dicha en corto.
+const _sinCondicion = <String, String>{
+  'tendencia_alcista': 'Sin tendencia alcista',
+  'sobre_mm14': 'Bajo su media de 14',
+  'cruce_mm14_mm50': 'Sin cruce 14/50',
+  'rsi_sano': 'Sin RSI sano',
+  'macd_creciente': 'Sin MACD creciente',
+  'volumen_alto': 'Sin volumen alto',
+  'rebote_mm50': 'Sin rebote en la media de 50',
+  'vela_alcista': 'Sin vela alcista',
+  'ruptura_maximos': 'Sin ruptura de máximos',
+  'cruce_dorado': 'Sin cruce dorado',
+};
+
+/// Nombre corto de un motivo de descarte según el peso de la condición: si resta, la
+/// condición tal cual («Bajo media 200»); si suma, que faltaba («Sin tendencia alcista»).
+String etiquetaDeMotivo(String condicion, double peso) {
+  final nombre = nombreCorto[condicion] ?? condicion;
+  return peso < 0 ? nombre : (_sinCondicion[condicion] ?? 'Le faltaba: $nombre');
+}
+
 String _n(double x, [int dec = 2]) {
   final neg = x < 0;
   final partes = x.abs().toStringAsFixed(dec).split('.');

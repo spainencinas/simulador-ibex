@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../analisis/escaneo.dart' show subidaFuerte;
 import '../analisis/escapadas.dart';
-import '../analisis/estrategia.dart' show nombreCorto;
+import '../analisis/estrategia.dart' show pesosIniciales;
 import '../datos/almacen.dart';
 import '../datos/valores.dart';
 import '../simulador/modelos.dart';
@@ -133,7 +133,11 @@ class VistaEscapadas extends StatelessWidget {
                   style: TextStyle(fontSize: 12, color: gris)),
               const SizedBox(height: 8),
               for (final m in motivos) ...[
-                _fila(nombreCorto[m.condicion] ?? m.condicion, m.suben, m.caen),
+                _fila(
+                    etiquetaDeMotivo(m.condicion,
+                        cartera.pesos[m.condicion] ?? pesosIniciales[m.condicion] ?? 0),
+                    m.suben,
+                    m.caen),
                 if (_historicoCorto(captura, m.condicion).isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -165,23 +169,23 @@ class VistaEscapadas extends StatelessWidget {
   }
 
   /// Una fila de la cuenta: motivo, subidas fuertes y caídas fuertes.
-  Widget _fila(String texto, int suben, int caen) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(children: [
-          Expanded(flex: 5, child: Text(texto, style: const TextStyle(fontSize: 13))),
-          Expanded(
-              flex: 2,
-              child: Text('▲ $suben',
-                  textAlign: TextAlign.right,
-                  style:
-                      const TextStyle(fontSize: 13, color: verde, fontWeight: FontWeight.w600))),
-          Expanded(
-              flex: 2,
-              child: Text('▼ $caen',
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 13, color: rojo, fontWeight: FontWeight.w600))),
-        ]),
-      );
+  Widget _fila(String texto, int suben, int caen) {
+    Widget cuenta(IconData icono, Color color, int n) => Expanded(
+          flex: 2,
+          child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            Icon(icono, color: color, size: 22),
+            Text('$n', style: TextStyle(fontSize: 13, color: color, fontWeight: FontWeight.w600)),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(children: [
+        Expanded(flex: 5, child: Text(texto, style: const TextStyle(fontSize: 13))),
+        cuenta(Icons.arrow_drop_up, verde, suben),
+        cuenta(Icons.arrow_drop_down, rojo, caen),
+      ]),
+    );
+  }
 
   Widget _tarjeta(BuildContext context, Map<String, dynamic> f, Map? captura) {
     final causa = f['causa'] as String;
