@@ -1050,30 +1050,29 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
     }
   }
 
+  Map<String, dynamic> resumen(int k) {
+    final c = cuentas[k];
+    final n = c[0];
+    final media = n == 0 ? 0.0 : c[2] / n;
+    final varianza = n < 2 ? 0.0 : math.max(0.0, c[3] / n - media * media);
+    return {
+      'nombre': variantes[k]['nombre'],
+      'casos': n.toInt(),
+      'aciertosPct': n == 0 ? 0.0 : c[1] / n * 100,
+      'mediaPct': media,
+      'errorPct': n < 2 ? 0.0 : math.sqrt(varianza / n),
+      'sesiones': n == 0 ? 0.0 : c[4] / n,
+      'porStopPct': n == 0 ? 0.0 : c[5] / n * 100,
+      'porObjetivoPct': n == 0 ? 0.0 : c[6] / n * 100,
+      'porPlazoPct': n == 0 ? 0.0 : c[7] / n * 100,
+      'devueltoPct': n == 0 ? 0.0 : c[8] / n,
+    };
+  }
+
   return {
     'mercado': usd ? 'eeuu' : 'espana',
     'desde': desde.year,
     'operaciones': senales,
-    'variantes': [
-      for (var k = 0; k < variantes.length; k++)
-        () {
-          final c = cuentas[k];
-          final n = c[0];
-          final media = n == 0 ? 0.0 : c[2] / n;
-          final varianza = n < 2 ? 0.0 : math.max(0.0, c[3] / n - media * media);
-          return {
-            'nombre': variantes[k]['nombre'],
-            'casos': n.toInt(),
-            'aciertosPct': n == 0 ? 0.0 : c[1] / n * 100,
-            'mediaPct': media,
-            'errorPct': n < 2 ? 0.0 : math.sqrt(varianza / n),
-            'sesiones': n == 0 ? 0.0 : c[4] / n,
-            'porStopPct': n == 0 ? 0.0 : c[5] / n * 100,
-            'porObjetivoPct': n == 0 ? 0.0 : c[6] / n * 100,
-            'porPlazoPct': n == 0 ? 0.0 : c[7] / n * 100,
-            'devueltoPct': n == 0 ? 0.0 : c[8] / n,
-          };
-        }()
-    ],
+    'variantes': [for (var k = 0; k < variantes.length; k++) resumen(k)],
   };
 }

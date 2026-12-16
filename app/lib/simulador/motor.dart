@@ -687,8 +687,7 @@ class Motor {
   void _gestionarPosiciones(Cartera c, Map<String, Serie> series, DateTime ahora,
       List<Aviso> nuevos, {bool sombra = false}) {
     final siguen = <Posicion>[];
-    // Stops subidos en esta pasada: [posición, stop que tenía, cierre que lo sube]
-    final subidos = <(Posicion, double, double)>[];
+    final subidos = <_StopSubido>[]; // stops subidos en esta pasada
     for (final p in sombra ? c.posicionesSombra : c.posiciones) {
       if (p.enDolares && c.cambioUsd > 0) p.ultimoCambio = c.cambioUsd;
       final s = series[p.simbolo];
@@ -759,7 +758,7 @@ class Motor {
       }
       if (!cerrada) {
         siguen.add(p);
-        if (p.stop > stopAntes) subidos.add((p, stopAntes, cierreQueLoSube));
+        if (p.stop > stopAntes) subidos.add(_StopSubido(p, stopAntes, cierreQueLoSube));
       }
     }
     if (sombra) {
@@ -779,8 +778,7 @@ class Motor {
   }
 
   /// Un solo aviso con todos los stops que se han subido en esta pasada.
-  void _avisarStopsSubidos(
-      Cartera c, List<Aviso> nuevos, List<(Posicion, double, double)> subidos) {
+  void _avisarStopsSubidos(Cartera c, List<Aviso> nuevos, List<_StopSubido> subidos) {
     if (subidos.isEmpty) return;
     // Lo que pasa si el precio se da la vuelta y se vende en el stop nuevo
     String siSeDaLaVuelta(Posicion p) {
@@ -793,7 +791,8 @@ class Motor {
     }
 
     if (subidos.length == 1) {
-      final (p, antes, cierre) = subidos.single;
+      final p = subidos.single.posicion;
+      final antes = subidos.single.antes, cierre = subidos.single.cierre;
       final mon = monedaDe(p.simbolo);
       final primera = antes <= p.stopInicial + 1e-9;
       _avisar(
@@ -809,19 +808,18 @@ class Motor {
               'El stop solo sube: nunca lo bajo.');
       return;
     }
-    _avisar(
-        c,
-        nuevos,
-        'subestop',
-        'Subo el stop de ${subidos.length} operaciones',
-        [
-          'Han cerrado ganando lo que arriesgaban o más, y subo sus stops detrás del precio '
-              '(el stop solo sube: nunca lo bajo).',
-          for (final (p, antes, _) in subidos)
-            '${p.empresa}: de ${fmtPrecio(antes, monedaDe(p.simbolo))} a '
-                '${fmtPrecio(p.stop, monedaDe(p.simbolo))}. Si se da la vuelta, '
-                '${siSeDaLaVuelta(p)}.',
-        ].join('\n'));
+    final lineas = <String>[
+      'Han cerrado ganando lo que arriesgaban o más, y subo sus stops detrás del precio '
+          '(el stop solo sube: nunca lo bajo).',
+    ];
+    for (final x in subidos) {
+      final p = x.posicion;
+      final mon = monedaDe(p.simbolo);
+      lineas.add('${p.empresa}: de ${fmtPrecio(x.antes, mon)} a ${fmtPrecio(p.stop, mon)}. '
+          'Si se da la vuelta, ${siSeDaLaVuelta(p)}.');
+    }
+    _avisar(c, nuevos, 'subestop', 'Subo el stop de ${subidos.length} operaciones',
+        lineas.join('\n'));
   }
 
   void _cerrar(Cartera c, Posicion p, double precio, DateTime fecha, String motivo,
@@ -2334,6 +2332,15 @@ class Motor {
     }
     if (c.evolucion.length > 3000) c.evolucion.removeAt(0);
   }
+}
+
+/// Un stop subido en una pasada: la posición, el stop que tenía y el cierre que lo sube.
+/// (Una clase y no un registro `(Posicion, double, double)`: con el registro, el
+/// compilador nativo de Dart 3.5.4 se cae al generar la app.)
+class _StopSubido {
+  final Posicion posicion;
+  final double antes, cierre;
+  const _StopSubido(this.posicion, this.antes, this.cierre);
 }
 
 /// Una de las formas de llevar el stop ('fijo', 'sube' o 'pegado') en la medición del
