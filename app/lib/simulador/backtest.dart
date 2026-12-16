@@ -840,3 +840,201 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
     ],
   };
 }
+
+/// Mide, señal a señal, cómo salen las operaciones según la forma de mover el stop
+/// mientras el valor sube. Las entradas son las de siempre (en el precio previsto o al
+/// momento); lo que cambia es la salida. Como [medirEntradas]: sin capital ni
+/// aprendizaje por medio, con las reglas iniciales.
+///
+/// [variantes] = lista de mapas con:
+///   'nombre'    texto para el informe
+///   'seguir'    'no' (solo al precio de entrada cuando gana 1R, como hasta la 0.7.4),
+///               'cierre' (sigue al cierre más alto), 'maximo' (sigue al máximo más alto)
+///               o 'escalones' (sube un escalón cada vez que gana medio riesgo más)
+///   'distancia' a cuánto queda el stop, en veces el riesgo inicial (R)
+///   'objetivo'  true = se vende al llegar al objetivo; false = se deja correr
+///   'sesiones'  plazo máximo
+///   'estrechar' true = la distancia se acorta según gana (1R → 0,75R → 0,5R)
+Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
+  final ruta = args['ruta'] as String;
+  final desde = DateTime((args['anioDesde'] as int?) ?? 2005);
+  final importe = (args['importe'] as num?)?.toDouble() ?? 10000;
+  final umbral = (args['umbral'] as num?)?.toDouble() ?? umbralInicial;
+  final retroceso = (args['retroceso'] as num?)?.toDouble() ?? retrocesoInicial;
+  final variantes = [
+    for (final v in (args['variantes'] as List)) Map<String, dynamic>.from(v as Map)
+  ];
+  final mercado = args['mercado'] == 'eeuu' ? Mercado.eeuu : Mercado.espana;
+  final usd = mercado == Mercado.eeuu;
+  final almacen = Almacen(ruta);
+  final indice = almacen.leerSerieCompleta(indiceDe(mercado));
+  if (indice == null || indice.velas.length < 300) {
+    return {'error': 'Falta el histórico del ${nombreDe(indiceDe(mercado))}.'};
+  }
+  final indIndice = Indicadores.de(indice);
+  final bajistaEn = <int, bool>{
+    for (var g = 0; g < indice.velas.length; g++)
+      indice.velas[g].fecha.millisecondsSinceEpoch:
+          indIndice.mm200[g] != null && indice.velas[g].cierre < indIndice.mm200[g]!
+  };
+
+  // Por variante: [casos, aciertos, suma %, suma de cuadrados, suma de sesiones, por stop,
+  //                por objetivo, por plazo, suma de lo devuelto desde el mejor cierre (%)]
+  final cuentas = [for (final _ in variantes) List<double>.filled(9, 0)];
+  var senales = 0;
+
+  for (final s in valoresDe(mercado).keys) {
+    final serie = almacen.leerSerieCompleta(s);
+    if (serie == null || serie.velas.length < 260) continue;
+    final ind = Indicadores.de(serie);
+    final v = serie.velas;
+
+    void seguir(int k, int i, double entrada, double stopInicial, double objetivo) {
+      final va = variantes[k];
+      final modo = (va['seguir'] as String?) ?? 'no';
+      final distancia = (va['distancia'] as num?)?.toDouble() ?? 1.0;
+      final conObjetivo = va['objetivo'] != false;
+      final plazo = (va['sesiones'] as num?)?.toInt() ?? Riesgo.sesionesMaximas;
+      final estrechar = va['estrechar'] == true;
+      final riesgo = entrada - stopInicial;
+      var stop = stopInicial;
+      var sesiones = 0;
+      var mejorCierre = entrada;
+      for (var x = i; x < v.length; x++) {
+        final nueva = x == i;
+        sesiones++;
+        double? salida;
+        var tipo = 0; // 5 = stop, 6 = objetivo, 7 = plazo
+        if (!nueva && v[x].apertura <= stop) {
+          salida = v[x].apertura;
+          tipo = 5;
+        } else if (!nueva && conObjetivo && v[x].apertura >= objetivo) {
+          salida = v[x].apertura;
+          tipo = 6;
+        } else if (v[x].minimo <= stop) {
+          salida = stop;
+          tipo = 5;
+        } else if (!nueva && conObjetivo && v[x].maximo >= objetivo) {
+          salida = objetivo;
+          tipo = 6;
+        } else if (sesiones >= plazo) {
+          salida = v[x].cierre;
+          tipo = 7;
+        } else {
+          // Al cierre de la sesión se revisa el stop: nunca baja
+          final cierre = v[x].cierre;
+          if (cierre > mejorCierre) mejorCierre = cierre;
+          var d = distancia;
+          if (estrechar) {
+            final gana = (mejorCierre - entrada) / riesgo;
+            d = gana >= 1.5 ? 0.5 : (gana >= 1.0 ? 0.75 : 1.0);
+          }
+          double nuevo = stop;
+          if (modo == 'cierre') {
+            nuevo = mejorCierre - d * riesgo;
+          } else if (modo == 'maximo') {
+            nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
+          } else if (modo == 'escalones') {
+            // Cada medio riesgo ganado al cierre, el stop sube otro medio
+            final escalones = ((mejorCierre - entrada) / (0.5 * riesgo)).floor();
+            if (escalones >= 2) nuevo = entrada + (escalones - 2) * 0.5 * riesgo;
+          } else if (cierre >= entrada + riesgo && stop < entrada) {
+            nuevo = entrada;
+          }
+          if (nuevo > stop) stop = nuevo;
+        }
+        if (salida != null) {
+          if (Aprendizaje.resultadoSospechoso(entrada, salida)) return;
+          final venta = salida * (1 - Riesgo.deslizamiento) * (1 - Riesgo.comision);
+          final r = (venta / (entrada * (1 + Riesgo.comision)) - 1) * 100;
+          final c = cuentas[k];
+          c[0] += 1;
+          if (r > 0) c[1] += 1;
+          c[2] += r;
+          c[3] += r * r;
+          c[4] += sesiones;
+          c[tipo] += 1;
+          c[8] += (mejorCierre - salida) / entrada * 100;
+          return;
+        }
+      }
+    }
+
+    var libreDesde = 0;
+    for (var i = 200; i < v.length - 1; i++) {
+      if (i < libreDesde || v[i].fecha.isBefore(desde)) continue;
+      final bajista = bajistaEn[v[i].fecha.millisecondsSinceEpoch];
+      if (bajista == null) continue;
+      final atr = ind.atr14[i];
+      if (atr == null) continue;
+      final c = condicionesEn(serie, ind, i,
+          mercadoBajista: bajista, liquidezMin: liquidezMinimaPara(importe));
+      if (c == null || puntuar(c, pesosIniciales) < umbral) continue;
+      final cierre = v[i].cierre;
+      final plan = planOrden(cierre, atr, retroceso, usd: usd);
+      if (plan.entrada <= 0 || plan.stop <= 0) continue;
+      libreDesde = i + 5;
+      // La entrada, como la hace el simulador: en el precio previsto o al momento
+      final hoy = v[i + 1];
+      final disparo = cierre + Riesgo.escapeMinAtr * atr, tope = cierre + Riesgo.escapeMaxAtr * atr;
+      var porLimite = hoy.minimo <= plan.entrada;
+      var alMomento = hoy.apertura <= tope && hoy.maximo >= disparo;
+      if (porLimite && alMomento) {
+        if (hoy.apertura >= disparo) {
+          porLimite = false;
+        } else if (hoy.apertura <= plan.entrada ||
+            hoy.apertura - plan.entrada <= disparo - hoy.apertura) {
+          alMomento = false;
+        } else {
+          porLimite = false;
+        }
+      }
+      double entrada, stop, objetivo;
+      if (porLimite) {
+        entrada = plan.entrada;
+        stop = plan.stop;
+        objetivo = plan.objetivo;
+      } else if (alMomento) {
+        final visto = math.min(
+            hoy.maximo, math.max(hoy.apertura, disparo) + Riesgo.escapeRetrasoAtr * atr);
+        entrada = visto * (1 + Riesgo.deslizamiento);
+        stop = entrada - Riesgo.multiplicadorAtrStop * atr;
+        objetivo = entrada + Riesgo.ratioBeneficioRiesgo * (entrada - stop);
+        if (stop <= 0) continue;
+      } else {
+        continue;
+      }
+      senales++;
+      for (var k = 0; k < variantes.length; k++) {
+        seguir(k, i + 1, entrada, stop, objetivo);
+      }
+    }
+  }
+
+  return {
+    'mercado': usd ? 'eeuu' : 'espana',
+    'desde': desde.year,
+    'operaciones': senales,
+    'variantes': [
+      for (var k = 0; k < variantes.length; k++)
+        () {
+          final c = cuentas[k];
+          final n = c[0];
+          final media = n == 0 ? 0.0 : c[2] / n;
+          final varianza = n < 2 ? 0.0 : math.max(0.0, c[3] / n - media * media);
+          return {
+            'nombre': variantes[k]['nombre'],
+            'casos': n.toInt(),
+            'aciertosPct': n == 0 ? 0.0 : c[1] / n * 100,
+            'mediaPct': media,
+            'errorPct': n < 2 ? 0.0 : math.sqrt(varianza / n),
+            'sesiones': n == 0 ? 0.0 : c[4] / n,
+            'porStopPct': n == 0 ? 0.0 : c[5] / n * 100,
+            'porObjetivoPct': n == 0 ? 0.0 : c[6] / n * 100,
+            'porPlazoPct': n == 0 ? 0.0 : c[7] / n * 100,
+            'devueltoPct': n == 0 ? 0.0 : c[8] / n,
+          };
+        }()
+    ],
+  };
+}
