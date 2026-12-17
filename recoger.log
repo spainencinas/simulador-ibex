@@ -1,0 +1,45 @@
+lista es Inversión: 100
+lista es Noticias de negocios: 100
+búsqueda es «bolsa»: 40
+búsqueda es «invertir en bolsa»: 2
+búsqueda es «mercados financieros»: 13
+búsqueda es «inversión»: 40
+búsqueda es «value investing»: 39
+búsqueda es «trading bolsa»: 5
+búsqueda es «análisis bursátil»: 40
+búsqueda es «ibex»: 10
+búsqueda es «economía mercados»: 4
+búsqueda es «consultorio de bolsa»: 11
+lista us Inversión: 100
+lista us Noticias de negocios: 100
+búsqueda us «stock market»: 40
+búsqueda us «investing stocks»: 40
+búsqueda us «wall street»: 40
+búsqueda us «nasdaq»: 6
+búsqueda us «stock picks»: 7
+búsqueda us «market news daily»: 39
+búsqueda us «earnings call»: 40
+búsqueda us «tech stocks»: 8
+búsqueda us «trading stocks»: 40
+búsqueda us «markets daily»: 38
+CANDIDATOS con canal: 731 (111 s)
+  50 canales leídos (118 s)
+  100 canales leídos (124 s)
+  150 canales leídos (130 s)
+  200 canales leídos (139 s)
+  250 canales leídos (139 s)
+  300 canales leídos (144 s)
+  350 canales leídos (155 s)
+  400 canales leídos (155 s)
+  450 canales leídos (173 s)
+  500 canales leídos (173 s)
+  550 canales leídos (181 s)
+  600 canales leídos (181 s)
+  650 canales leídos (181 s)
+  700 canales leídos (181 s)
+CANALES: 731 pedidos, 712 leídos · EPISODIOS: 371881 · 182 s
+España: 354 canales, 201688 episodios, del 2009-03-27 al 2026-12-17
+  por año: 2009:36 2010:51 2011:52 2012:94 2013:274 2014:515 2015:870 2016:3036 2017:3433 2018:5270 2019:8046 2020:13166 2021:17930 2022:23369 2023:24905 2024:27861 2025:32389 2026:40391
+Estados Unidos: 358 canales, 170193 episodios, del 1970-01-01 al 2026-12-17
+  por año: 1970:1 2006:26 2007:264 2008:233 2009:290 2010:400 2011:477 2012:439 2013:421 2014:685 2015:917 2016:1515 2017:3031 2018:3747 2019:6485 2020:11226 2021:14742 2022:16900 2023:21299 2024:22110 2025:25321 2026:39664
+FALLOS: {'no responde': 18, 'sin episodios': 1}
