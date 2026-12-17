@@ -235,13 +235,15 @@ class _Pintor extends CustomPainter {
     for (var k = 0; k <= 4; k++) {
       final v = minV + (maxV - minV) * k / 4;
       canvas.drawLine(Offset(0, y(v)), Offset(ancho, y(v)), rejilla);
-      // Si una etiqueta cae encima, manda la etiqueta
-      if (etiquetas.any((e) => (e.y - y(v)).abs() < 16)) continue;
+      // Dónde va la cifra (sin salirse por arriba ni por abajo). Si una etiqueta cae
+      // encima, manda la etiqueta
+      final arriba = math.max(0.0, math.min(y(v) - 6, size.height - 12));
+      if (etiquetas.any((e) => (e.y - (arriba + 6)).abs() < 15)) continue;
       final tp = TextPainter(
           text: TextSpan(text: numero(v, v < 100 ? 2 : 0), style: estilo),
           textDirection: TextDirection.ltr)
         ..layout();
-      tp.paint(canvas, Offset(ancho + 4, math.max(0.0, math.min(y(v) - 6, size.height - 12))));
+      tp.paint(canvas, Offset(ancho + 4, arriba));
     }
   }
 
