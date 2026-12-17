@@ -162,7 +162,7 @@ class GraficoPrecio extends StatelessWidget {
         width: double.infinity,
         child: CustomPaint(
             painter: _Pintor(cierres, mm14, mm200, conOperacion ? velas : null,
-                conOperacion ? operacion : null)),
+                conOperacion ? operacion : null, DefaultTextStyle.of(context).style.fontFamily)),
       ),
       const SizedBox(height: 6),
       Wrap(spacing: 14, children: [
@@ -208,7 +208,10 @@ class _Pintor extends CustomPainter {
   final List<double?> m14, m200;
   final List<Vela>? velas;
   final TrazoOperacion? op;
-  _Pintor(this.c, this.m14, this.m200, this.velas, this.op);
+
+  /// Tipo de letra de la app (el dibujo no lo hereda solo).
+  final String? familia;
+  _Pintor(this.c, this.m14, this.m200, this.velas, this.op, this.familia);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -227,12 +230,12 @@ class _Pintor extends CustomPainter {
     final rejilla = Paint()
       ..color = Colors.white10
       ..strokeWidth = 1;
-    const estilo = TextStyle(color: gris, fontSize: 10);
+    final estilo = TextStyle(color: gris, fontSize: 10, fontFamily: familia);
     for (var k = 0; k <= 4; k++) {
       final v = minV + (maxV - minV) * k / 4;
       canvas.drawLine(Offset(0, y(v)), Offset(ancho, y(v)), rejilla);
       // Si una etiqueta cae encima, manda la etiqueta
-      if (etiquetas.any((e) => (e.y - y(v)).abs() < 13)) continue;
+      if (etiquetas.any((e) => (e.y - y(v)).abs() < 16)) continue;
       final tp = TextPainter(
           text: TextSpan(text: numero(v, v < 100 ? 2 : 0), style: estilo),
           textDirection: TextDirection.ltr)
@@ -301,8 +304,12 @@ class _Pintor extends CustomPainter {
     const der = 84.0; // margen de las etiquetas («Objetivo 16,40»)
     final ancho = size.width - der;
     // En una operación abierta se dejan unas sesiones en blanco a la derecha, para ver
-    // por dónde siguen el stop y el objetivo
-    final futuro = op.cerrada ? 0 : math.max(3, (n * 0.12).round());
+    // por dónde siguen el stop y el objetivo (más, si acaba de empezar: aún no hay otra
+    // cosa que ver)
+    final int lleva = math.max(0, n - 1 - op.iEntrada);
+    final int alEmpezar = 14 - lleva;
+    final int proporcion = (n * 0.12).round();
+    final int futuro = op.cerrada ? 0 : math.max(6, math.max(alEmpezar, proporcion));
     final huecos = n + futuro;
     final w = ancho / huecos;
 
@@ -358,7 +365,7 @@ class _Pintor extends CustomPainter {
       _Etiqueta('Entrada ${precio(op.entrada)}', gris, y(op.entrada)),
       _Etiqueta('Stop ${precio(stopFinal)}', rojo, y(stopFinal)),
       if (salida != null)
-        _Etiqueta('Venta ${precio(salida)}', Colors.white, y(salida)),
+        _Etiqueta('Salida ${precio(salida)}', Colors.white, y(salida)),
     ];
     _separar(etiquetas, size.height);
     _escala(canvas, size, ancho, minV, maxV, y, etiquetas);
@@ -402,7 +409,8 @@ class _Pintor extends CustomPainter {
     if (iPlazo != null && iPlazo > iE && iPlazo < huecos) {
       vertical(xc(iPlazo), puntos: true);
       final tp = TextPainter(
-          text: const TextSpan(text: 'plazo', style: TextStyle(color: gris, fontSize: 9)),
+          text: TextSpan(
+              text: 'plazo', style: TextStyle(color: gris, fontSize: 9, fontFamily: familia)),
           textDirection: TextDirection.ltr)
         ..layout();
       tp.paint(canvas, Offset(math.min(xc(iPlazo) + 3, ancho - tp.width), 1));
@@ -489,7 +497,8 @@ class _Pintor extends CustomPainter {
       final tp = TextPainter(
           text: TextSpan(
               text: e.texto,
-              style: const TextStyle(color: _fondo, fontSize: 10, fontWeight: FontWeight.w600)),
+              style: TextStyle(
+                  color: _fondo, fontSize: 10, fontWeight: FontWeight.w600, fontFamily: familia)),
           textDirection: TextDirection.ltr,
           maxLines: 1)
         ..layout(maxWidth: der - 8);

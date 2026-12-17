@@ -198,7 +198,9 @@ void main() {
     });
 
     Future<void> abrir(WidgetTester tester, Widget pantalla) async {
-      tester.view.physicalSize = const Size(1080, 12000); // 360 puntos de ancho
+      // Ancho de sobra: en las pruebas cada letra es un cuadrado y todo ocupa el doble
+      // (cómo queda en un móvil se mira en test_pantallas, con las letras de verdad)
+      tester.view.physicalSize = const Size(2400, 12000);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(home: pantalla));
@@ -225,7 +227,7 @@ void main() {
           find.textContaining('Lleva 9 sesiones de un plazo de 40: si en las 31 que quedan'),
           findsOneWidget);
       expect(find.textContaining('Escalera roja: el stop, que solo sube'), findsOneWidget);
-      expect(find.textContaining('lo que el stop ya asegura'), findsOneWidget);
+      expect(find.textContaining('verde fuerte: lo que el stop ya asegura'), findsOneWidget);
       expect(find.byType(GraficoPrecio), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 25)); // la búsqueda de noticias, que no hay red
@@ -278,7 +280,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('ESTA OPERACIÓN (CERRADA)'), findsOneWidget);
       expect(find.text('Salida'), findsWidgets);
-      expect(find.textContaining('El otro punto: la venta'), findsOneWidget);
+      expect(find.textContaining('el otro punto, la venta'), findsOneWidget);
       expect(find.textContaining('se vendió por: stop subido.'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 25));

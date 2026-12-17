@@ -53,6 +53,8 @@ Future<void> dibujar(WidgetTester tester, Widget pantalla, String imagen) async 
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('imagenes/$imagen.png'));
+  // Con las letras de verdad y el ancho de un móvil: nada se sale de su sitio
+  expect(tester.takeException(), isNull);
   await tester.pump(const Duration(seconds: 25)); // la búsqueda de noticias (aquí no hay red)
 }
 

@@ -35,16 +35,15 @@ String leyendaDelTrazo(TrazoOperacion t) {
   final subido = t.pasos.isNotEmpty;
   final asegura = t.stopAhora > t.entrada;
   if (t.cerrada) {
-    return 'Punto blanco: la compra. El otro punto: la venta (verde si ganó, rojo si perdió). '
-        'Escalera roja: el stop${subido ? ', que se fue subiendo (la línea de puntos es donde empezó)' : ', que no llegó a moverse'}. '
-        'Zona verde: lo que podía ganar hasta el objetivo; zona roja: lo que arriesgaba'
-        '${asegura ? '; verde más fuerte: lo que el stop ya aseguraba' : ''}.';
+    return 'Punto blanco: la compra; el otro punto, la venta. Escalera roja: el stop'
+        '${subido ? ' (la línea de puntos es donde empezó)' : ', que no llegó a moverse'}. '
+        'Zona verde: lo que podía ganar; roja: lo que arriesgaba'
+        '${asegura ? '; verde fuerte: lo que el stop ya aseguraba' : ''}.';
   }
   return 'Punto blanco: la compra. Escalera roja: el stop, que solo sube'
       '${subido ? ' (la línea de puntos es donde empezó)' : ''}. '
-      'Zona verde: lo que puede ganar hasta el objetivo; zona roja: lo que arriesga'
-      '${asegura ? '; verde más fuerte: lo que el stop ya asegura' : ''}. '
-      'A la derecha, en blanco, las próximas sesiones.';
+      'Zona verde: lo que puede ganar; roja: lo que arriesga'
+      '${asegura ? '; verde fuerte: lo que el stop ya asegura' : ''}.';
 }
 
 class PantallaDetalle extends StatelessWidget {
@@ -118,9 +117,12 @@ class PantallaDetalle extends StatelessWidget {
             const SizedBox(width: 10),
             Text('${signo(varDia)}${pct(varDia)}',
                 style: TextStyle(color: colorDe(varDia), fontSize: 16)),
-            const Spacer(),
-            Text('${mercadoDe(simbolo)} · ${fmtFecha(ult.fecha)}',
-                style: const TextStyle(color: gris, fontSize: 12)),
+            const SizedBox(width: 8),
+            // (ocupa lo que quede: si no cabe en una línea, parte en dos)
+            Expanded(
+              child: Text('${mercadoDe(simbolo)} · ${fmtFecha(ult.fecha)}',
+                  textAlign: TextAlign.end, style: const TextStyle(color: gris, fontSize: 12)),
+            ),
           ]),
         ),
         Padding(

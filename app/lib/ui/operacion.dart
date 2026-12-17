@@ -53,8 +53,8 @@ String fraseDelStop(Posicion p) {
   }
   final veces = p.cambiosStop.length;
   return 'He subido el stop ${veces <= 1 ? 'una vez' : '$veces veces'}; nunca lo bajo. Si el '
-      'precio se da la vuelta y baja hasta ahí, vendo y la operación acaba en $resultado '
-      '(con el stop inicial habría sido ${_conSigno(p.resultadoPctSiVendeA(p.stopInicial))}). '
+      'precio se da la vuelta y baja hasta ahí, vendo y la operación acaba en $resultado; con '
+      'el stop inicial habría sido ${_conSigno(p.resultadoPctSiVendeA(p.stopInicial))}. '
       '${proximo == null ? 'Ya no sube más antes de llegar al objetivo.' : 'Volverá a subir cuando una sesión cierre en ${fmtPrecio(proximo, mon)} o más.'}';
 }
 
@@ -113,7 +113,8 @@ class DatosDePosicion extends StatelessWidget {
                     p.stopSubido
                         ? '${fmtPrecio(p.stop, mon)}\n${_conSigno(p.resultadoPctSiVendeA(p.stop))}'
                         : 'No se ha\nmovido',
-                    color: p.stopSubido ? rojo : null)),
+                    // Rojo si vendiendo ahí aún pierde; verde si ya asegura ganancia
+                    color: p.stopSubido ? colorDe(p.resultadoPctSiVendeA(p.stop)) : null)),
             Expanded(
                 child: Dato(
                     'Objetivo (salida)',
