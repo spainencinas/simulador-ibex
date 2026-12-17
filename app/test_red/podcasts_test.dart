@@ -4,6 +4,7 @@
 //
 // El informe sale en claro: solo lleva cifras, símbolos de valores e identificadores;
 // ningún título ni texto de ningún episodio.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,15 @@ import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/noticias/podcasts.dart';
 
 String _dia(DateTime d) => d.toUtc().toIso8601String().substring(0, 10);
+
+/// Cuenta los bytes que le llegan (para medir cuánto ocupa un texto sin guardarlo).
+class _Contador implements Sink<List<int>> {
+  int n = 0;
+  @override
+  void add(List<int> data) => n += data.length;
+  @override
+  void close() {}
+}
 
 void main() {
   test('podcasts de verdad', () async {
@@ -74,8 +84,53 @@ void main() {
     print('CANALES CON ERROR EN EL CICLO: ${errores.isEmpty ? 'ninguno' : errores.join(' | ')}');
     // Una segunda lectura enseguida no debe traer nada nuevo
     final repetida = await escucha.ciclo(ahora: ahora.add(const Duration(hours: 13)), cliente: cliente);
+    final sinCambios = (al.leerJson('podcasts')!['canales'] as Map)
+        .values
+        .where((x) => (x as Map)['sinCambios'] == true)
+        .length;
     print('TRECE HORAS DESPUÉS (misma red): ${repetida.leidos} leídos, '
-        '${repetida.nuevos.length} episodios nuevos');
+        '${repetida.nuevos.length} episodios nuevos, $sinCambios contestaron «sin cambios» '
+        'sin enviar nada');
+
+    // 2 bis) Lo que viaja por la red en una lectura: los bytes (comprimidos) que hacen
+    //        falta para llegar al tope de 120 KB de texto
+    final crudo = HttpClient()..autoUncompress = false;
+    var totalRed = 0, totalTexto = 0, medidos = 0, sinComprimir = 0, mayor = 0;
+    for (final p in podcasts) {
+      try {
+        final pet = await crudo.getUrl(Uri.parse(p.url)).timeout(const Duration(seconds: 15));
+        pet.headers.set('User-Agent', 'SimuladorIBEX/0.7 (Android; lector de podcasts)');
+        pet.headers.set('Accept-Encoding', 'gzip');
+        final resp = await pet.close().timeout(const Duration(seconds: 15));
+        final gz = (resp.headers.value('content-encoding') ?? '').contains('gzip');
+        final cuenta = _Contador();
+        final deco = gz ? gzip.decoder.startChunkedConversion(cuenta) : null;
+        var red = 0, texto = 0;
+        await for (final trozo in resp.timeout(const Duration(seconds: 20))) {
+          red += trozo.length;
+          if (deco != null) {
+            deco.add(trozo);
+            texto = cuenta.n;
+          } else {
+            texto += trozo.length;
+          }
+          if (texto >= 120 * 1024) break;
+        }
+        if (!gz) sinComprimir++;
+        totalRed += red;
+        totalTexto += texto;
+        if (red > mayor) mayor = red;
+        medidos++;
+      } catch (e) {
+        final txt = '$e';
+        print('DATOS, no medido ${p.id}: ${txt.length > 100 ? txt.substring(0, 100) : txt}');
+      }
+    }
+    crudo.close(force: true);
+    print('DATOS POR LA RED: $medidos lecturas · ${(totalRed / 1024).round()} KB por la red para '
+        '${(totalTexto / 1024).round()} KB de texto · media '
+        '${medidos == 0 ? 0 : (totalRed / 1024 / medidos).round()} KB por lectura · la mayor '
+        '${(mayor / 1024).round()} KB · $sinComprimir canales sin comprimir');
 
     // 3) La revisión mensual, ya (en un almacén aparte y sin la lista de la app, para
     //    que solo lea los que encuentre)

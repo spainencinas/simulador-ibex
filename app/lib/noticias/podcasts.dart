@@ -588,7 +588,7 @@ class Escucha {
   static const _maxEpisodios = 400, _maxSucesos = 1500;
 
   /// Cada cuánto se lee un podcast diario y uno que no lo es.
-  static const cadaDiario = Duration(hours: 6), cadaOtros = Duration(hours: 12);
+  static const cadaDiario = Duration(hours: 8), cadaOtros = Duration(hours: 24);
 
   /// Canales que se leen como mucho en un ciclo (el resto, en los siguientes).
   static const porCiclo = 12;
@@ -631,13 +631,13 @@ class Escucha {
   /// Todos los que se leen: los de la lista de la app y los hallados después.
   static List<Podcast> podcastsDe(Map<String, dynamic> j) => [...podcasts, ...halladosDe(j)];
 
-  /// Cuándo toca la próxima revisión de podcasts nuevos.
-  static DateTime proximaRevision(Map<String, dynamic> j) {
+  /// Cuándo toca la próxima revisión de podcasts nuevos (null: aún no se ha hecho
+  /// ninguna; la primera se hace en cuanto hay red).
+  static DateTime? proximaRevision(Map<String, dynamic> j) {
     final ultima = (j['revision'] as num?)?.toInt();
-    final desde = ultima != null
-        ? DateTime.fromMillisecondsSinceEpoch(ultima)
-        : DateTime.parse(fechaDeLaLista);
-    return desde.add(cadaRevision);
+    return ultima == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(ultima).add(cadaRevision);
   }
 
   /// Episodios guardados, los más recientes primero.
@@ -892,8 +892,11 @@ class Escucha {
       {bool ya = false}) async {
     final ms = ahora.millisecondsSinceEpoch;
     if (rev.cola == null) {
-      final ultima = rev.ultima ?? DateTime.parse(fechaDeLaLista).millisecondsSinceEpoch;
-      if (!ya && (ms - ultima < cadaRevision.inMilliseconds || ms < rev.reintento)) return null;
+      // La primera, nada más instalar: las listas cambian a diario y desde que se hizo
+      // la de la app ([fechaDeLaLista]) ya puede haber alguno nuevo
+      final ultima = rev.ultima;
+      final pronto = ultima != null && ms - ultima < cadaRevision.inMilliseconds;
+      if (!ya && (pronto || ms < rev.reintento)) return null;
       progreso?.call('Revisión mensual: buscando podcasts de bolsa nuevos...');
       // Los que hallé yo y llevan dos meses sin publicar se dejan de seguir
       hallados.removeWhere((p) {

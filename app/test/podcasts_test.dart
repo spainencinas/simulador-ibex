@@ -363,7 +363,8 @@ void main() {
       expect(find.text('Repsol · 1'), findsOneWidget);
       expect(find.textContaining('Y 1 episodio más de estos 3 días'), findsOneWidget);
       expect(find.text('PODCASTS QUE LEO (1 DE ${podcasts.length} LEÍDOS)'), findsOneWidget);
-      expect(find.textContaining('Próxima revisión: hacia el 16/01/2027'), findsOneWidget);
+      expect(find.textContaining('La primera revisión la hago en el próximo análisis.'),
+          findsOneWidget);
       expect(find.text(podcasts.last.nombre), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -499,14 +500,8 @@ void main() {
       });
       final escucha = Escucha(al);
 
-      // Antes de que toque no se mira nada
-      final r0 = await escucha.ciclo(
-          ahora: DateTime.utc(2026, 12, 20), lista: const [], cliente: cliente);
-      expect(pedidas, isEmpty);
-      expect(r0.revision, isNull);
-      expect(Escucha.proximaRevision(al.leerJson('podcasts')!), DateTime(2027, 1, 16));
-
-      // Pasado un mes desde la lista de la app
+      // La primera revisión, en el primer ciclo con red
+      expect(Escucha.proximaRevision(const {}), isNull);
       final r1 = await escucha.ciclo(ahora: ahora, lista: const [], cliente: cliente);
       expect(pedidas.where((u) => u.contains('toppodcasts')), hasLength(4));
       // A Apple solo se le pregunta por las fichas que no se conocían
@@ -534,6 +529,14 @@ void main() {
       expect(j['revisionResumen'], r1.revision);
       expect(Escucha.proximaRevision(j), ahora.toLocal().add(const Duration(days: 30)));
       expect(fraseDelArchivo(Escucha.halladosDe(j).first), startsWith('Lo encontré yo'));
+
+      // Hasta dentro de un mes no se vuelve a mirar
+      pedidas.clear();
+      final r1b = await escucha.ciclo(
+          ahora: ahora.add(const Duration(days: 10)), lista: const [], cliente: cliente);
+      expect(pedidas.where((u) => u.contains('apple.com')), isEmpty);
+      expect(r1b.revision, isNull);
+      expect(r1b.descubiertos, isEmpty);
 
       // Al mes siguiente no hay nada nuevo en las listas
       pedidas.clear();

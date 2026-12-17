@@ -78,6 +78,7 @@ class VistaPodcasts extends StatelessWidget {
     final nombrados = Escucha.masNombrados(episodios, ahora).take(14).toList();
     final enCurso = ((todo['revisionEnCurso'] as Map?)?['cola'] as List?)?.length;
     final ultimaRevision = (todo['revision'] as num?)?.toInt();
+    final proxima = Escucha.proximaRevision(todo);
 
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       Vacio('Cada día leo los canales de ${lista.length} podcasts de bolsa, españoles y de Estados '
@@ -122,8 +123,8 @@ class VistaPodcasts extends StatelessWidget {
           ? 'Revisión mensual en marcha: me quedan $enCurso podcasts nuevos por mirar.'
           : 'Una vez al mes miro las listas de los podcasts de inversión más escuchados en España '
               'y en Estados Unidos y, si hay alguno nuevo que esté activo y hable de los valores '
-              'que sigo, empiezo a leerlo. Próxima revisión: hacia el '
-              '${fmtFecha(Escucha.proximaRevision(todo))}.'),
+              'que sigo, empiezo a leerlo. '
+              '${proxima == null ? 'La primera revisión la hago en el próximo análisis.' : 'Próxima revisión: hacia el ${fmtFecha(proxima)}.'}'),
       if (ultimaRevision != null && todo['revisionResumen'] is String)
         Vacio('Última, el ${fmtFecha(DateTime.fromMillisecondsSinceEpoch(ultimaRevision))}. '
             '${todo['revisionResumen']}'),
