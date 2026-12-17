@@ -531,10 +531,11 @@ String _porcentaje(double x) =>
 
 /// Por qué no se sigue un podcast de las listas, en singular y en plural.
 const _porQueNo = <String, List<String>>{
-  'idioma': ['está en otro idioma', 'están en otro idioma'],
+  'idioma': ['no está en español ni en inglés', 'no están en español ni en inglés'],
   'parado': ['no publica desde hace un mes', 'no publican desde hace un mes'],
   'maquina': ['saca demasiados episodios al día', 'sacan demasiados episodios al día'],
-  'valores': ['no habla de los valores que sigo', 'no hablan de los valores que sigo'],
+  'valores': ['no habla lo bastante de los valores que sigo',
+      'no hablan lo bastante de los valores que sigo'],
   'mudo': ['no ha respondido (lo miro otra vez el mes que viene)',
       'no han respondido (los miro otra vez el mes que viene)'],
   'cupo': ['vale, pero ya no caben más este mes (lo miro en la próxima revisión)',
@@ -547,13 +548,26 @@ String fraseDeMotivo(String motivo, int n) {
   return f == null ? '$n: $motivo' : '$n ${f[n == 1 ? 0 : 1]}';
 }
 
+/// Idioma en el que se lee un podcast encontrado en las listas: el que declara su canal
+/// si es español o inglés; el de la lista si no declara ninguno; null si declara otro.
+String? idiomaDePodcast(String delCanal, String deLaLista) {
+  if (delCanal.isEmpty) return deLaLista;
+  return delCanal == 'es' || delCanal == 'en' ? delCanal : null;
+}
+
 /// Por qué no se empieza a seguir un podcast encontrado en las listas (null = sí se
 /// sigue): 'idioma', 'parado', 'maquina' o 'valores'. [episodios]: los últimos de su
-/// canal. Tiene que estar en el idioma de su lista, seguir publicando, no ser una
-/// máquina de sacar episodios y hablar de los valores que sigo.
-String? motivoParaNoSeguir(List<Episodio> episodios, DateTime ahora,
-    {required String idiomaDelCanal, required String idiomaEsperado}) {
-  if (idiomaDelCanal.isNotEmpty && idiomaDelCanal != idiomaEsperado) return 'idioma';
+/// canal; [idioma]: el de [idiomaDePodcast]. Tiene que estar en español o en inglés,
+/// seguir publicando, no ser una máquina de sacar episodios y hablar de varios de los
+/// valores que sigo.
+///
+/// Cuánto es «hablar»: con la regla floja (3 episodios y el 15 %) pasaban 138 de los 409
+/// podcasts activos de las listas, entre ellos los de un solo tema que nombran siempre
+/// a la misma empresa. Pidiendo además variedad de valores quedan 84, que son los de
+/// bolsa (investigacion/LEEME.md). En inglés hay cientos y se pide más; en español hay
+/// pocos y basta con menos.
+String? motivoParaNoSeguir(List<Episodio> episodios, DateTime ahora, {required String? idioma}) {
+  if (idioma == null) return 'idioma';
   final recientes = [
     for (final e in episodios)
       if (ahora.difference(e.fecha).inDays < 30 && !e.fecha.isAfter(ahora.add(const Duration(days: 1))))
@@ -565,7 +579,14 @@ String? motivoParaNoSeguir(List<Episodio> episodios, DateTime ahora,
     return 'maquina';
   }
   final conValores = recientes.where((e) => e.valores.isNotEmpty).length;
-  if (conValores < 3 || conValores * 100 < recientes.length * 15) return 'valores';
+  final distintos = {for (final e in recientes) ...e.valores}.length;
+  final ingles = idioma == 'en';
+  final minEpisodios = ingles ? 4 : 3, minPorCien = ingles ? 20 : 15, minValores = ingles ? 6 : 3;
+  if (conValores < minEpisodios ||
+      conValores * 100 < recientes.length * minPorCien ||
+      distintos < minValores) {
+    return 'valores';
+  }
   return null;
 }
 
@@ -602,7 +623,7 @@ class Escucha {
   static const maxMirados = 40, maxAnadidos = 6, maxHallados = 24;
 
   /// Listas de Apple Podcasts que se miran: país, género (1412 Inversión, 1490
-  /// Noticias de negocios) e idioma que se espera.
+  /// Noticias de negocios) e idioma que se supone si el canal no dice el suyo.
   static const _listas = [
     ['es', '1412', 'es'],
     ['es', '1490', 'es'],
@@ -927,7 +948,7 @@ class Escucha {
         ]);
       }
       // De las cuatro listas a la vez, por orden de puesto (primero las más escuchadas)
-      final nuevas = <int, String>{}; // ficha -> idioma esperado
+      final nuevas = <int, String>{}; // ficha -> idioma de la lista
       for (var puesto = 0; puesto < 100; puesto++) {
         for (var k = 0; k < porLista.length; k++) {
           if (puesto >= porLista[k].length) continue;
@@ -1002,8 +1023,8 @@ class Escucha {
         noSigo('mudo'); // puede ser un fallo de un día: no se descarta
         continue;
       }
-      final motivo = motivoParaNoSeguir(r.episodios, ahora,
-          idiomaDelCanal: r.idioma, idiomaEsperado: x['i'] as String);
+      final idioma = idiomaDePodcast(r.idioma, x['i'] as String);
+      final motivo = motivoParaNoSeguir(r.episodios, ahora, idioma: idioma);
       if (motivo != null) {
         rev.descartados['${x['id']}'] = ms;
         noSigo(motivo);
@@ -1014,7 +1035,9 @@ class Escucha {
         continue;
       }
       final p = Podcast('apple_${x['id']}', x['n'] as String, x['a'] as String, x['u'] as String,
-          idioma: x['i'] as String, diario: publicaADiario(r.episodios, ahora), hallado: ms);
+          idioma: idioma ?? x['i'] as String,
+          diario: publicaADiario(r.episodios, ahora),
+          hallado: ms);
       hallados.add(p);
       descubiertos.add(p);
       rev.anadidos.add(p.nombre);

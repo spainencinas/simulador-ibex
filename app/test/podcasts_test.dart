@@ -396,10 +396,10 @@ void main() {
     Ep ep(String t, int diasAtras, {String notas = ''}) =>
         Ep(t, ahora.subtract(Duration(days: diasAtras, hours: 3)), notas: notas);
 
-    test('se queda con los que están activos, en su idioma y hablan de los valores que sigo', () {
-      String? motivo(List<Ep> eps, {String canalEn = 'es', String esperado = 'es'}) =>
-          motivoParaNoSeguir(interpretarPodcast(canal(eps), prueba), ahora,
-              idiomaDelCanal: canalEn, idiomaEsperado: esperado);
+    test('se queda con los que están activos, en español o inglés y hablan de varios valores',
+        () {
+      String? motivo(List<Ep> eps, {String? idioma = 'es'}) =>
+          motivoParaNoSeguir(interpretarPodcast(canal(eps), prueba), ahora, idioma: idioma);
       final bueno = [
         ep('Repsol tras los resultados', 1),
         ep('Las cuentas de Iberdrola', 3),
@@ -408,12 +408,28 @@ void main() {
         ep('Lo que viene en 2027', 12),
       ];
       expect(motivo(bueno), isNull);
-      expect(motivo(bueno, canalEn: ''), isNull); // si el canal no dice su idioma, vale
-      expect(motivo(bueno, canalEn: 'en'), 'idioma');
+      // El idioma: el del canal si es español o inglés; el de la lista si no lo dice
+      expect(idiomaDePodcast('', 'es'), 'es');
+      expect(idiomaDePodcast('en', 'es'), 'en');
+      expect(idiomaDePodcast('fr', 'es'), isNull);
+      expect(motivo(bueno, idioma: null), 'idioma');
+      // En inglés hay cientos y se pide más: cuatro episodios y seis valores distintos
+      expect(motivo(bueno, idioma: 'en'), 'valores');
+      final enIngles = [
+        ep('Nvidia and AMD after earnings', 1),
+        ep('Tesla after the deliveries', 4),
+        ep('Apple and Microsoft at the top', 7),
+        ep('Broadcom and the AI trade', 10),
+        ep('What the Fed means for stocks', 13),
+      ];
+      expect(motivo(enIngles, idioma: 'en'), isNull);
+      expect(motivo(enIngles.sublist(1), idioma: 'en'), 'valores'); // solo cuatro valores
+      // Nombrar siempre a la misma empresa no es hablar de bolsa
+      expect(motivo([for (var k = 1; k <= 6; k++) ep('Repsol, día $k', k)]), 'valores');
       expect(motivo([ep('Repsol', 40), ep('Iberdrola', 50), ep('Inditex', 60)]), 'parado');
       expect(motivo([ep('Ahorro', 1), ep('Hipotecas', 2), ep('Repsol', 3), ep('Fondos', 4)]),
           'valores');
-      expect(fraseDeMotivo('valores', 1), '1 no habla de los valores que sigo');
+      expect(fraseDeMotivo('valores', 1), '1 no habla lo bastante de los valores que sigo');
       expect(fraseDeMotivo('parado', 3), '3 no publican desde hace un mes');
       // Treinta episodios en día y medio: lo hace una máquina
       expect(
@@ -449,13 +465,14 @@ void main() {
           ep('Lo que viene en 2027', 9),
         ]),
         'https://nuevo.test/222.xml': canal([ep('Repsol', 1), ep('Iberdrola', 2), ep('Inditex', 3)],
-            idioma: 'en'),
+            idioma: 'fr'),
         'https://nuevo.test/333.xml': canal([ep('Repsol', 70), ep('Iberdrola', 80), ep('Inditex', 90)]),
         'https://nuevo.test/444.xml': canal([
-          ep('Is Nvidia still a buy?', 1),
-          ep('Tesla after earnings', 4),
-          ep('What the Fed means for stocks', 7),
+          ep('Nvidia and AMD after earnings', 1),
+          ep('Tesla after the deliveries', 4),
+          ep('Apple and Microsoft at the top', 7),
           ep('Broadcom and the AI trade', 10),
+          ep('What the Fed means for stocks', 13),
         ], idioma: 'en'),
       };
       final pedidas = <String>[];
@@ -516,11 +533,11 @@ void main() {
           r1.revision,
           'Revisión mensual de podcasts: he mirado 4 que no conocía en las listas de los más '
           'escuchados (España y Estados Unidos). Empiezo a seguir 2: Bolsa Nueva, Stocks Daily. '
-          'Los demás: 1 está en otro idioma; 1 no publica desde hace un mes.');
+          'Los demás: 1 no está en español ni en inglés; 1 no publica desde hace un mes.');
       // Y en el mismo ciclo ya lee sus episodios
       expect(r1.leidos, 2);
       expect(r1.nuevos.map((e) => e.titulo),
-          containsAll(['Repsol tras los resultados', 'Is Nvidia still a buy?']));
+          containsAll(['Repsol tras los resultados', 'Nvidia and AMD after earnings']));
       var j = al.leerJson('podcasts')!;
       expect(Escucha.halladosDe(j).map((p) => p.id), ['apple_111', 'apple_444']);
       expect(Escucha.podcastsDe(j), hasLength(podcasts.length + 2));

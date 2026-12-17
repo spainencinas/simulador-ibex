@@ -39,8 +39,8 @@ void main() {
         final conValores = r.episodios.where((e) => e.valores.isNotEmpty).length;
         final conNotas = r.episodios.where((e) => e.notas.isNotEmpty).length;
         final fechas = [for (final e in r.episodios) e.fecha]..sort();
-        final motivo = motivoParaNoSeguir(r.episodios, ahora,
-            idiomaDelCanal: r.idioma, idiomaEsperado: p.idioma);
+        final motivo =
+            motivoParaNoSeguir(r.episodios, ahora, idioma: idiomaDePodcast(r.idioma, p.idioma));
         if (r.bytes >= 120 * 1024) cortados++;
         if (recientes == 0) sinRecientes++;
         bien++;
@@ -148,6 +148,26 @@ void main() {
       print('REVISIÓN, pasada $pasadas: ${r.descubiertos.length} nuevos '
           '(${r.descubiertos.map((p) => '${p.id} ${p.idioma}${p.diario ? ' diario' : ''}').join(', ')}), '
           'quedan ${enCurso?.length ?? 0} por mirar');
+      // De cada uno que empieza a seguir: por qué pasa (cifras y símbolos, sin títulos)
+      for (final p in r.descubiertos) {
+        try {
+          final l = await leerPodcast(p, cliente: cliente);
+          final recientes = l.episodios.where((e) => ahora.difference(e.fecha).inDays < 30).toList();
+          final cuenta = <String, int>{};
+          for (final e in recientes) {
+            for (final s in e.valores) {
+              cuenta[s] = (cuenta[s] ?? 0) + 1;
+            }
+          }
+          final orden = cuenta.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+          print('   ${p.id}: ${recientes.length} episodios en 30 días, '
+              '${recientes.where((e) => e.valores.isNotEmpty).length} nombran valores, '
+              '${cuenta.length} valores distintos: '
+              '${orden.take(8).map((e) => '${e.key} ${e.value}').join(', ')}');
+        } catch (e) {
+          print('   ${p.id}: no se pudo volver a leer');
+        }
+      }
     }
     final j2 = al2.leerJson('podcasts')!;
     print('REVISIÓN: ${resumen == null ? 'SIN TERMINAR' : 'terminada'} en $pasadas pasadas; '
