@@ -464,11 +464,19 @@ colas al 0,5 %.
 - Revisión mensual (`Escucha._revisar`), la primera nada más instalar: las cuatro
   listas de Apple; las fichas que no estaban entre las 731 revisadas aquí, ni
   descartadas en los últimos 90 días, ni seguidas ya (hasta 40, de cuatro en cuatro por
-  ciclo). Se empieza a seguir un podcast si su canal está en el idioma de su lista, ha
-  publicado al menos dos episodios en 30 días, no saca 30 episodios en día y medio y al
-  menos 3 episodios y el 15 % de los recientes nombran valores seguidos. Seis nuevos por
-  revisión como mucho y 24 a la vez; los que encontró la app y llevan 60 días sin
-  publicar se dejan de seguir. Si Apple no contesta, se reintenta al día siguiente.
+  ciclo). Se empieza a seguir un podcast si su canal está en español o en inglés, ha
+  publicado al menos dos episodios en 30 días, no saca 30 episodios en día y medio y
+  habla de varios de los valores seguidos: en español, al menos 3 episodios recientes,
+  el 15 % de ellos y 3 valores distintos; en inglés, 4 episodios, el 20 % y 6 valores
+  distintos. Seis nuevos por revisión como mucho y 24 a la vez; los que encontró la app
+  y llevan 60 días sin publicar se dejan de seguir. Si Apple no contesta, se reintenta
+  al día siguiente.
+- Por qué se pide variedad: con solo «3 episodios y el 15 %», de los 409 podcasts
+  activos de las listas pasaban 138, entre ellos los de un solo tema (transporte de
+  mercancías, criptomonedas, marketing) que nombran casi siempre a la misma empresa; en
+  el primer ensayo la app empezó a seguir dos así. Con la regla de ahora pasan 84 (21
+  en español y 63 en inglés), que son los de bolsa; de los 48 de la lista de partida la
+  cumplen 37 (los otros 11 están por su archivo o porque se pidieron).
 
 ### Prueba con la red de verdad (`app/test_red/podcasts_test.dart`, 17/12/2026)
 
@@ -480,9 +488,11 @@ colas al 0,5 %.
   por lectura; solo un canal va sin comprimir). Al volver a leer 12 canales, 11
   contestaron «sin cambios» sin enviar nada. Con 33 podcasts diarios a tres lecturas y
   15 a una, son como mucho unos 3 MB al día.
-- La revisión mensual, lanzada a mano: en las listas de ese día había 7 fichas con
-  canal que no estaban entre las 731; la app empezó a seguir 2 y dejó 5 porque no
-  hablaban de los valores que sigue.
+- Datos, repetido: 1.216 KB por la red para 6.878 KB de texto; al volver a leer 12
+  canales, los 12 contestaron «sin cambios».
+- La revisión mensual: en las listas de ese día había 7 fichas con canal que no estaban
+  entre las 731. Con la regla floja la app empezó a seguir 2; con la de ahora, ninguna
+  (las 7 nombran poco o siempre lo mismo).
 
 ### Escuchar el audio
 
