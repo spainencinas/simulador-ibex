@@ -511,6 +511,7 @@ class _FilaAviso extends StatelessWidget {
       'stop' => (Icons.trending_down, rojo),
       'subestop' => (Icons.shield_outlined, ambar),
       'escapadas' => (Icons.call_missed_outgoing, ambar),
+      'podcasts' => (Icons.podcasts, gris),
       _ => (Icons.info_outline, gris),
     };
     return ExpansionTile(

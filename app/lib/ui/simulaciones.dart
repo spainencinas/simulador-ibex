@@ -6,7 +6,7 @@ import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'detalle.dart';
-import 'historial.dart' show filasDeStop;
+import 'historial.dart' show botonVerEnGrafico, filasDeStop;
 
 /// Simulaciones fuera de la cartera: mismas reglas, sin usar el capital.
 class PantallaSimulaciones extends StatelessWidget {
@@ -116,6 +116,8 @@ class PantallaSimulaciones extends StatelessWidget {
             ...filasDeStop(o),
             const SizedBox(height: 10),
             Text(o.leccion, style: const TextStyle(fontSize: 13)),
+            const SizedBox(height: 4),
+            botonVerEnGrafico(context, almacen, c, o),
           ],
         ),
     ]);

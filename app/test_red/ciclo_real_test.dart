@@ -14,6 +14,7 @@ import 'package:simulador_ibex/datos/horario.dart';
 import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/datos/yahoo.dart';
 import 'package:simulador_ibex/noticias/foco.dart';
+import 'package:simulador_ibex/noticias/podcasts.dart';
 import 'package:simulador_ibex/simulador/backtest.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
@@ -100,6 +101,31 @@ void main() {
     print('DIARIO: ${c.diario.map((d) => '${d['t']}: ${d['x']}').toList()}');
     print('ERROR DEL ESCÁNER: ${al.leerJson('estado')?['errorEscaner']}');
 
+    // Podcasts: lo que ha leído cada ciclo (doce canales por pasada)
+    void podcastsLeidos(String cuando) {
+      final j = al.leerJson('podcasts');
+      if (j == null) {
+        print('PODCASTS ($cuando): sin estado · error ${al.leerJson('estado')?['errorPodcasts']}');
+        return;
+      }
+      final eps = Escucha.episodiosDe(j);
+      final canales = (j['canales'] as Map?) ?? const {};
+      final fallos = [
+        for (final e in canales.entries)
+          if ((e.value as Map)['error'] != null) '${e.key}: ${(e.value as Map)['error']}'
+      ];
+      print('PODCASTS ($cuando): ${canales.values.where((x) => (x as Map)['ok'] != null).length} '
+          'canales leídos de ${Escucha.podcastsDe(j).length} · ${eps.length} episodios guardados · '
+          '${eps.where((e) => e.valores.isNotEmpty).length} nombran valores · '
+          '${(j['sucesos'] as List).length} menciones apuntadas · error '
+          '${al.leerJson('estado')?['errorPodcasts']} · fallos $fallos');
+      for (final e in eps.where((e) => e.valores.isNotEmpty).take(10)) {
+        print('   ${e.fecha} [${e.podcast}] ${e.titulo} → título ${e.enTitulo} · notas ${e.enNotas}');
+      }
+    }
+
+    podcastsLeidos('primer ciclo');
+
     t = DateTime.now();
     final avisos2 = await motor.ciclo();
     print('SEGUNDO CICLO (como en segundo plano): ${DateTime.now().difference(t).inSeconds} s, '
@@ -107,6 +133,7 @@ void main() {
     for (final a in avisos2) {
       print('  - ${a.titulo}: ${a.texto.split('\n').first}');
     }
+    podcastsLeidos('segundo ciclo');
     final c2 = motor.cargarCartera();
     print('  posiciones ${c2.posiciones.map((p) => '${p.empresa}${p.intradia ? ' (intradía)' : ''}').toList()} '
         '· fuera ${c2.posicionesSombra.length} · intradía ${c2.intradia}');
@@ -363,5 +390,6 @@ void main() {
     // españoles: a esas horas una instalación nueva solo puede analizar el Nasdaq.)
     expect(c.ultimaSenal != null || c.ultimaSenalEeuu != null, isTrue);
     expect(al.leerJson('estado')?['errorNoticias'], isNull);
+    expect(al.leerJson('estado')?['errorPodcasts'], isNull);
   }, timeout: const Timeout(Duration(minutes: 40)));
 }

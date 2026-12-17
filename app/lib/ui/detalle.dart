@@ -12,13 +12,39 @@ import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
 import 'grafico.dart';
+import 'operacion.dart';
+import 'podcasts.dart';
 
+/// Abre la ficha de un valor. Con [posicion] (una operación abierta) u [operacion] (una
+/// cerrada) enseña además esa operación: sus datos y, sobre el gráfico, la compra, el
+/// stop con sus subidas, el objetivo y la venta.
 void abrirDetalle(BuildContext context, Almacen al, String simbolo,
-    {Cartera? cartera, Posicion? posicion}) {
+    {Cartera? cartera, Posicion? posicion, Operacion? operacion}) {
   Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => PantallaDetalle(
-        almacen: al, simbolo: simbolo, cartera: cartera, posicion: posicion),
+        almacen: al,
+        simbolo: simbolo,
+        cartera: cartera,
+        posicion: posicion,
+        operacion: operacion),
   ));
+}
+
+/// Cómo se lee una operación dibujada sobre el gráfico.
+String leyendaDelTrazo(TrazoOperacion t) {
+  final subido = t.pasos.isNotEmpty;
+  final asegura = t.stopAhora > t.entrada;
+  if (t.cerrada) {
+    return 'Punto blanco: la compra. El otro punto: la venta (verde si ganó, rojo si perdió). '
+        'Escalera roja: el stop${subido ? ', que se fue subiendo (la línea de puntos es donde empezó)' : ', que no llegó a moverse'}. '
+        'Zona verde: lo que podía ganar hasta el objetivo; zona roja: lo que arriesgaba'
+        '${asegura ? '; verde más fuerte: lo que el stop ya aseguraba' : ''}.';
+  }
+  return 'Punto blanco: la compra. Escalera roja: el stop, que solo sube'
+      '${subido ? ' (la línea de puntos es donde empezó)' : ''}. '
+      'Zona verde: lo que puede ganar hasta el objetivo; zona roja: lo que arriesga'
+      '${asegura ? '; verde más fuerte: lo que el stop ya asegura' : ''}. '
+      'A la derecha, en blanco, las próximas sesiones.';
 }
 
 class PantallaDetalle extends StatelessWidget {
@@ -26,6 +52,7 @@ class PantallaDetalle extends StatelessWidget {
   final String simbolo;
   final Cartera? cartera;
   final Posicion? posicion;
+  final Operacion? operacion;
 
   const PantallaDetalle({
     super.key,
@@ -33,6 +60,7 @@ class PantallaDetalle extends StatelessWidget {
     required this.simbolo,
     this.cartera,
     this.posicion,
+    this.operacion,
   });
 
   @override
@@ -50,7 +78,22 @@ class PantallaDetalle extends StatelessWidget {
     final i = n - 1;
     final ult = serie.velas[i];
     final varDia = (ult.cierre / serie.velas[i - 1].cierre - 1) * 100;
-    final desde = n > 250 ? n - 250 : 0;
+    // Con una operación se dibuja su tramo (de antes de la compra a hoy o a la venta);
+    // sin ella, el último año
+    final abierta = posicion, cerradaOp = operacion;
+    final tramo = abierta != null
+        ? ventanaDeOperacion(serie.velas, abierta.fechaEntrada)
+        : (cerradaOp != null
+            ? ventanaDeOperacion(serie.velas, cerradaOp.fechaEntrada, salida: cerradaOp.fechaSalida)
+            : null);
+    final desde = tramo?.desde ?? (n > 250 ? n - 250 : 0);
+    final hasta = tramo?.hasta ?? n;
+    final velasVista = serie.velas.sublist(desde, hasta);
+    final TrazoOperacion? trazo = tramo == null
+        ? null
+        : (abierta != null
+            ? TrazoOperacion.dePosicion(velasVista, abierta)
+            : TrazoOperacion.deOperacion(velasVista, cerradaOp!));
     final pesos = cartera?.pesos ?? pesosIniciales;
     final indice = almacen.leerReciente(indiceDe(mercadoDeSimbolo(simbolo)));
     final cond = condicionesEn(serie, ind, i,
@@ -83,14 +126,27 @@ class PantallaDetalle extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: GraficoPrecio(
-            cierres: [for (final v in serie.velas.sublist(desde)) v.cierre],
-            mm14: ind.mm14.sublist(desde),
-            mm200: ind.mm200.sublist(desde),
-            stop: posicion?.stop,
-            objetivo: posicion?.objetivo,
-            entrada: posicion?.entrada,
+            cierres: [for (final v in velasVista) v.cierre],
+            mm14: ind.mm14.sublist(desde, hasta),
+            mm200: ind.mm200.sublist(desde, hasta),
+            velas: trazo == null ? null : velasVista,
+            operacion: trazo,
           ),
         ),
+        if (trazo != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(leyendaDelTrazo(trazo), style: const TextStyle(fontSize: 12, color: gris)),
+          ),
+        if (abierta != null) ...[
+          const Seccion('Esta operación'),
+          DatosDePosicion(abierta),
+        ] else if (cerradaOp != null) ...[
+          const Seccion('Esta operación (cerrada)'),
+          DatosDeOperacion(cerradaOp),
+          if (trazo == null)
+            const Vacio('Es anterior a los precios que guardo: no puedo dibujarla en el gráfico.'),
+        ],
         const Seccion('Indicadores'),
         Card(
           child: Padding(
@@ -166,6 +222,8 @@ class PantallaDetalle extends StatelessWidget {
         ],
         const Seccion('Dividendos'),
         _dividendos(serie.dividendos, div, mon),
+        const Seccion('En los podcasts'),
+        PodcastsDeUnValor(almacen: almacen, simbolo: simbolo),
         const Seccion('Noticias'),
         _Noticias(nombreNoticias(simbolo), ingles: esEeuu(simbolo)),
       ]),

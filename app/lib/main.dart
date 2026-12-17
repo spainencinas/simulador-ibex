@@ -259,7 +259,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
       ),
       PantallaFoco(almacen: al, cartera: c),
       PantallaSimulaciones(cartera: c, almacen: al),
-      PantallaHistorial(cartera: c),
+      PantallaHistorial(cartera: c, almacen: al),
       PantallaAprendizaje(almacen: al, motor: _motor!, cartera: c, alCambiar: recargar),
     ];
     return Scaffold(

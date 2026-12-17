@@ -8,45 +8,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/ui/foco.dart';
 
-/// Carga las fuentes de verdad (en las pruebas, por defecto, las letras son cuadrados).
-Future<void> cargarFuentes() async {
-  // .../bin/cache/artifacts/engine/linux-x64/flutter_tester -> .../bin/cache/artifacts
-  final artefactos = File(Platform.resolvedExecutable).parent.parent.parent.path;
-  Future<ByteData> leer(String archivo) async =>
-      ByteData.view((await File('$artefactos/material_fonts/$archivo').readAsBytes()).buffer);
-  for (final familia in ['Roboto', 'FlutterTest', 'Ahem']) {
-    final fuente = FontLoader(familia)
-      ..addFont(leer('Roboto-Regular.ttf'))
-      ..addFont(leer('Roboto-Medium.ttf'))
-      ..addFont(leer('Roboto-Bold.ttf'));
-    await fuente.load();
-  }
-  await (FontLoader('MaterialIcons')..addFont(leer('MaterialIcons-Regular.otf'))).load();
-}
-
-/// El mismo tema que la app (main.dart).
-Widget app(Widget pantalla) => MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1B8A5A), brightness: Brightness.dark),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF0E1412),
-        cardTheme: const CardTheme(
-          color: Color(0xFF17201D),
-          elevation: 0,
-          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        ),
-      ),
-      home: Scaffold(
-          appBar: AppBar(title: const Text('Foco')), body: SafeArea(child: pantalla)),
-    );
+import 'banco.dart';
 
 const _bajo200 = 'Con el cierre del 11/12/2026 tenía %P puntos y para comprar hacen falta 4,5. '
     'Le faltaba: Tendencia alcista (+2,0), Cruce 14/50 (+1,5), %F. Le restaba: %R.';

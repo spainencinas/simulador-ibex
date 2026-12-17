@@ -305,6 +305,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
                   'noticias' => Icons.newspaper,
                   'radar' => Icons.radar,
                   'escapadas' => Icons.call_missed_outgoing,
+                  'podcasts' => Icons.podcasts,
                   _ => Icons.lightbulb_outline,
                 },
                 color: e['tipo'] == 'entrenamiento' ? ambar : verde),

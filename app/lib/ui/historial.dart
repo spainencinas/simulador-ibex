@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../datos/almacen.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
+import 'detalle.dart';
 
 /// El stop de una operación cerrada: el inicial, el modificado (dónde estaba al vender)
 /// y, si se subió, cada subida con su fecha.
@@ -56,9 +58,25 @@ String subidasDeStop(Operacion o) {
 String fmtDiaMes(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
 
+/// Botón de una operación cerrada que abre su ficha con la compra, el stop y la venta
+/// dibujados sobre el gráfico.
+Widget botonVerEnGrafico(BuildContext context, Almacen almacen, Cartera cartera, Operacion o) =>
+    Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+            padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+        onPressed: () =>
+            abrirDetalle(context, almacen, o.simbolo, cartera: cartera, operacion: o),
+        icon: const Icon(Icons.show_chart, size: 18),
+        label: const Text('Verla en el gráfico'),
+      ),
+    );
+
 class PantallaHistorial extends StatelessWidget {
   final Cartera cartera;
-  const PantallaHistorial({super.key, required this.cartera});
+  final Almacen almacen;
+  const PantallaHistorial({super.key, required this.cartera, required this.almacen});
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +169,8 @@ class PantallaHistorial extends StatelessWidget {
               const Text('Lo que he aprendido', style: TextStyle(fontSize: 12, color: gris)),
               const SizedBox(height: 4),
               Text(o.leccion, style: const TextStyle(fontSize: 13)),
+              const SizedBox(height: 4),
+              botonVerEnGrafico(context, almacen, cartera, o),
             ],
           ),
         ),

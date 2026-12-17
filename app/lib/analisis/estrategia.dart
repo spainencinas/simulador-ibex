@@ -118,6 +118,59 @@ double stopDeSeguimiento({
   return nuevo > stopActual ? nuevo : stopActual;
 }
 
+/// El cierre más bajo con el que el stop de una operación volvería a subir, con la
+/// misma regla que [stopDeSeguimiento]. Devuelve null si ya no puede subir antes de
+/// llegar al objetivo (o si la operación no arriesga nada).
+double? cierreParaSubirElStop({
+  required double entrada,
+  required double stopInicial,
+  required double stopActual,
+  required double objetivo,
+  bool usd = false,
+}) {
+  final riesgo = entrada - stopInicial;
+  if (riesgo <= 0 || objetivo <= entrada) return null;
+  bool sube(double cierre) =>
+      stopDeSeguimiento(
+          entrada: entrada,
+          stopInicial: stopInicial,
+          stopActual: stopActual,
+          cierre: cierre,
+          usd: usd) >
+      stopActual + 1e-12;
+  // El primer cierre (de vigésima en vigésima de lo arriesgado) con el que sube...
+  var bajo = entrada;
+  double? alto;
+  for (var k = 1; entrada + k * riesgo * 0.05 <= objetivo + 1e-9; k++) {
+    final c = entrada + k * riesgo * 0.05;
+    if (sube(c)) {
+      alto = c;
+      break;
+    }
+    bajo = c;
+  }
+  if (alto == null) return null;
+  // ...y, entre ese y el anterior, el punto justo
+  var a = bajo, b = alto;
+  for (var k = 0; k < 40; k++) {
+    final medio = (a + b) / 2;
+    if (sube(medio)) {
+      b = medio;
+    } else {
+      a = medio;
+    }
+  }
+  // Al céntimo (o milésima) de arriba, que es como cotiza
+  final dec = usd ? 2 : (b < 1 ? 4 : (b < 10 ? 3 : 2));
+  final f = math.pow(10, dec).toDouble();
+  var precio = (b * f - 1e-6).ceil() / f;
+  for (var k = 0; k < 3 && !sube(precio); k++) {
+    precio = ((precio * f).round() + 1) / f;
+  }
+  // Si para subirlo hay que cerrar en el objetivo, antes se habrá vendido ahí
+  return precio >= objetivo - 1e-9 ? null : precio;
+}
+
 const pesosIniciales = <String, double>{
   // Técnicas (se pueden comprobar en el histórico)
   'tendencia_alcista': 2.0,

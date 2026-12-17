@@ -29,6 +29,7 @@ import '../datos/valores.dart';
 import '../datos/yahoo.dart';
 import '../noticias/foco.dart';
 import '../noticias/fuentes.dart' show Titular;
+import '../noticias/podcasts.dart';
 import 'aprendizaje.dart';
 import 'backtest.dart';
 import 'modelos.dart';
@@ -353,6 +354,11 @@ class Motor {
       c.ultimaActualizacion = ahora;
       guardarCartera(c);
       al.guardarJson('noticias_vistas', vistas);
+      // Lo último, los podcasts: es lo menos urgente y lo que más puede tardar. Todo lo
+      // anterior ya está guardado, por si Android corta el trabajo en segundo plano.
+      await _escuchar(c, estado, ahora, nuevos, progreso);
+      al.guardarJson('estado', estado);
+      guardarCartera(c);
       return nuevos;
     } finally {
       al.soltarBloqueo();
@@ -1353,6 +1359,99 @@ class Motor {
       _comprasAlMomento(m, c, series, ahora, nuevos, sombra: true);
     }
     return nuevos;
+  }
+
+  /// (Para las pruebas.) El paso de podcasts con los canales dados a mano (id del
+  /// podcast -> contenido de su canal) y sin usar la red. Devuelve los avisos que genera.
+  Future<List<Aviso>> probarPodcasts(Cartera c, DateTime ahora, Map<String, String> canales) async {
+    final nuevos = <Aviso>[];
+    final estado = al.leerJson('estado') ?? <String, dynamic>{};
+    await _escuchar(c, estado, ahora, nuevos, null, canalesDePrueba: canales);
+    al.guardarJson('estado', estado);
+    return nuevos;
+  }
+
+  // -------------------------------------------------------------------------
+  // 3 ter) Podcasts de bolsa: lee sus canales, apunta de qué valores hablan y mide
+  //        después qué hicieron esos valores
+  // -------------------------------------------------------------------------
+  Future<void> _escuchar(Cartera c, Map<String, dynamic> estado, DateTime ahora,
+      List<Aviso> nuevos, Progreso? progreso,
+      {Map<String, String>? canalesDePrueba}) async {
+    final ResumenEscucha r;
+    try {
+      r = await Escucha(al)
+          .ciclo(ahora: ahora, progreso: progreso, canalesDePrueba: canalesDePrueba);
+      estado.remove('errorPodcasts');
+    } catch (e) {
+      // Un fallo leyendo podcasts no debe parar el resto del simulador
+      estado['errorPodcasts'] = '$e';
+      return;
+    }
+    if (r.lecciones.isNotEmpty) {
+      c.anotar('podcasts', 'Qué pasó después de los podcasts', r.lecciones.take(8).join('\n'));
+    }
+    // Revisión mensual: podcasts que empiezo a seguir o dejo de seguir
+    if (r.revision != null) c.anotar('podcasts', 'Podcasts nuevos', r.revision!);
+    if (r.descubiertos.isNotEmpty || r.retirados.isNotEmpty) {
+      final n = r.descubiertos.length;
+      _avisar(
+          c,
+          nuevos,
+          'podcasts',
+          n == 0
+              ? 'Podcasts: dejo de seguir ${r.retirados.length} que ya no publican'
+              : (n == 1 ? 'Podcasts: empiezo a seguir uno nuevo' : 'Podcasts: empiezo a seguir $n nuevos'),
+          [
+            if (n > 0)
+              'En la revisión mensual de los podcasts más escuchados he encontrado '
+                  '${n == 1 ? 'uno que no seguía, que está activo y habla' : '$n que no seguía, que están activos y hablan'} '
+                  'de los valores que analizo: '
+                  '${r.descubiertos.map((p) => '${p.nombre} (${p.autor})').join('; ')}. '
+                  'Desde hoy leo también sus episodios.',
+            if (r.retirados.isNotEmpty)
+              'Dejo de seguir, porque llevan dos meses sin publicar: ${r.retirados.join(', ')}.',
+          ].join('\n'));
+    }
+    if (r.nuevos.isEmpty) return;
+
+    // Aviso: episodios nuevos que hablan de lo que tengo o voy a comprar (de cada
+    // valor, como mucho una vez al día)
+    final mios = {...c.posiciones.map((p) => p.simbolo), ...c.ordenes.map((o) => o.simbolo)};
+    if (mios.isEmpty) return;
+    final hoy = '${ahora.year}-${ahora.month}-${ahora.day}';
+    final avisados = Map<String, dynamic>.from((estado['podcastsAvisados'] as Map?) ?? const {})
+      ..removeWhere((_, dia) => dia != hoy);
+    final lineas = <String>[];
+    final valores = <String>{};
+    for (final e in r.nuevos) {
+      final comunes = [
+        for (final s in e.valores)
+          if (mios.contains(s) && !avisados.containsKey(s)) s
+      ];
+      if (comunes.isEmpty) continue;
+      valores.addAll(comunes);
+      if (lineas.length < 5) {
+        lineas.add('${comunes.map(nombreDe).join(', ')}: «${e.titulo}» '
+            '(${r.nombres[e.podcast] ?? e.podcast}).');
+      }
+    }
+    for (final s in valores) {
+      avisados[s] = hoy;
+    }
+    estado['podcastsAvisados'] = avisados;
+    if (valores.isEmpty) return;
+    _avisar(
+        c,
+        nuevos,
+        'podcasts',
+        valores.length == 1
+            ? 'Podcasts: hablan de ${nombreDe(valores.first)}'
+            : 'Podcasts: hablan de ${valores.length} valores tuyos',
+        '${lineas.join('\n')}\n'
+            'Leo el título y las notas de cada episodio, no el audio. En el archivo de estos '
+            'podcasts, que nombren un valor no ha anticipado subidas: lo apunto y mido qué pasa '
+            'después. Están en la pestaña Foco, vista Podcasts.');
   }
 
   /// (Para las pruebas.) El paso de noticias con titulares dados a mano y sin

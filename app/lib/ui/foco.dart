@@ -11,6 +11,7 @@ import 'detalle.dart';
 import 'escapadas.dart';
 import 'mercado.dart';
 import 'oportunidades.dart';
+import 'podcasts.dart';
 
 String _hace(DateTime d) {
   final dif = DateTime.now().difference(d);
@@ -48,9 +49,9 @@ class _Etiqueta extends StatelessWidget {
       FittedBox(fit: BoxFit.scaleDown, child: Text(texto, softWrap: false, maxLines: 1));
 }
 
-/// Pestaña Foco: las noticias que pueden mover valores, el radar de
-/// movimientos fuertes, el escáner del mercado, las subidas que se escaparon
-/// y el ranking.
+/// Pestaña Foco: las noticias que pueden mover valores, los podcasts de bolsa, el
+/// radar de movimientos fuertes, el escáner del mercado, las subidas que se
+/// escaparon y el ranking.
 class PantallaFoco extends StatefulWidget {
   final Almacen almacen;
   final Cartera cartera;
@@ -60,40 +61,53 @@ class PantallaFoco extends StatefulWidget {
   State<PantallaFoco> createState() => _PantallaFocoState();
 }
 
+class _Vista {
+  final int valor;
+  final String nombre;
+  const _Vista(this.valor, this.nombre);
+}
+
 class _PantallaFocoState extends State<PantallaFoco> {
   int _vista = 0;
+
+  // Seis vistas en dos filas de tres, para que quepan sin apretarse
+  static const _filas = [
+    [_Vista(0, 'Noticias'), _Vista(5, 'Podcasts'), _Vista(1, 'Radar')],
+    [_Vista(2, 'Escáner'), _Vista(4, 'Escapadas'), _Vista(3, 'Ranking')],
+  ];
+
+  Widget _fila(BuildContext context, List<_Vista> vistas) => SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<int>(
+          showSelectedIcon: false,
+          emptySelectionAllowed: true,
+          style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              textStyle: WidgetStatePropertyAll(
+                  Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 13, letterSpacing: 0)),
+              padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4))),
+          segments: [
+            for (final v in vistas) ButtonSegment(value: v.valor, label: _Etiqueta(v.nombre))
+          ],
+          selected: vistas.any((v) => v.valor == _vista) ? {_vista} : const <int>{},
+          // (tocar la que ya está elegida no la quita)
+          onSelectionChanged: (s) {
+            if (s.isNotEmpty) setState(() => _vista = s.first);
+          },
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
-          child: SizedBox(
-            width: double.infinity,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-              child: SegmentedButton<int>(
-                showSelectedIcon: false,
-                style: ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    textStyle: WidgetStatePropertyAll(Theme.of(context)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(fontSize: 12, letterSpacing: 0)),
-                    padding:
-                        const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 2))),
-                // Cinco vistas en una fila: si en un móvil estrecho no caben, la letra
-                // se encoge en vez de cortarse
-                segments: const [
-                  ButtonSegment(value: 0, label: _Etiqueta('Noticias')),
-                  ButtonSegment(value: 1, label: _Etiqueta('Radar')),
-                  ButtonSegment(value: 2, label: _Etiqueta('Escáner')),
-                  ButtonSegment(value: 4, label: _Etiqueta('Escapadas')),
-                  ButtonSegment(value: 3, label: _Etiqueta('Ranking')),
-                ],
-                selected: {_vista},
-                onSelectionChanged: (s) => setState(() => _vista = s.first),
-              ),
-            ),
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+            child: Column(children: [
+              _fila(context, _filas[0]),
+              const SizedBox(height: 6),
+              _fila(context, _filas[1]),
+            ]),
           ),
         ),
         Expanded(
@@ -102,6 +116,7 @@ class _PantallaFocoState extends State<PantallaFoco> {
             1 => VistaRadar(almacen: widget.almacen, cartera: widget.cartera),
             2 => VistaEscaner(almacen: widget.almacen, cartera: widget.cartera),
             4 => VistaEscapadas(almacen: widget.almacen, cartera: widget.cartera),
+            5 => VistaPodcasts(almacen: widget.almacen, cartera: widget.cartera),
             _ => PantallaOportunidades(almacen: widget.almacen, cartera: widget.cartera),
           },
         ),
