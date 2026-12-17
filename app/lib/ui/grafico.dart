@@ -43,11 +43,15 @@ Ventana? ventanaDeOperacion(List<Vela> velas, DateTime entrada, {DateTime? salid
   final n = velas.length;
   if (n < 2) return null;
   if (salida != null && salida.isBefore(velas.first.fecha)) return null;
-  final iE = math.min(posicionDeFecha(velas, entrada), n - 1);
-  final iS = salida == null ? n - 1 : math.min(posicionDeFecha(velas, salida), n - 1);
-  final dura = math.max(0, iS - iE);
-  final fin = salida == null ? n - 1 : math.min(n - 1, iS + math.max(8, dura ~/ 2));
-  var ini = math.max(0, iE - math.max(30, dura));
+  // (Con el tipo a la vista: una función genérica como operando de una resta entre
+  // enteros se infiere como num.)
+  final int iE = math.min(posicionDeFecha(velas, entrada), n - 1);
+  final int iS = salida == null ? n - 1 : math.min(posicionDeFecha(velas, salida), n - 1);
+  final int dura = math.max(0, iS - iE);
+  final int despues = math.max(8, dura ~/ 2);
+  final int fin = salida == null ? n - 1 : math.min(n - 1, iS + despues);
+  final int antes = math.max(30, dura);
+  int ini = math.max(0, iE - antes);
   if (fin - ini < 40) ini = math.max(0, fin - 40);
   return Ventana(ini, fin + 1);
 }
@@ -94,6 +98,7 @@ class TrazoOperacion {
     final iE = math.min(posicionDeFecha(velas, p.fechaEntrada), velas.length - 1);
     final plazo = p.maxSesiones ?? Riesgo.sesionesAnteriores;
     final revisada = p.ultimaRevisada;
+    final int quedan = math.max(0, plazo - p.sesiones);
     return TrazoOperacion(
       iEntrada: iE,
       entrada: p.entrada,
@@ -103,7 +108,7 @@ class TrazoOperacion {
       // La sesión de la compra cuenta como la primera
       iPlazo: revisada == null
           ? iE + plazo - 1
-          : posicionDeFecha(velas, revisada) + math.max(0, plazo - p.sesiones),
+          : posicionDeFecha(velas, revisada) + quedan,
     );
   }
 
