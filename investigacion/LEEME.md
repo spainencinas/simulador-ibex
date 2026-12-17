@@ -88,10 +88,17 @@ Los titulares y los precios no están en el repositorio. Un commit con
   con una clase pequeña en su lugar, compila.
 - `[investigacion] prueba=nombre`: ejecuta `app/test_red/nombre_test.dart` y
   deja el informe en la rama `investigacion-output`.
-- `[pantallas]` (junto a `[analizar]`, para que no se compile ni se publique): dibuja las
-  pantallas de `app/test_pantallas` con las fuentes de verdad y deja las imágenes en la
-  rama `pantallas-output`. Sirve para ver una pantalla nueva antes de publicarla, ya que
-  aquí no hay móvil donde probarla.
+- `[pantallas]` (junto a `[analizar]`, para que no se compile ni se publique, o junto a
+  `[ensayo]`): dibuja las pantallas de `app/test_pantallas` con las fuentes de verdad y
+  deja las imágenes en la rama `pantallas-output`. Sirve para ver una pantalla nueva
+  antes de publicarla, ya que aquí no hay móvil donde probarla. Las letras que pinta un
+  `CustomPainter` no heredan la fuente: hay que pasársela (`GraficoPrecio` lo hace).
+- `[podcasts]`: ejecuta `recoger_podcasts.py` (listas de Apple Podcasts, búsquedas y
+  canales) y deja en la rama `podcasts-output` los episodios cifrados con `publica.pem`
+  (títulos y notas: no se publican en claro) y, en claro, `canales.tsv` con las cifras
+  de cada canal.
+- `[analizar]` e `[investigacion]` escriben en la misma rama (`investigacion-output`):
+  no van juntos en un mismo commit.
 
 ## Entrar en el precio previsto o al momento (versión 0.7.4)
 
@@ -378,3 +385,141 @@ no los ve); los que no tienen la vela de esa sesión se cuentan aparte; el repas
 hace con el cierre que da Yahoo unos minutos después de cerrar; y «subida fuerte» es el
 cierre frente al cierre anterior, no el máximo del día.
 
+## Podcasts de bolsa (versión 0.7.7)
+
+Petición: que la app analice los podcasts de economía (como El Club de Inversión), los
+españoles y, para el Nasdaq, los de Estados Unidos; a diario y remontándose al menos 20
+años «para coger información de cómo debe actuar»; que una vez al mes revise qué
+podcasts nuevos hay; y que lo haga la propia app, no una IA desde fuera.
+
+### Qué archivo hay (`recoger_podcasts.py`, trabajo `[podcasts]`, 17/12/2026)
+
+- Candidatos: las listas de Apple Podcasts de Inversión (género 1412) y Noticias de
+  negocios (1490) de España y de Estados Unidos (100 primeros de cada una), diez
+  búsquedas por país y uno puesto a mano (El Club de Inversión). 731 canales; 712
+  leídos (18 no respondieron); 371.881 episodios, con título, notas, fecha y duración.
+- Veinte años de podcasts de bolsa no existen. En las listas de España hay 201.688
+  episodios desde marzo de 2009, pero 36 son de 2009, 3.036 de 2016, 8.046 de 2019 y
+  40.391 de 2026. En las de Estados Unidos, 170.193 desde 2006: 26 de 2006, 264 de 2007,
+  1.515 de 2016 y 39.664 de 2026. Los canales de programas de radio solo guardan los
+  últimos 500 episodios. En la práctica el archivo útil empieza hacia 2016-2018.
+- Solo se lee el texto que publica cada episodio (título y notas). El audio no: la
+  transcripción que cuelga el propio podcast (`podcast:transcript`) solo la llevan
+  27.765 de los 201.688 episodios de las listas españolas y 18.718 de los 170.193 de las
+  de Estados Unidos.
+
+### Qué valores nombran (`menciones_podcasts.py`)
+
+- De las notas se quita lo que el podcast repite de un episodio a otro (enlaces a redes,
+  avisos legales, patrocinios: el 34 % de las frases) y los nombres de las plataformas
+  donde se escucha («en Apple Podcasts», «síguenos en Instagram»), que no son hablar de
+  esas empresas. Las empresas se buscan con el mismo `Vigilante` de las noticias.
+- 338.293 episodios en español o en inglés de 636 canales; 54.646 (16,2 %) nombran algún
+  valor de los que sigue la app; 19.386, en el título.
+
+### Qué hizo el valor después (`estudio_podcasts.py`)
+
+Un caso por podcast, valor y sesión (la primera que cierra con el episodio ya
+publicado): 71.475, del 13/10/2006 al 14/12/2026, de 142 valores (quitados los 18
+canales que salen con dos fichas en Apple). Se mide lo que hizo el valor frente a su
+índice menos lo que ese valor hacía de media frente al índice ese año; el margen es el
+error típico agrupando por meses. Se excluyen las 62 sesiones de alrededor de un salto
+diario de más del 60 % (datos rotos: salía una media absurda por DIA) y se recortan las
+colas al 0,5 %.
+
+| Exceso sobre lo normal del valor (%) | Casos | 20 sesiones antes | +1 | +5 | +20 | +60 | A favor a 20 |
+|---|---|---|---|---|---|---|---|
+| Valores españoles, podcasts en español | 15.221 | +0,57 ±0,23 | −0,01 ±0,02 | −0,03 ±0,05 | −0,15 ±0,17 | −0,21 ±0,38 | 48 % |
+| Nasdaq, podcasts en inglés | 46.529 | +1,29 ±0,47 | −0,07 ±0,03 | −0,13 ±0,11 | −0,32 ±0,25 | −0,61 ±0,53 | 47 % |
+| Nasdaq, podcasts en español | 8.796 | +1,37 ±0,63 | −0,15 ±0,05 | −0,38 ±0,13 | −0,84 ±0,30 | −1,50 ±0,60 | 45 % |
+
+- Los podcasts hablan de lo que ya ha subido (columna «antes»). Después de nombrarlo, el
+  valor no lo hace mejor que de costumbre; más bien algo peor, y solo en el Nasdaq
+  nombrado en español la diferencia se sale del margen.
+- No cambia por salir en el título o solo en las notas, por el tono del título ni por
+  cuántos podcasts lo nombran el mismo día. Por años no hay nada constante. Ningún
+  podcast suelto tiene un resultado positivo fiable: los que destacan son los que cabe
+  esperar por azar al mirar cientos.
+- Conclusión: que un podcast nombre un valor no sirve de señal de compra. La app enseña
+  y mide las menciones; no compra por ellas.
+
+### Qué hace la app (`app/lib/noticias/podcasts.dart`, `podcasts_lista.dart`, `ui/podcasts.dart`, `Motor._escuchar`)
+
+- Lista de partida: 48 podcasts (22 en español, 26 en inglés): de los que siguen
+  publicando, los que más han nombrado valores seguidos en los últimos doce meses, más
+  El Club de Inversión, que se pidió por su nombre. Cada uno lleva lo medido en su
+  archivo (casos, media a 20 sesiones y veces a favor), que la app enseña.
+- Lectura: al final de cada ciclo, hasta 12 canales (los que llevan más tiempo sin
+  leerse; los diarios cada 8 horas y el resto cada 24). Un canal trae todo su archivo
+  (el mayor pesa 28 MB): la descarga se corta a los 120 KB de texto y se entiende el XML
+  aunque llegue a medias, quedándose con los episodios enteros. Con `If-None-Match` y
+  `If-Modified-Since`, si no hay nada nuevo el servidor no envía nada.
+- De cada episodio de los últimos 4 días: valores del título y de las notas (sin lo
+  repetido). Se apunta una mención por podcast, valor y sesión, y a las 5 y a las 20
+  sesiones se mide el mismo exceso del estudio (aquí lo normal del valor es su media de
+  las 250 sesiones anteriores, que es lo que hay en el móvil). Cada podcast, cada bolsa
+  y el total van teniendo su historial, a la vista.
+- Aviso cuando un episodio nuevo nombra un valor que está en la cartera o tiene orden
+  (una vez al día por valor). No se compra ni se vende por ello.
+- Revisión mensual (`Escucha._revisar`), la primera nada más instalar: las cuatro
+  listas de Apple; las fichas que no estaban entre las 731 revisadas aquí, ni
+  descartadas en los últimos 90 días, ni seguidas ya (hasta 40, de cuatro en cuatro por
+  ciclo). Se empieza a seguir un podcast si su canal está en el idioma de su lista, ha
+  publicado al menos dos episodios en 30 días, no saca 30 episodios en día y medio y al
+  menos 3 episodios y el 15 % de los recientes nombran valores seguidos. Seis nuevos por
+  revisión como mucho y 24 a la vez; los que encontró la app y llevan 60 días sin
+  publicar se dejan de seguir. Si Apple no contesta, se reintenta al día siguiente.
+
+### Prueba con la red de verdad (`app/test_red/podcasts_test.dart`, 17/12/2026)
+
+- Los 48 canales responden al lector de la app y se entienden cortados a 120 KB: de 8 a
+  40 episodios cada uno; 5 (semanales) sin episodios de los últimos 4 días.
+- El ciclo los lee todos en cuatro pasadas de 12 (alrededor de 1 a 3 segundos cada una
+  desde GitHub): 281 episodios de 4 días, 205 menciones apuntadas, 180 KB guardados.
+- Datos: 48 lecturas ocupan 1.205 KB por la red para 6.765 KB de texto (25 KB de media
+  por lectura; solo un canal va sin comprimir). Al volver a leer 12 canales, 11
+  contestaron «sin cambios» sin enviar nada. Con 33 podcasts diarios a tres lecturas y
+  15 a una, son como mucho unos 3 MB al día.
+- La revisión mensual, lanzada a mano: en las listas de ese día había 7 fichas con
+  canal que no estaban entre las 731; la app empezó a seguir 2 y dejó 5 porque no
+  hablaban de los valores que sigue.
+
+### Escuchar el audio
+
+No está hecho. La app, en el móvil y sin servicios de fuera, puede leer el texto de
+cada episodio, no escucharlo. Convertir el audio en texto pide un modelo de
+reconocimiento de voz: o un servicio de pago (del orden de 0,04 a 0,36 dólares por hora
+de audio según el proveedor, a finales de 2026:
+[AssemblyAI](https://assemblyai.com/blog/speech-to-text-api-pricing),
+[Startupik](https://startupik.com/speech-to-text-api-pricing-2026/),
+[Rework](https://resources.rework.com/tools/ai-data-infra/deepgram-vs-assemblyai-vs-whisper))
+o un servidor propio; son decenas de horas de audio al día. Queda a decisión del
+usuario; con lo medido arriba no hay indicio de que fuera a dar una señal aprovechable.
+
+## La operación dibujada en la ficha (versión 0.7.7)
+
+Petición: que al entrar en una posición abierta se vean la entrada, el stop modificado
+y la salida, y que se vea sobre el gráfico cómo está trabajando.
+
+- `app/lib/ui/operacion.dart`: tarjeta «Esta operación» con la entrada (precio y
+  fecha), el precio de ahora y el resultado; el stop inicial, el stop modificado y el
+  objetivo (la salida prevista), cada uno con lo que ganaría o perdería la operación
+  vendiendo ahí, con comisiones; las sesiones que lleva y las que quedan; cada subida
+  del stop con su fecha; y con qué cierre volvería a subir
+  (`cierreParaSubirElStop`, en `estrategia.dart`: el primer cierre con el que
+  `stopDeSeguimiento` lo mueve, redondeado hacia arriba al céntimo).
+- `app/lib/ui/grafico.dart`: con una operación, el gráfico pasa de la línea de cierres
+  del último año a las velas del tramo de la operación (desde unas 30 sesiones antes de
+  la compra), con un hueco a la derecha para las próximas sesiones. Encima: un punto en
+  la compra, el stop como una escalera que solo sube (cada escalón, al cierre de la
+  sesión en que se subió), el stop inicial en puntos, el objetivo, la zona de lo que
+  puede ganar, la de lo que arriesga y la de lo que el stop ya asegura, y el fin del
+  plazo si cae cerca. Las etiquetas del margen se separan solas si coinciden.
+- Lo mismo para las operaciones cerradas (botón «Verla en el gráfico» en Historial y en
+  Simulaciones): hasta unas sesiones después de la venta, con el punto de la venta y
+  los niveles en tenue después, para ver qué habría pasado.
+- Tropiezo: una función genérica como `math.max` puesta de operando de una resta entre
+  enteros se infiere como `num` y no compila al pasarla donde se espera un `int`; con
+  el tipo de la variable a la vista, sí.
+- Las pantallas se revisaron en imagen (`app/test_pantallas/operacion_pantalla_test.dart`
+  y `podcasts_pantalla_test.dart`, con precios y episodios inventados), no en un móvil.
