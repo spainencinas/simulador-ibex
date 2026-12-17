@@ -196,8 +196,9 @@ class _Etiqueta {
   final String texto;
   final Color color;
   final double nivel; // altura de su línea
+  final bool hueca; // solo el borde: un nivel que ya no está en vigor
   double y; // dónde se pinta (se separa de las demás)
-  _Etiqueta(this.texto, this.color, this.nivel) : y = nivel;
+  _Etiqueta(this.texto, this.color, this.nivel, {this.hueca = false}) : y = nivel;
 }
 
 const _fondo = Color(0xFF0E1412);
@@ -366,6 +367,8 @@ class _Pintor extends CustomPainter {
       _Etiqueta('Stop ${precio(stopFinal)}', rojo, y(stopFinal)),
       if (salida != null)
         _Etiqueta('Salida ${precio(salida)}', Colors.white, y(salida)),
+      if (stopSubido)
+        _Etiqueta('Inicial ${precio(op.stopInicial)}', rojo, y(op.stopInicial), hueca: true),
     ];
     _separar(etiquetas, size.height);
     _escala(canvas, size, ancho, minV, maxV, y, etiquetas);
@@ -498,13 +501,26 @@ class _Pintor extends CustomPainter {
           text: TextSpan(
               text: e.texto,
               style: TextStyle(
-                  color: _fondo, fontSize: 10, fontWeight: FontWeight.w600, fontFamily: familia)),
+                  color: e.hueca ? e.color : _fondo,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: familia)),
           textDirection: TextDirection.ltr,
           maxLines: 1)
         ..layout(maxWidth: der - 8);
       final caja = RRect.fromRectAndRadius(
           Rect.fromLTWH(ancho + 2, e.y - 8, tp.width + 8, 16), const Radius.circular(4));
-      canvas.drawRRect(caja, Paint()..color = e.color);
+      if (e.hueca) {
+        canvas.drawRRect(caja, Paint()..color = _fondo);
+        canvas.drawRRect(
+            caja.deflate(0.5),
+            Paint()
+              ..color = e.color.withOpacity(0.7)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1);
+      } else {
+        canvas.drawRRect(caja, Paint()..color = e.color);
+      }
       tp.paint(canvas, Offset(ancho + 6, e.y - tp.height / 2));
     }
   }
