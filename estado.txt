@@ -1,0 +1,2 @@
+estado=0
+commit=1b499b82aa7d631cdccb5823d1cc4aaddb2f8bfe
