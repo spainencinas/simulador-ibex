@@ -1,0 +1,8 @@
+00:00 +0: loading /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/hoy_pantalla_test.dart
+00:00 +0: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/hoy_pantalla_test.dart: pestaña Hoy con una entrada reciente
+00:01 +1: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/podcasts_pantalla_test.dart: vista Podcasts
+00:01 +2: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/escapadas_pantalla_test.dart: vista Escapadas
+00:02 +3: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/operacion_pantalla_test.dart: ficha con una operación abierta
+00:03 +4: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/operacion_pantalla_test.dart: ficha con una operación recién comprada
+00:03 +5: /home/runner/work/simulador-ibex/simulador-ibex/app/test_pantallas/operacion_pantalla_test.dart: ficha con una operación cerrada
+00:03 +6: All tests passed!
