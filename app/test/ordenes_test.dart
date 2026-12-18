@@ -95,6 +95,21 @@ void main() {
     expect(c.posiciones.single.entrada, 10.0);
     expect(avisos.single.texto, contains('el previsto la víspera'));
     expect(c.retroceso, greaterThan(0.25)); // se ejecutó: aprende sobre el precio de compra
+    // El aviso dice que ha entrado, lo invertido en el valor, cómo va y lo que hay
+    // invertido en total en ese momento
+    final aviso = avisos.single;
+    expect(aviso.tipo, 'compra');
+    expect(aviso.titulo, 'He entrado en Banco Santander');
+    expect(
+        aviso.texto,
+        '199 acciones a 10,000 €: 1.991,99 € invertidos en este valor. '
+        'Ahora cotiza a 10,200 €: resultado +35,78 € (+1,80 %), con las comisiones ya '
+        'descontadas. Con esta entrada tengo 1.991,99 € invertidos en 1 valor y 8.008,01 € '
+        'libres. El precio ha bajado al de mi orden, el previsto la víspera. Stop loss en '
+        '9,700 € y objetivo de venta en 10,600 €, los fijados la víspera.');
+    expect(c.posiciones.single.registrada, madrid(11));
+    expect(c.invertido, closeTo(1991.99, 0.001));
+    expect(c.resultadoAbierto, closeTo(35.78, 0.01));
   });
 
   test('una orden puesta con la sesión empezada no aprovecha una bajada anterior', () async {
@@ -256,7 +271,11 @@ void main() {
       expect(p.maxSesiones, Riesgo.sesionesMaximas);
       expect(p.minimoEntrada, 10.04);
       expect(p.motivos.first, contains('comprada al momento'));
-      expect(avisos.single.titulo, 'Compra al momento: Banco Santander');
+      expect(avisos.single.titulo, 'He entrado en Banco Santander (al momento)');
+      expect(avisos.single.texto, startsWith('${p.acciones} acciones a ${fmtPrecio(p.entrada)}: '
+          '${euros(p.coste)} invertidos en este valor.'));
+      expect(avisos.single.texto, contains('se va hacia arriba'));
+      expect(p.registrada, madrid(11));
       expect(c.caja, lessThan(10000));
       // La orden prevista no se cumplió: aprende a poner el precio algo más cerca
       expect(c.ordenesNoEjecutadas, 1);

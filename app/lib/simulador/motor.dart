@@ -370,6 +370,17 @@ class Motor {
     nuevos.add(c.avisos.first);
   }
 
+  /// Dice que ha entrado en un valor (la posición ya está en la cartera): lo comprado,
+  /// lo invertido en él, cómo va y lo que hay invertido en total en ese momento.
+  /// [forma]: cómo ha entrado, para el título («al momento», «por una noticia»...);
+  /// [detalle]: el porqué y el plan (stop y objetivo).
+  void _avisarEntrada(Cartera c, List<Aviso> nuevos, Posicion p, DateTime ahora,
+      {String forma = '', required String detalle}) {
+    p.registrada = ahora;
+    _avisar(c, nuevos, 'compra', 'He entrado en ${p.empresa}${forma.isEmpty ? '' : ' ($forma)'}',
+        '${textoDeEntrada(c, p)} $detalle');
+  }
+
   /// Dólares por euro en una fecha (o el último conocido).
   double _cambioEn(Map<String, Serie> series, DateTime fecha, Cartera c) {
     final s = series[simboloCambio];
@@ -583,18 +594,10 @@ class Motor {
           : 'el previsto la víspera';
       final llegada = entrada < o.entrada
           ? 'Al poner la orden el precio ya estaba por debajo del previsto '
-              '(${fmtPrecio(o.entrada, moneda)}): he comprado $acciones acciones al precio del '
-              'momento, ${fmtPrecio(entrada, moneda)}'
-          : 'El precio ha bajado a ${fmtPrecio(entrada, moneda)}, $fijado: he '
-              'comprado $acciones acciones a ese precio';
-      _avisar(
-          c,
-          nuevos,
-          'compra',
-          'Comprado: ${o.empresa}',
-          '$llegada (${euros(coste)} en total'
-              '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
-              'Stop loss en ${fmtPrecio(o.stop, moneda)} y objetivo de venta en '
+              '(${fmtPrecio(o.entrada, moneda)}) y he comprado al precio del momento'
+          : 'El precio ha bajado al de mi orden, $fijado';
+      _avisarEntrada(c, nuevos, posicion, ahora,
+          detalle: '$llegada. Stop loss en ${fmtPrecio(o.stop, moneda)} y objetivo de venta en '
               '${fmtPrecio(o.objetivo, moneda)}, los fijados ${tardia ? 'entonces' : 'la víspera'}.');
     }
     if (sombra) {
@@ -687,16 +690,11 @@ class Motor {
       if (!tardia) c.ordenesNoEjecutadas++;
       c.caja -= coste;
       c.posiciones.add(posicion);
-      _avisar(
-          c,
-          nuevos,
-          'compra',
-          'Compra al momento: ${o.empresa}',
-          'No ha bajado a mi precio (${fmtPrecio(o.entrada, moneda)}) y se va hacia arriba: está '
-              'en ${fmtPrecio(precio, moneda)}, un ${pct(subida)} por encima del último cierre. '
-              'He comprado $acciones acciones al precio del momento, '
-              '${fmtPrecio(entrada, moneda)} (${euros(coste)} en total'
-              '${usd ? ', al cambio de ${numero(cambio, 4)} \$/€' : ''}). '
+      _avisarEntrada(c, nuevos, posicion, ahora,
+          forma: 'al momento',
+          detalle: 'No ha bajado a mi precio (${fmtPrecio(o.entrada, moneda)}) y se va hacia '
+              'arriba: está un ${pct(subida)} por encima del último cierre, así que he comprado '
+              'al precio del momento. '
               'Stop loss ${fmtPrecio(stop, moneda)} (−${pct((entrada - stop) / entrada * 100)}). '
               'Objetivo ${fmtPrecio(objetivo, moneda)} '
               '(+${pct((objetivo - entrada) / entrada * 100)}).');
@@ -946,6 +944,13 @@ class Motor {
     }
     if (sombra) return;
 
+    // Lo que queda invertido tras esta venta (las vendidas en esta pasada siguen en la
+    // lista de la cartera hasta que termina)
+    final quedan = [
+      for (final x in c.posiciones)
+        if (!_cerradas.any((o) => o.simbolo == x.simbolo && o.fechaEntrada == x.fechaEntrada)) x
+    ];
+    final invertido = quedan.fold(0.0, (a, x) => a + x.coste);
     _avisar(
         c,
         nuevos,
@@ -953,7 +958,9 @@ class Motor {
         '${res > 0 ? 'Vendido con ganancia' : 'Vendido con pérdida'}: ${p.empresa}',
         'Motivo: $motivo. Vendo ${p.acciones} acciones a ${fmtPrecio(venta, monedaDe(p.simbolo))}. '
             'Resultado: ${res >= 0 ? '+' : ''}${euros(res)} '
-            '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}). '
+            '(${res >= 0 ? '+' : ''}${pct(res / p.coste * 100)}) sobre ${euros(p.coste)} invertidos. '
+            'Tras esta venta ${quedan.isEmpty ? 'no queda nada invertido' : 'quedan ${euros(invertido)} invertidos en ${quedan.length == 1 ? '1 valor' : '${quedan.length} valores'}'} '
+            'y hay ${euros(c.caja)} libres. '
             '${p.stopSubido ? 'Stop inicial ${fmtPrecio(p.stopInicial, monedaDe(p.simbolo))}; '
                 'al vender estaba subido a ${fmtPrecio(p.stop, monedaDe(p.simbolo))}. ' : ''}'
             '$leccion');
@@ -1089,15 +1096,11 @@ class Motor {
       if (enCartera) {
         c.caja -= coste;
         c.posiciones.add(posicion);
-        _avisar(
-            c,
-            nuevos,
-            'compra',
-            'Compra a mitad de sesión: ${nombreDe(simbolo)}',
-            'Ha mejorado con fuerza durante el día (${punt.toStringAsFixed(1)} puntos'
-                '${puntAntes == null ? '' : ', ayer ${puntAntes.toStringAsFixed(1)}'}). '
-                'He comprado $acciones acciones al precio del momento, '
-                '${fmtPrecio(entrada, moneda)} (${euros(coste)}). '
+        _avisarEntrada(c, nuevos, posicion, ahora,
+            forma: 'a mitad de sesión',
+            detalle: 'Ha mejorado con fuerza durante el día (${punt.toStringAsFixed(1)} puntos'
+                '${puntAntes == null ? '' : ', ayer ${puntAntes.toStringAsFixed(1)}'}) y he '
+                'comprado al precio del momento. '
                 'Stop loss ${fmtPrecio(stop, moneda)} (−${pct((entrada - stop) / entrada * 100)}). '
                 'Objetivo ${fmtPrecio(objetivo, moneda)} '
                 '(+${pct((objetivo - entrada) / entrada * 100)}).');
@@ -1178,7 +1181,8 @@ class Motor {
     }
     final claveCierre = 'cierre|$claveDia';
     if (r['enCurso'] != true && avisados[claveCierre] != true) {
-      _avisar(c, nuevos, 'escaneo', 'Cierre: ${nombreMercado(m)}', r['conclusion'] as String);
+      _avisar(c, nuevos, 'escaneo', 'Cierre: ${nombreMercado(m)}',
+          '${resumenDeCartera(c)}\n\n${r['conclusion']}');
       avisados[claveCierre] = true;
     }
     // Solo se guardan los últimos días
@@ -1293,14 +1297,10 @@ class Motor {
     if (enCartera) {
       c.caja -= coste;
       c.posiciones.add(posicion);
-      _avisar(
-          c,
-          nuevos,
-          'compra',
-          'Compra por subida fuerte: ${nombreDe(simbolo)}',
-          '${f['analisis']}\n${f['conclusion']}\n'
-              'He comprado $acciones acciones a ${fmtPrecio(entrada, moneda)} (${euros(coste)}). '
-              'Stop loss ${fmtPrecio(stop, moneda)}, objetivo ${fmtPrecio(objetivo, moneda)}.');
+      _avisarEntrada(c, nuevos, posicion, ahora,
+          forma: 'por subida fuerte',
+          detalle: 'Stop loss ${fmtPrecio(stop, moneda)}, objetivo ${fmtPrecio(objetivo, moneda)}.\n'
+              '${f['analisis']}\n${f['conclusion']}');
     } else {
       c.posicionesSombra.add(posicion); // en prueba: se simula fuera de la cartera
     }
@@ -1714,8 +1714,10 @@ class Motor {
       if (enCartera) {
         c.caja -= coste;
         c.posiciones.add(posicion);
-        _avisar(c, nuevos, 'compra', 'Compra por noticia: ${nombreDe(simbolo)}',
-            '${e.nombre}: «$titular». He comprado $acciones acciones $plan.');
+        _avisarEntrada(c, nuevos, posicion, ahora,
+            forma: 'por una noticia',
+            detalle: '${e.nombre}: «$titular». Stop loss ${fmtPrecio(stop, moneda)}, objetivo '
+                '${fmtPrecio(objetivo, moneda)}.');
         return 'La he comprado para la cartera $plan.';
       }
       c.posicionesSombra.add(posicion);
@@ -2702,6 +2704,39 @@ Map? varianteDeStop(Map? medicion, String nombre) {
     if (v is Map && v['nombre'] == nombre) return v;
   }
   return null;
+}
+
+/// Lo primero que dice el aviso de una entrada: lo comprado, lo invertido en el valor,
+/// cómo va en ese momento y lo que hay invertido en toda la cartera (con esa compra ya
+/// dentro de [c]).
+String textoDeEntrada(Cartera c, Posicion p) {
+  final moneda = monedaDe(p.simbolo);
+  final n = c.posiciones.length;
+  final res = p.resultadoEur;
+  final mas = res >= 0 ? '+' : '';
+  return '${p.acciones} acciones a ${fmtPrecio(p.entrada, moneda)}: ${euros(p.coste)} invertidos en '
+      'este valor${p.enDolares ? ' (al cambio de ${numero(p.cambioEntrada, 4)} \$/€)' : ''}. '
+      'Ahora cotiza a ${fmtPrecio(p.ultimoPrecio, moneda)}: resultado $mas${euros(res)} '
+      '($mas${pct(p.resultadoPct)}), con las comisiones ya descontadas. '
+      'Con esta entrada tengo ${euros(c.invertido)} invertidos en '
+      '${n == 1 ? '1 valor' : '$n valores'} y ${euros(c.caja)} libres.';
+}
+
+/// La cartera en pocas líneas: lo invertido en ese momento, el resultado de lo abierto
+/// y el de cada valor.
+String resumenDeCartera(Cartera c) {
+  if (c.posiciones.isEmpty) {
+    return 'Tu cartera: nada invertido ahora mismo (${euros(c.caja)} libres).';
+  }
+  String conSigno(double x, String Function(double) f) => '${x >= 0 ? '+' : ''}${f(x)}';
+  final n = c.posiciones.length;
+  final valores = [
+    for (final p in c.posiciones)
+      '${p.empresa} ${conSigno(p.resultadoEur, euros)} (${conSigno(p.resultadoPct, pct)})'
+  ];
+  return 'Tu cartera: ${euros(c.invertido)} invertidos en ${n == 1 ? '1 valor' : '$n valores'} y '
+      '${euros(c.caja)} libres. Resultado de lo abierto: ${conSigno(c.resultadoAbierto, euros)}. '
+      '${valores.join('; ')}.';
 }
 
 // ---------------------------------------------------------------------------

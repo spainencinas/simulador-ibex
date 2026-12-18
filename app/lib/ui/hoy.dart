@@ -43,6 +43,7 @@ class PantallaHoy extends StatelessWidget {
         children: [
           _cabecera(context),
           _estado(context),
+          EntradasRecientes(cartera: c, almacen: almacen),
           _actividad(context),
           if (!bateriaLibre) _avisoBateria(context),
           if (bateriaLibre && _fondoParado) _avisoFondoParado(context),
@@ -85,11 +86,15 @@ class PantallaHoy extends StatelessWidget {
         Text('${signo(c.rentabilidadTotalPct)}${pct(c.rentabilidadTotalPct)} sobre ${euros(c.capitalInicial)} iniciales',
             style: TextStyle(color: colorDe(c.rentabilidadTotalPct))),
         const SizedBox(height: 14),
-        Row(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Dato('Este mes', '${signo(mes)}${pct(mes)}', color: colorDe(mes))),
           Expanded(child: Dato('Liquidez', euros(c.caja))),
-          Expanded(child: Dato('Invertido', euros(c.valorPosiciones))),
+          Expanded(child: Dato('Invertido ahora', euros(c.invertido))),
         ]),
+        const SizedBox(height: 8),
+        Text(fraseDeLoInvertido(c),
+            style: TextStyle(
+                fontSize: 13, color: c.posiciones.isEmpty ? gris : colorDe(c.resultadoAbierto))),
         const SizedBox(height: 12),
         Text('Objetivo del mes: +10 %', style: const TextStyle(fontSize: 11, color: gris)),
         const SizedBox(height: 4),
@@ -445,14 +450,28 @@ class _TarjetaPosicion extends StatelessWidget {
                 child: Text(p.empresa,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
-              Text('${signo(p.resultadoEur)}${euros(p.resultadoEur)}',
-                  style: TextStyle(color: colorDe(p.resultadoEur), fontWeight: FontWeight.w700)),
+              if (p.recienteEn(DateTime.now()))
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                      color: verde.withOpacity(0.18), borderRadius: BorderRadius.circular(10)),
+                  child: const Text('Nueva',
+                      style: TextStyle(color: verde, fontSize: 11, fontWeight: FontWeight.w600)),
+                ),
             ]),
             Text(
                 '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)}'
-                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/${p.maxSesiones ?? Riesgo.sesionesAnteriores} · '
-                '${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
+                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/${p.maxSesiones ?? Riesgo.sesionesAnteriores}',
                 style: const TextStyle(color: gris, fontSize: 12)),
+            const SizedBox(height: 10),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Dato('Invertido', euros(p.coste))),
+              Expanded(child: Dato('Vale ahora', euros(p.valorActual))),
+              Expanded(
+                  child: Dato('Resultado',
+                      '${signo(p.resultadoEur)}${euros(p.resultadoEur)}\n${signo(p.resultadoPct)}${pct(p.resultadoPct)}',
+                      color: colorDe(p.resultadoEur))),
+            ]),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: Dato('Entrada', fmtPrecio(p.entrada, mon))),
@@ -523,6 +542,105 @@ class _FilaAviso extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(56, 0, 16, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [Text(a.texto, style: const TextStyle(fontSize: 13))],
+    );
+  }
+}
+
+/// Lo invertido en ese momento, en una frase: en cuántos valores, lo que vale y el
+/// resultado de lo abierto.
+String fraseDeLoInvertido(Cartera c) {
+  final n = c.posiciones.length;
+  if (n == 0) return 'Ahora mismo no hay nada invertido.';
+  final res = c.resultadoAbierto;
+  final pctAbierto = c.invertido > 0 ? res / c.invertido * 100 : 0.0;
+  return 'En ${n == 1 ? '1 valor' : '$n valores'}. Vendiéndolos ahora: ${signo(res)}${euros(res)} '
+      '(${signo(pctAbierto)}${pct(pctAbierto)}), comisiones incluidas.';
+}
+
+/// Cuándo se apuntó una entrada: «hoy a las 10:32», «ayer a las 16:05» o el día.
+String cuandoEntro(Posicion p, DateTime ahora) {
+  final r = p.registrada;
+  if (r == null) return 'el ${fmtFecha(p.fechaEntrada)}';
+  final hora = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+  final dias = DateTime(ahora.year, ahora.month, ahora.day)
+      .difference(DateTime(r.year, r.month, r.day))
+      .inDays;
+  if (dias == 0) return 'hoy a las $hora';
+  if (dias == 1) return 'ayer a las $hora';
+  return 'el ${fmtFecha(r)} a las $hora';
+}
+
+/// Lo primero de la pestaña Hoy cuando el simulador acaba de comprar: en qué ha entrado,
+/// cuánto ha invertido en cada valor y cómo va.
+class EntradasRecientes extends StatelessWidget {
+  final Cartera cartera;
+  final Almacen almacen;
+  const EntradasRecientes({super.key, required this.cartera, required this.almacen});
+
+  @override
+  Widget build(BuildContext context) {
+    final ahora = DateTime.now();
+    final nuevas = [
+      for (final p in cartera.posiciones)
+        if (p.recienteEn(ahora)) p
+    ];
+    if (nuevas.isEmpty) return const SizedBox.shrink();
+    return Card(
+      color: const Color(0xFF16302A),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12), side: BorderSide(color: verde.withOpacity(0.5))),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.login, color: verde, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                  nuevas.length == 1
+                      ? 'He entrado en ${nuevas.single.empresa}'
+                      : 'He entrado en ${nuevas.length} valores',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          for (final p in nuevas)
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => abrirDetalle(context, almacen, p.simbolo, cartera: cartera, posicion: p),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (nuevas.length > 1)
+                    Text(p.empresa, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                      '${cuandoEntro(p, ahora)} · ${p.acciones} acciones a '
+                      '${fmtPrecio(p.entrada, monedaDe(p.simbolo))}',
+                      style: const TextStyle(color: gris, fontSize: 12)),
+                  const SizedBox(height: 2),
+                  Text.rich(TextSpan(style: const TextStyle(fontSize: 13), children: [
+                    TextSpan(text: 'Invertido ${euros(p.coste)} · resultado ahora '),
+                    TextSpan(
+                        text: '${signo(p.resultadoEur)}${euros(p.resultadoEur)} '
+                            '(${signo(p.resultadoPct)}${pct(p.resultadoPct)})',
+                        style: TextStyle(
+                            color: colorDe(p.resultadoEur), fontWeight: FontWeight.w600)),
+                  ])),
+                ]),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+                'Con ${nuevas.length == 1 ? 'esta entrada' : 'estas entradas'} hay '
+                '${euros(cartera.invertido)} invertidos en '
+                '${cartera.posiciones.length == 1 ? '1 valor' : '${cartera.posiciones.length} valores'} '
+                'y ${euros(cartera.caja)} libres. Una compra empieza unos euros en negativo: son '
+                'las comisiones de comprar y de vender, ya descontadas.',
+                style: const TextStyle(color: gris, fontSize: 12)),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -139,6 +139,10 @@ class Posicion {
   /// Cada vez que se ha subido el stop (el inicial está en [stopInicial]; el de ahora, en [stop]).
   final List<CambioStop> cambiosStop;
 
+  /// Cuándo apuntó la app la compra (día y hora del análisis en que entró); null en las
+  /// compradas con versiones anteriores a la 0.7.8.
+  DateTime? registrada;
+
   Posicion({
     required this.simbolo,
     required this.empresa,
@@ -165,9 +169,17 @@ class Posicion {
     this.minimoEntrada,
     this.maxSesiones,
     List<CambioStop>? cambiosStop,
+    this.registrada,
   }) : cambiosStop = cambiosStop ?? <CambioStop>[];
 
   bool get enDolares => moneda == 'USD';
+
+  /// ¿Es una entrada reciente? (apuntada hace menos de un día; las de versiones
+  /// anteriores, mientras no haya cerrado su primera sesión)
+  bool recienteEn(DateTime ahora) {
+    final r = registrada;
+    return r != null ? ahora.difference(r).inHours < 24 : sesiones == 0;
+  }
   double get _comisionVenta => Riesgo.comision + (enDolares ? Riesgo.comisionCambio : 0);
 
   /// ¿Se ha subido el stop desde que se compró?
@@ -212,6 +224,7 @@ class Posicion {
         'minimoEntrada': minimoEntrada,
         if (maxSesiones != null) 'maxSesiones': maxSesiones,
         if (cambiosStop.isNotEmpty) 'cambiosStop': [for (final x in cambiosStop) x.toJson()],
+        if (registrada != null) 'registrada': registrada!.millisecondsSinceEpoch,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) {
@@ -250,6 +263,7 @@ class Posicion {
         minimoEntrada: j['minimoEntrada'] == null ? null : _d(j['minimoEntrada']),
         maxSesiones: (j['maxSesiones'] as num?)?.toInt(),
         cambiosStop: _cambios(j['cambiosStop']),
+        registrada: _fn(j['registrada']),
       );
 }
 
@@ -504,6 +518,12 @@ class Cartera {
   double get valorPosiciones =>
       posiciones.fold(0.0, (a, p) => a + p.valorActual);
   double get valorTotal => caja + valorPosiciones;
+
+  /// Lo que se pagó por las operaciones abiertas (comisiones incluidas).
+  double get invertido => posiciones.fold(0.0, (a, p) => a + p.coste);
+
+  /// Lo que se ganaría o perdería vendiendo ahora todo lo abierto (con comisiones).
+  double get resultadoAbierto => posiciones.fold(0.0, (a, p) => a + p.resultadoEur);
   double get rentabilidadTotalPct => (valorTotal / capitalInicial - 1) * 100;
 
   /// Rentabilidad desde el último día del mes anterior

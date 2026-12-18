@@ -170,6 +170,28 @@ void main() {
     });
   });
 
+  test('al vender dice lo que había invertido y lo que queda en los demás valores', () async {
+    // El martes Santander baja hasta 9,60 (stop en 9,70); Repsol no se mueve
+    poner('SAN.MC', 10.0, [vela(martes, 9.95, 9.98, 9.60, 9.65)]);
+    poner('REP.MC', 10.0, [vela(martes, 10.0, 10.04, 9.96, 10.0)]);
+    final c = cartera()
+      ..posiciones.add(posicion())
+      ..posiciones.add(posicion(simbolo: 'REP.MC', empresa: 'Repsol'));
+    final avisos = await motor.probarOrdenes(c, madrid(15, 18, 30));
+    expect(c.posiciones.single.simbolo, 'REP.MC');
+    final venta = avisos.singleWhere((a) => a.tipo == 'stop');
+    expect(venta.titulo, 'Vendido con pérdida: Banco Santander');
+    expect(venta.texto, contains('sobre 2.002,00 € invertidos.'));
+    expect(
+        venta.texto,
+        contains('Tras esta venta quedan 2.002,00 € invertidos en 1 valor y hay '
+            '${euros(c.caja)} libres.'));
+    expect(
+        resumenDeCartera(c),
+        'Tu cartera: 2.002,00 € invertidos en 1 valor y ${euros(c.caja)} libres. '
+        'Resultado de lo abierto: -4,00 €. Repsol -4,00 € (-0,20 %).');
+  });
+
   test('si no cierra por encima de la compra, el stop se queda en el inicial', () async {
     poner('SAN.MC', 10.0, [vela(martes, 10.02, 10.08, 9.90, 9.95)]);
     final c = cartera()..posiciones.add(posicion());
@@ -257,6 +279,10 @@ void main() {
     expect(o.leccion, contains('stop que había ido subiendo'));
     expect(avisos.single.tipo, 'venta');
     expect(avisos.single.texto, contains('Motivo: stop subido.'));
+    // Dice lo que había invertido en el valor y lo que queda invertido tras la venta
+    expect(avisos.single.texto, contains('sobre ${euros(o.coste)} invertidos.'));
+    expect(avisos.single.texto,
+        contains('Tras esta venta no queda nada invertido y hay ${euros(c.caja)} libres.'));
     expect(avisos.single.texto,
         contains('Stop inicial 9,700 €; al vender estaba subido a 10,150 €'));
     expect(subidasDeStop(o), '15/12 a 9,790 € · 16/12 a 10,000 € · 17/12 a 10,150 €');
