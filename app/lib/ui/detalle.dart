@@ -11,6 +11,7 @@ import '../datos/serie.dart';
 import '../datos/valores.dart';
 import '../simulador/modelos.dart';
 import 'comun.dart';
+import 'escenarios.dart';
 import 'grafico.dart';
 import 'operacion.dart';
 import 'podcasts.dart';
@@ -105,6 +106,15 @@ class PantallaDetalle extends StatelessWidget {
     final plan = atr == null
         ? null
         : planOrden(ult.cierre, atr, cartera?.retroceso ?? retrocesoInicial, usd: esEeuu(simbolo));
+    // El repaso de escenarios: el que se guardó con la orden de compra, si la hay; y a
+    // qué distancia queda el stop (el de la operación, el de la orden o el de siempre)
+    Orden? orden;
+    for (final o in cartera?.ordenes ?? const <Orden>[]) {
+      if (o.simbolo == simbolo) orden = o;
+    }
+    final double stopPct = abierta != null && abierta.entrada > 0
+        ? (abierta.entrada - abierta.stopInicial) / abierta.entrada * 100
+        : (orden?.planPrevisto.riesgoPct ?? plan?.riesgoPct ?? 5.0);
 
     return Scaffold(
       appBar: AppBar(title: Text(empresa)),
@@ -148,6 +158,14 @@ class PantallaDetalle extends StatelessWidget {
           DatosDeOperacion(cerradaOp),
           if (trazo == null)
             const Vacio('Es anterior a los precios que guardo: no puedo dibujarla en el gráfico.'),
+        ],
+        if (cerradaOp == null) ...[
+          const Seccion('Y si pasa algo: repaso de escenarios'),
+          RepasoEnFicha(
+              almacen: almacen,
+              simbolo: simbolo,
+              stopPct: stopPct,
+              guardado: abierta == null ? (orden?.escenarios ?? const []) : const []),
         ],
         const Seccion('Indicadores'),
         Card(

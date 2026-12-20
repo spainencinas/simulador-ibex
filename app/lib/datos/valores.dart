@@ -179,6 +179,11 @@ const Map<String, String> nasdaq = {
 const String simboloIndiceEeuu = '^NDX';
 const String simboloCambio = 'EURUSD=X'; // dólares por euro
 
+/// Para el repaso de escenarios: el petróleo Brent y el tipo del bono de Estados Unidos
+/// a 10 años (en %).
+const String simboloPetroleo = 'BZ=F';
+const String simboloTipos = '^TNX';
+
 enum Mercado { espana, eeuu }
 
 Mercado mercadoDeSimbolo(String s) =>
@@ -217,6 +222,8 @@ String nombreDe(String simbolo) => switch (simbolo) {
       simboloIndice => 'IBEX 35',
       simboloIndiceEeuu => 'Nasdaq 100',
       simboloCambio => 'Euro/dólar',
+      simboloPetroleo => 'Petróleo Brent',
+      simboloTipos => 'Bono de EE. UU. a 10 años',
       _ => valoresOperables[simbolo] ?? simbolo,
     };
 

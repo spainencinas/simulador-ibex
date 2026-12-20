@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simulador_ibex/analisis/escenarios.dart';
 import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
@@ -96,6 +97,50 @@ void main() {
       condiciones: const {},
       motivos: const ['+ Tendencia de fondo alcista', '+ MACD positivo y creciendo'],
       creada: DateTime(2026, 12, 18, 18, 5),
+      escenarios: const [
+        ResultadoEscenario(
+            clave: 'guerra',
+            titulo: 'Guerra o ataque',
+            comoSeMide: 'del último cierre antes del suceso a 20 sesiones después',
+            casos: 6,
+            mediaPct: -1.5,
+            indicePct: -1.4,
+            subio: 3,
+            peorPct: -12.9,
+            tocoStop: 5),
+        ResultadoEscenario(
+            clave: 'gobierno',
+            titulo: 'Cambio de gobierno en España',
+            comoSeMide: 'del último cierre antes del suceso a 20 sesiones después',
+            casos: 3,
+            mediaPct: 2.5,
+            indicePct: 1.7,
+            subio: 2,
+            peorPct: -0.6,
+            tocoStop: 2,
+            enMarcha: true,
+            cual: 'elecciones de 2026'),
+        ResultadoEscenario(
+            clave: 'petroleo',
+            titulo: 'Subida fuerte del petróleo',
+            comoSeMide: 'tramos de 20 sesiones en los que el Brent sube un 15 % o más',
+            casos: 45,
+            mediaPct: 5.5,
+            indicePct: 2.8,
+            subio: 27,
+            peorPct: -13.3,
+            tocoStop: 21),
+        ResultadoEscenario(
+            clave: 'bolsa',
+            titulo: 'Caída fuerte de la bolsa',
+            comoSeMide: 'tramos de 20 sesiones en los que el IBEX 35 cae un 10 % o más',
+            casos: 35,
+            mediaPct: -15.3,
+            indicePct: -11.9,
+            subio: 1,
+            peorPct: -31.2,
+            tocoStop: 34),
+      ],
     ));
     c.vigiladas.add('SAN.MC');
     // Lo comprado de verdad: una que va bien y otra que ya toca vender
@@ -134,7 +179,7 @@ void main() {
     c.avisar('compra', 'He entrado en Repsol',
         '${textoDeEntrada(c, nueva)} El precio ha bajado al de mi orden, el previsto la víspera. '
             'Stop loss en 13,440 € y objetivo de venta en 16,240 €, los fijados la víspera.');
-    tester.view.physicalSize = const Size(1080, 11400); // 360 puntos de ancho
+    tester.view.physicalSize = const Size(1080, 12000); // 360 puntos de ancho
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(app(

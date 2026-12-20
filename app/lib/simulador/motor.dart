@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import '../analisis/dividendos.dart';
 import '../analisis/escaneo.dart';
 import '../analisis/escapadas.dart';
+import '../analisis/escenarios.dart';
 import '../analisis/estrategia.dart';
 import '../analisis/indicadores.dart';
 import '../analisis/noticias.dart';
@@ -90,6 +91,39 @@ class Motor {
   }
 
   void guardarCartera(Cartera c) => al.guardarJson('cartera', c.toJson());
+
+  /// Históricos completos ya leídos en este repaso de escenarios (el índice, el
+  /// petróleo y los tipos sirven para todos los valores).
+  final Map<String, Serie> _completas = {};
+
+  /// El repaso de escenarios de un valor: qué hizo otras veces que hubo una guerra, un
+  /// cambio de gobierno, una subida fuerte del petróleo, una caída fuerte de la bolsa
+  /// o una subida de tipos, y en cuántas habría saltado un stop a [stopPct] % de la
+  /// compra. Vacío si falta el histórico del valor o el de su índice.
+  List<ResultadoEscenario> repasoDe(String simbolo, double stopPct, {DateTime? ahora}) {
+    try {
+      Serie? completa(String s) {
+        final ya = _completas[s];
+        if (ya != null) return ya;
+        final leida = al.leerSerieCompleta(s);
+        if (leida != null) _completas[s] = leida;
+        return leida;
+      }
+
+      final valor = al.leerSerieCompleta(simbolo);
+      final indice = completa(indiceDe(mercadoDeSimbolo(simbolo)));
+      if (valor == null || indice == null || valor.velas.length < 60) return const [];
+      return repasarEscenarios(
+          valor: valor,
+          indice: indice,
+          petroleo: completa(simboloPetroleo),
+          tipos: completa(simboloTipos),
+          stopPct: stopPct,
+          ahora: ahora);
+    } catch (_) {
+      return const []; // el repaso es un añadido: si falla, la orden se pone igual
+    }
+  }
 
   static String _claveDescarga(Mercado m) =>
       m == Mercado.espana ? 'descargaTotal' : 'descargaTotalEeuu';
@@ -228,6 +262,9 @@ class Motor {
         simboloIndice,
         simboloIndiceEeuu,
         simboloCambio,
+        // Para el repaso de escenarios de las compras
+        simboloPetroleo,
+        simboloTipos,
         ...c.ordenes.map((o) => o.simbolo),
         ...c.posiciones.map((p) => p.simbolo),
         ...c.reales.map((p) => p.simbolo),
@@ -252,6 +289,7 @@ class Motor {
       progreso?.call('Analizando...');
       c = cargarCartera(); // por si algo ha cambiado durante la descarga
       _cerradas.clear();
+      _completas.clear();
       final pesosAntes = Map<String, double>.of(c.pesos);
       final umbralAntes = c.umbral;
       final retrocesoAntes = c.retroceso;
@@ -368,6 +406,7 @@ class Motor {
       guardarCartera(c);
       return nuevos;
     } finally {
+      _completas.clear();
       al.soltarBloqueo();
     }
   }
@@ -2668,6 +2707,9 @@ class Motor {
       );
       c.ordenes.add(o);
       final plan = o.planPrevisto;
+      // Repaso de escenarios: qué hizo este valor otras veces que pasó algo gordo
+      o.escenarios = repasoDe(o.simbolo, plan.riesgoPct, ahora: ahora);
+      final repaso = resumenDeEscenarios(o.escenarios);
       final moneda = monedaDe(o.simbolo);
       final cambio = usd ? (c.cambioUsd > 0 ? c.cambioUsd : 1.0) : 1.0;
       final acciones = (c.importePorOperacion * cambio / plan.entrada).floor();
@@ -2699,7 +2741,8 @@ class Motor {
               'Stop loss ${fmtPrecio(plan.stop, moneda)} (−${pct(plan.riesgoPct)}). '
               'Objetivo ${fmtPrecio(plan.objetivo, moneda)} (+${pct(plan.beneficioPct)}). '
               'Puntuación ${o.puntuacion.toStringAsFixed(1)}.$textoDiv\n'
-              '${o.motivos.join('\n')}');
+              '${o.motivos.join('\n')}'
+              '${repaso.isEmpty ? '' : '\nRepaso de escenarios (qué hizo otras veces en 20 sesiones). $repaso'}');
     }
     if (elegidos.isEmpty && huecos > 0) {
       final mejor = analisis.first;

@@ -1,6 +1,7 @@
 /// Datos del simulador: órdenes, posiciones, operaciones cerradas y cartera.
 library;
 
+import '../analisis/escenarios.dart';
 import '../analisis/estrategia.dart';
 
 DateTime _f(dynamic ms) => DateTime.fromMillisecondsSinceEpoch((ms as num).toInt());
@@ -46,6 +47,9 @@ class Orden {
   /// De dónde sale la orden: '' = análisis técnico, 'noticia' = foco de noticias.
   final String origen;
 
+  /// El repaso de escenarios que se hizo al poner la orden (vacío si no se pudo).
+  List<ResultadoEscenario> escenarios;
+
   Orden({
     required this.simbolo,
     required this.empresa,
@@ -63,6 +67,7 @@ class Orden {
     this.origen = '',
     this.creada,
     this.minimoVisto,
+    this.escenarios = const [],
   });
 
   Plan get planPrevisto => Plan(entrada, stop, objetivo);
@@ -87,6 +92,7 @@ class Orden {
         if (origen.isNotEmpty) 'origen': origen,
         if (creada != null) 'creada': creada!.millisecondsSinceEpoch,
         if (minimoVisto != null) 'minimoVisto': minimoVisto,
+        if (escenarios.isNotEmpty) 'escenarios': [for (final e in escenarios) e.toJson()],
       };
 
   static Orden fromJson(Map<String, dynamic> j) {
@@ -112,6 +118,10 @@ class Orden {
       origen: j['origen'] as String? ?? '',
       creada: _fn(j['creada']),
       minimoVisto: (j['minimoVisto'] as num?)?.toDouble(),
+      escenarios: [
+        for (final e in (j['escenarios'] as List?) ?? const [])
+          ResultadoEscenario.fromJson(Map<String, dynamic>.from(e as Map))
+      ],
     );
   }
 }

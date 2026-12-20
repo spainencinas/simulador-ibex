@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../datos/almacen.dart';
 import '../datos/horario.dart';
 import '../datos/valores.dart';
+import '../analisis/escenarios.dart' show resumenDeEscenarios;
 import '../simulador/modelos.dart';
 import '../simulador/motor.dart' show Motor;
 import 'comun.dart';
 import 'detalle.dart';
+import 'escenarios.dart';
 import 'foco.dart';
 import 'reales.dart';
 
@@ -432,6 +434,24 @@ class _TarjetaOrden extends StatelessWidget {
             const SizedBox(height: 8),
             for (final m in o.motivos)
               Text(m, style: const TextStyle(fontSize: 12, color: gris)),
+            if (o.escenarios.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('Repaso de escenarios. ${resumenDeEscenarios(o.escenarios)}',
+                  style: const TextStyle(fontSize: 12, color: gris)),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                    onPressed: () => mostrarEscenarios(context,
+                        empresa: o.empresa,
+                        simbolo: o.simbolo,
+                        lista: o.escenarios,
+                        stopPct: plan.riesgoPct),
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: const Text('Ver el repaso entero')),
+              ),
+            ],
             if (motor != null) ...[
               const SizedBox(height: 6),
               BotonesDeOrden(
