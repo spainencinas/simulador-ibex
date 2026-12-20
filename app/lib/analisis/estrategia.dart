@@ -61,6 +61,8 @@ class Riesgo {
 ///    sube el precio; con 2 o 3, despacio al principio y más deprisa al acercarse a 1R);
 ///  - al ganar 1R queda a [distancia] × R del cierre (con 1, en el precio de compra);
 ///  - desde ahí sube [ritmo] por cada 1 que sube el mejor cierre (1 = a la par);
+///  - con [ritmo2], a partir de que gana [desde2] × R sube a ese otro ritmo (para
+///    subirlo más deprisa cuando la operación ya ha subido mucho);
 ///  - con [paso] > 0 se mueve en escalones de [paso] × R (se queda en el escalón de abajo).
 /// Devuelve el nivel sin redondear; quien lo usa se queda con el más alto que haya tenido.
 double nivelDeStop({
@@ -72,13 +74,17 @@ double nivelDeStop({
   double distancia = 1.0,
   double ritmo = 1.0,
   double paso = 0.0,
+  double desde2 = 2.0,
+  double? ritmo2,
 }) {
   final riesgo = entrada - stopInicial;
   if (riesgo <= 0) return stopInicial;
   final g = (mejorCierre - entrada) / riesgo;
   double nivel;
   if (g >= 1 - 1e-9) {
-    nivel = entrada + (1 - distancia + ritmo * (g - 1)) * riesgo;
+    final tramo1 = ritmo2 == null || g <= desde2 ? g : desde2;
+    final tramo2 = ritmo2 == null || g <= desde2 ? 0.0 : g - desde2;
+    nivel = entrada + (1 - distancia + ritmo * (tramo1 - 1) + (ritmo2 ?? 0) * tramo2) * riesgo;
   } else if (g <= 0 || potencia <= 0) {
     return stopInicial;
   } else {

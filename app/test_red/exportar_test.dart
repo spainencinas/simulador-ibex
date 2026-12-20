@@ -18,7 +18,13 @@ void main() {
   test('exportar históricos', () async {
     final dir = Directory(Platform.environment['SALIDA'] ?? '${Directory.systemTemp.path}/datos');
     dir.createSync(recursive: true);
-    final extra = ['^IBEX', '^NDX', 'EURUSD=X', '^GSPC', '^VIX', '^STOXX50E'];
+    final extra = [
+      '^IBEX', '^NDX', 'EURUSD=X', '^GSPC', '^VIX', '^STOXX50E',
+      // Para el repaso de escenarios: petróleo, tipos de interés, oro, gas, dólar
+      'BZ=F', 'CL=F', '^TNX', '^IRX', 'GC=F', 'NG=F', 'TTF=F', 'DX-Y.NYB',
+      // Criptomonedas (por si se añaden)
+      'BTC-USD', 'BTC-EUR', 'ETH-USD',
+    ];
     final grupos = <String, String>{
       for (final s in ibex35.keys) s: 'ibex35',
       for (final s in mercadoContinuo.keys) s: 'continuo',

@@ -872,6 +872,17 @@ const variantesDeStop = <Map<String, dynamic>>[
   {'nombre': 'pegado', 'seguir': 'curva', 'potencia': 1.0},
 ];
 
+/// Entornos de la bolsa por los que [medirSalidas] separa el resultado de las señales
+/// (con la forma de salir de ahora): según el índice esté por encima o por debajo de
+/// su media de 200 sesiones, y según esté más alto o más bajo que hace 20 sesiones.
+const entornosDeBolsa = <String>[
+  'sobre_media_200',
+  'bajo_media_200',
+  'subiendo_un_mes',
+  'cayendo_un_mes',
+  'bajo_media_200_y_cayendo',
+];
+
 /// Cómo acaba una operación con una forma de salir (para [medirSalidas]).
 class _Salida {
   final double r; // resultado neto en %
@@ -921,6 +932,21 @@ class _CuentaSalida {
 ///   'objetivoR' a cuántos R se pone el objetivo (por defecto, el de siempre)
 ///   'sesiones'  plazo máximo
 ///   'estrechar' true = la distancia se acorta según gana (1R → 0,75R → 0,5R)
+///   'ritmo2'    y 'desde2': desde que gana 'desde2' R el stop sube a 'ritmo2' ('curva')
+///   'fuerte'    cómo se decide, al cierre de cada sesión, si el valor «sigue fuerte»:
+///               'siempre'; 'ritmo' (cierra sobre su media de 14 y esa media sube);
+///               'maximos' (ha marcado su mejor cierre en las 5 últimas sesiones);
+///               'senal' (hoy volvería a tener señal de compra) o 'puntos' (su
+///               puntuación es al menos 'puntosMin')
+///   'movil'     true = mientras sigue fuerte el objetivo sube con el valor: queda al
+///               menos a 'margenR' R por encima del cierre
+///   'prorroga'  true = al acabar el plazo no se vende mientras sigue fuerte (como
+///               mucho hasta 'sesionesTope' sesiones)
+///   'flojoDistancia' si deja de estar fuerte ganando al menos 'flojoDesde' R, el stop
+///               sube hasta quedar a esa distancia (en R) del cierre
+///
+/// Con 'detalle' = true en los argumentos devuelve además cada señal ('senales'), para
+/// estudiarlas fuera.
 ///
 /// De cada variante devuelve, además del resultado medio y los aciertos: la pérdida
 /// media de las que pierden y la ganancia media de las que ganan, el resultado frente
@@ -959,8 +985,19 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
   final cierreIndice = <int, double>{
     for (final x in indice.velas) x.fecha.millisecondsSinceEpoch: x.cierre
   };
+  // ¿El índice está por debajo de donde estaba hace 20 sesiones (un mes)?
+  final cayendoEn = <int, bool>{
+    for (var g = 20; g < indice.velas.length; g++)
+      indice.velas[g].fecha.millisecondsSinceEpoch:
+          indice.velas[g].cierre < indice.velas[g - 20].cierre
+  };
 
+  final conDetalle = args['detalle'] == true;
+  final detalle = <Map<String, dynamic>>[];
+  int dia(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
   final cuentas = [for (final _ in variantes) _CuentaSalida()];
+  // La forma de salir de ahora (la primera), según cómo estaba la bolsa al dar la señal
+  final porEntorno = [for (final _ in entornosDeBolsa) _CuentaSalida()];
   var senales = 0;
 
   for (final s in valoresDe(mercado).keys) {
@@ -968,6 +1005,14 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
     if (serie == null || serie.velas.length < 260) continue;
     final ind = Indicadores.de(serie);
     final v = serie.velas;
+    // Puntuación del valor al cierre de cada sesión (solo se calcula si hace falta)
+    final puntosDe = <int, double?>{};
+    double? puntosEn(int x) => puntosDe.putIfAbsent(x, () {
+          final cond = condicionesEn(serie, ind, x,
+              mercadoBajista: bajistaEn[v[x].fecha.millisecondsSinceEpoch] ?? false,
+              liquidezMin: liquidezMinimaPara(importe));
+          return cond == null ? null : puntuar(cond, pesos);
+        });
 
     _Salida? seguir(int k, int i, double entrada, double stopInicial, double objetivoBase) {
       final va = variantes[k];
@@ -986,14 +1031,45 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
       final holgura = (va['holgura'] as num?)?.toDouble() ?? 0.25;
       final conObjetivo = va['objetivo'] != false;
       final objetivoR = (va['objetivoR'] as num?)?.toDouble();
-      final objetivo =
+      var objetivo =
           objetivoR == null ? objetivoBase : entrada + objetivoR * (entrada - stopInicial);
       final plazo = (va['sesiones'] as num?)?.toInt() ?? Riesgo.sesionesMaximas;
       final estrechar = va['estrechar'] == true;
+      final desde2 = (va['desde2'] as num?)?.toDouble() ?? 2.0;
+      final ritmo2 = (va['ritmo2'] as num?)?.toDouble();
+      final fuerte = va['fuerte'] as String?;
+      final movil = va['movil'] == true;
+      final margenR = (va['margenR'] as num?)?.toDouble() ?? 2.0;
+      final puntosMin = (va['puntosMin'] as num?)?.toDouble() ?? umbral;
+      final prorroga = va['prorroga'] == true;
+      final tope = (va['sesionesTope'] as num?)?.toInt() ?? 120;
+      final flojo = (va['flojoDistancia'] as num?)?.toDouble();
+      final flojoDesde = (va['flojoDesde'] as num?)?.toDouble() ?? 1.0;
       final riesgo = entrada - stopInicial;
+      // ¿Sigue fuerte al cierre de la sesión x? (solo con lo que se sabe ese día);
+      // [xDelMejor] = la sesión de su mejor cierre desde la compra
+      bool sigueFuerte(int x, int xDelMejor) {
+        switch (fuerte) {
+          case 'siempre':
+            return true;
+          case 'ritmo':
+            final m = ind.mm14[x], antes = ind.mm14[x - 5];
+            return m != null && antes != null && v[x].cierre > m && m > antes;
+          case 'maximos':
+            return x - xDelMejor < 5;
+          case 'senal':
+            return (puntosEn(x) ?? -99.0) >= umbral;
+          case 'puntos':
+            return (puntosEn(x) ?? -99.0) >= puntosMin;
+          default:
+            return false;
+        }
+      }
+
       var stop = stopInicial;
       var sesiones = 0;
       var mejorCierre = entrada;
+      var xMejor = i;
       var ganando = 0, seguidas = 0;
       var minimoDesde = entrada;
       for (var x = i; x < v.length; x++) {
@@ -1011,64 +1087,87 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
         } else if (!nueva && conObjetivo && v[x].maximo >= objetivo) {
           salida = objetivo;
           tipo = 1;
-        } else if (sesiones >= plazo) {
-          salida = v[x].cierre;
-          tipo = 2;
         } else {
-          // Al cierre de la sesión se revisa el stop: nunca baja
           final cierre = v[x].cierre;
-          if (cierre > mejorCierre) mejorCierre = cierre;
-          if (cierre > entrada) {
-            ganando++;
-            seguidas++;
+          // ¿Sigue fuerte al cierre de hoy?
+          final fuerteHoy =
+              fuerte != null && sigueFuerte(x, cierre > mejorCierre ? x : xMejor);
+          if (sesiones >= plazo && !(prorroga && fuerteHoy && sesiones < tope)) {
+            salida = cierre;
+            tipo = 2;
           } else {
-            seguidas = 0;
-          }
-          if (v[x].minimo < minimoDesde) minimoDesde = v[x].minimo;
-          var d = distancia;
-          if (estrechar) {
-            final gana = (mejorCierre - entrada) / riesgo;
-            d = gana >= 1.5 ? 0.5 : (gana >= 1.0 ? 0.75 : 1.0);
-          }
-          double nuevo = stop;
-          if (modo == 'cierre') {
-            if (mejorCierre - entrada >= desdeR * riesgo) nuevo = mejorCierre - d * riesgo;
-          } else if (modo == 'curva') {
-            nuevo = nivelDeStop(
-                entrada: entrada,
-                stopInicial: stopInicial,
-                mejorCierre: mejorCierre,
-                potencia: potencia,
-                factor: factor,
-                distancia: d,
-                ritmo: ritmo,
-                paso: paso);
-          } else if (modo == 'maximo') {
-            nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
-          } else if (modo == 'escalones') {
-            // Cada medio riesgo ganado al cierre, el stop sube otro medio
-            final escalones = ((mejorCierre - entrada) / (0.5 * riesgo)).floor();
-            if (escalones >= 2) nuevo = entrada + (escalones - 2) * 0.5 * riesgo;
-          } else if (cierre >= entrada + riesgo && stop < entrada) {
-            nuevo = entrada;
-          }
-          // Lleva varias sesiones en ganancia: el stop sube a un nivel fijo o al mínimo
-          // que ha marcado desde la compra (sin acercarlo demasiado al cierre)
-          if (dias > 0 && cierre > entrada && (diasSeguidos ? seguidas : ganando) >= dias) {
-            final nivel = math.min(alMinimo ? minimoDesde : entrada + nivelDias * riesgo,
-                cierre - holgura * riesgo);
-            if (nivel > nuevo) nuevo = nivel;
-          }
-          // Estando en ganancia, el stop sube al mínimo de las últimas sesiones
-          if (minimoDe > 0 && cierre > entrada) {
-            var minimo = v[x].minimo;
-            for (var y = math.max(i, x - minimoDe + 1); y < x; y++) {
-              if (v[y].minimo < minimo) minimo = v[y].minimo;
+            // Mientras sigue fuerte, el objetivo se aleja con el precio
+            if (movil && fuerteHoy) {
+              final nuevoObjetivo = cierre + margenR * riesgo;
+              if (nuevoObjetivo > objetivo) objetivo = nuevoObjetivo;
             }
-            final nivel = math.min(minimo, cierre - holgura * riesgo);
-            if (nivel > nuevo) nuevo = nivel;
+            // Al cierre de la sesión se revisa el stop: nunca baja
+            if (cierre > mejorCierre) {
+              mejorCierre = cierre;
+              xMejor = x;
+            }
+            if (cierre > entrada) {
+              ganando++;
+              seguidas++;
+            } else {
+              seguidas = 0;
+            }
+            if (v[x].minimo < minimoDesde) minimoDesde = v[x].minimo;
+            var d = distancia;
+            if (estrechar) {
+              final gana = (mejorCierre - entrada) / riesgo;
+              d = gana >= 1.5 ? 0.5 : (gana >= 1.0 ? 0.75 : 1.0);
+            }
+            double nuevo = stop;
+            if (modo == 'cierre') {
+              if (mejorCierre - entrada >= desdeR * riesgo) nuevo = mejorCierre - d * riesgo;
+            } else if (modo == 'curva') {
+              nuevo = nivelDeStop(
+                  entrada: entrada,
+                  stopInicial: stopInicial,
+                  mejorCierre: mejorCierre,
+                  potencia: potencia,
+                  factor: factor,
+                  distancia: d,
+                  ritmo: ritmo,
+                  paso: paso,
+                  desde2: desde2,
+                  ritmo2: ritmo2);
+            } else if (modo == 'maximo') {
+              nuevo = (nueva ? cierre : v[x].maximo) - d * riesgo;
+            } else if (modo == 'escalones') {
+              // Cada medio riesgo ganado al cierre, el stop sube otro medio
+              final escalones = ((mejorCierre - entrada) / (0.5 * riesgo)).floor();
+              if (escalones >= 2) nuevo = entrada + (escalones - 2) * 0.5 * riesgo;
+            } else if (cierre >= entrada + riesgo && stop < entrada) {
+              nuevo = entrada;
+            }
+            // Lleva varias sesiones en ganancia: el stop sube a un nivel fijo o al mínimo
+            // que ha marcado desde la compra (sin acercarlo demasiado al cierre)
+            if (dias > 0 && cierre > entrada && (diasSeguidos ? seguidas : ganando) >= dias) {
+              final nivel = math.min(alMinimo ? minimoDesde : entrada + nivelDias * riesgo,
+                  cierre - holgura * riesgo);
+              if (nivel > nuevo) nuevo = nivel;
+            }
+            // Estando en ganancia, el stop sube al mínimo de las últimas sesiones
+            if (minimoDe > 0 && cierre > entrada) {
+              var minimo = v[x].minimo;
+              for (var y = math.max(i, x - minimoDe + 1); y < x; y++) {
+                if (v[y].minimo < minimo) minimo = v[y].minimo;
+              }
+              final nivel = math.min(minimo, cierre - holgura * riesgo);
+              if (nivel > nuevo) nuevo = nivel;
+            }
+            // Ya no se le ve fuerza y la operación gana: el stop se acerca al cierre
+            if (flojo != null &&
+                fuerte != null &&
+                !fuerteHoy &&
+                cierre >= entrada + flojoDesde * riesgo) {
+              final nivel = cierre - flojo * riesgo;
+              if (nivel > nuevo) nuevo = nivel;
+            }
+            if (nuevo > stop) stop = nuevo;
           }
-          if (nuevo > stop) stop = nuevo;
         }
         if (salida != null) {
           if (Aprendizaje.resultadoSospechoso(entrada, salida)) return null;
@@ -1165,11 +1264,65 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
           cu.dif2 += dif * dif;
           cu.nDif += 1;
         }
+        if (k == 0 && conDetalle) {
+          detalle.add({
+            's': s,
+            'senal': dia(v[i].fecha),
+            'compra': dia(hoy.fecha),
+            'forma': porLimite ? 'L' : 'M',
+            'entrada': entrada,
+            'stop': stop,
+            'objetivo': objetivo,
+            'atr': atr,
+            'puntos': puntuar(c, pesos),
+            'r': r,
+            'sesiones': sal.sesiones,
+            'tipo': sal.tipo,
+          });
+        }
+        if (k == 0) {
+          // Lo mismo, apuntado según el entorno de la bolsa el día de la señal
+          final cayendo = cayendoEn[v[i].fecha.millisecondsSinceEpoch] ?? false;
+          for (final e in [bajista ? 1 : 0, cayendo ? 3 : 2, bajista && cayendo ? 4 : -1]) {
+            if (e < 0) continue;
+            final ce = porEntorno[e];
+            ce.n += 1;
+            ce.suma += r;
+            ce.cuadrados += r * r;
+            ce.nMitad[mitad] += 1;
+            ce.sumaMitad[mitad] += r;
+            if (r > 0) {
+              ce.aciertos += 1;
+              ce.aciertosMitad[mitad] += 1;
+            }
+          }
+        }
       }
     }
   }
 
   double entre(double a, double b) => b == 0 ? 0.0 : a / b;
+
+  Map<String, dynamic> entorno(int e) {
+    final c = porEntorno[e];
+    final media = entre(c.suma, c.n);
+    final varianza = c.n < 2 ? 0.0 : math.max(0.0, c.cuadrados / c.n - media * media);
+    return {
+      'nombre': entornosDeBolsa[e],
+      'casos': c.n.toInt(),
+      'mediaPct': media,
+      'errorPct': c.n < 2 ? 0.0 : math.sqrt(varianza / c.n),
+      'aciertosPct': entre(c.aciertos, c.n) * 100,
+      'mitades': [
+        for (var m = 0; m < 2; m++)
+          {
+            'casos': c.nMitad[m].toInt(),
+            'mediaPct': entre(c.sumaMitad[m], c.nMitad[m]),
+            'aciertosPct': entre(c.aciertosMitad[m], c.nMitad[m]) * 100,
+          }
+      ],
+    };
+  }
 
   Map<String, dynamic> resumen(int k) {
     final c = cuentas[k];
@@ -1213,6 +1366,8 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
     'corte': corte.year,
     'operaciones': senales,
     'variantes': [for (var k = 0; k < variantes.length; k++) resumen(k)],
+    'entornos': [for (var e = 0; e < entornosDeBolsa.length; e++) entorno(e)],
+    if (conDetalle) 'senales': detalle,
   };
 }
 

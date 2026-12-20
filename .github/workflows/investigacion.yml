@@ -183,6 +183,8 @@ jobs:
         shell: bash
         env:
           MENSAJE: ${{ github.event.head_commit.message }}
+          # Lo que la prueba escriba en esta carpeta sale cifrado (ver el paso siguiente)
+          RESERVADO: ${{ runner.temp }}/reservado
         run: |
           # "prueba=nombre" en el mensaje del commit elige app/test_red/nombre_test.dart
           PRUEBA=$(printf '%s' "$MENSAJE" | sed -n 's/.*prueba=\([a-z0-9_]*\).*/\1/p' | head -1)
@@ -199,7 +201,21 @@ jobs:
         shell: bash
         run: |
           mkdir salida && cp investigacion.log salida/
+          # Los archivos de la carpeta reservada (llevan datos de Yahoo) solo salen
+          # cifrados con la clave pública de quien investiga
+          if [ -d "$RUNNER_TEMP/reservado" ] && [ -n "$(ls -A "$RUNNER_TEMP/reservado")" ]; then
+            tar -C "$RUNNER_TEMP" -czf reservado.tar.gz reservado
+            openssl rand -hex 32 > clave.txt
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:clave.txt -in reservado.tar.gz -out salida/reservado.tar.gz.enc
+            openssl pkeyutl -encrypt -pubin -inkey investigacion/publica.pem -pkeyopt rsa_padding_mode:oaep -in clave.txt -out salida/reservado.clave.enc
+            rm -f clave.txt reservado.tar.gz
+            if [ "$(stat -c %s salida/reservado.tar.gz.enc)" -gt 45000000 ]; then
+              split -b 45M -d salida/reservado.tar.gz.enc salida/reservado.tar.gz.enc.
+              rm salida/reservado.tar.gz.enc
+            fi
+          fi
           echo "commit=$GITHUB_SHA" > salida/estado.txt
+          ls -la salida
           cd salida && git init -q && git checkout -q -b investigacion-output && git add . \
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Investigación $GITHUB_SHA" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" investigacion-output
