@@ -21,6 +21,9 @@ class FilaEscenario extends StatelessWidget {
   final String nombreIndice;
   const FilaEscenario(this.r, this.nombreIndice, {super.key});
 
+  /// Un porcentaje con su signo y un decimal («+2,5 %»).
+  static String _p(double x) => '${x > 0 ? '+' : (x < 0 ? '−' : '')}${numero(x.abs(), 1)} %';
+
   @override
   Widget build(BuildContext context) {
     final casos = r.casos == 1 ? '1 caso' : '${r.casos} casos';
@@ -51,14 +54,14 @@ class FilaEscenario extends StatelessWidget {
             TextSpan(children: [
               TextSpan(text: '$casos${r.pocosCasos ? ' (pocos)' : ''} · '),
               TextSpan(
-                  text: '${signo(r.mediaPct)}${pct(r.mediaPct)}',
+                  text: _p(r.mediaPct),
                   style: TextStyle(color: colorDe(r.mediaPct), fontWeight: FontWeight.w600)),
-              TextSpan(text: ' de media (el $nombreIndice ${signo(r.indicePct)}${pct(r.indicePct)})'),
+              TextSpan(text: ' de media (el $nombreIndice ${_p(r.indicePct)})'),
             ]),
             style: const TextStyle(fontSize: 13),
           ),
           Text(
-              'Subió en ${r.subio} de ${r.casos} · peor ${signo(r.peorPct)}${pct(r.peorPct)} · '
+              'Subió en ${r.subio} de ${r.casos} · peor ${_p(r.peorPct)} · '
               'el stop habría saltado en ${r.tocoStop} de ${r.casos}',
               style: const TextStyle(fontSize: 12, color: gris)),
         ],

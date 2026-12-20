@@ -218,7 +218,7 @@ void main() {
             body: SingleChildScrollView(
                 child: TarjetaEscenarios(lista: lista, simbolo: 'SAN.MC', stopPct: 4.5)))));
     expect(find.text('Guerra o ataque'), findsOneWidget);
-    expect(find.text('Subió en 3 de 6 · peor -12,90 % · el stop habría saltado en 5 de 6'),
+    expect(find.text('Subió en 3 de 6 · peor −12,9 % · el stop habría saltado en 5 de 6'),
         findsOneWidget);
     expect(find.text('Se está dando ahora'), findsOneWidget);
     expect(find.text('Elecciones de 2026'), findsOneWidget);

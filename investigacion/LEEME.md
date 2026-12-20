@@ -697,3 +697,46 @@ interesantes y, desde ahí, alarmas muy fuertes para comprar, vender o ajustar e
   la alarma depende del análisis de cada 20 minutos (Android puede retrasarlo): no
   sustituye a un stop puesto en el bróker. El resultado de las compradas de verdad no
   incluye las comisiones del bróker del usuario.
+
+## Repaso de escenarios antes de comprar (versión 0.7.8)
+
+Petición: que, cuando la app estime que hay que comprar, repase cómo puede salir en
+distintos escenarios (una guerra, un cambio de presidente o de gobierno, una subida del
+petróleo...).
+
+Lo que se puede hacer con rigor en el móvil es mirar qué hizo ese valor las otras veces
+que pasó algo así (`app/lib/analisis/escenarios.dart`):
+
+- Escenarios con fecha, de una lista: guerras y ataques (11-S, Irak 2003, Ucrania 2022,
+  Gaza 2023, Israel-Irán 2025 y la guerra de Estados Unidos e Israel con Irán, que
+  empezó el fin de semana del 28 de febrero de 2026) y cambios de gobierno (España:
+  elecciones de 2004 y 2011, moción de censura de 2018 y elecciones del 29 de noviembre
+  de 2026; Estados Unidos: elecciones de 2000, 2008, 2016, 2020 y 2024). Se mide del
+  último cierre anterior al suceso a 20 sesiones después. Si el suceso es de hace menos
+  de 30 días, el escenario sale como «se está dando ahora».
+- Escenarios medibles con precios: tramos de 20 sesiones, sin solaparse, en los que el
+  Brent sube un 15 % o más (45 desde 2007), el índice de la bolsa cae un 10 % o más o
+  el tipo del bono de Estados Unidos a 10 años sube medio punto o más. Se mide lo que
+  hizo el valor en ese mismo tramo. «Se está dando ahora» = las últimas 20 sesiones lo
+  cumplen. La app descarga para esto el Brent (`BZ=F`) y el bono (`^TNX`).
+- De cada escenario: casos en los que el valor cotizaba, lo que hizo de media, lo que
+  hizo su índice, en cuántos subió, el peor y en cuántos el mínimo del tramo habría
+  hecho saltar un stop a la distancia del de la operación.
+- Se hace al poner cada orden de compra (se guarda con ella y se resume en su aviso) y,
+  a petición, en la ficha de cualquier valor. No cambia la decisión de comprar: informa.
+  No se ha medido que evitar las compras con un escenario adverso «en marcha» mejore el
+  resultado.
+
+Comprobado: `investigacion/escenarios/ref.py` hace lo mismo en Python con el histórico
+exportado y `app/test_red/escenarios_test.dart` (`prueba=escenarios`) lo hace con el
+código de la app y datos recién bajados: los seis valores probados dan lo mismo en los
+cinco escenarios (20/12/2026). Por ejemplo, con el Brent subiendo un 15 % o más (45
+casos): Repsol +9,8 % de media (IBEX +2,8 %), Santander +5,5 %, IAG +4,2 % (31 casos),
+Inditex +2,4 %; con el IBEX cayendo un 10 % o más (35 casos): Santander −15,3 %, Repsol
+−9,7 %, Inditex −6,1 %, y el stop habría saltado casi siempre.
+
+Límites: pocos casos en los escenarios con fecha (seis guerras, tres o cuatro cambios
+de gobierno, menos si el valor es reciente); lo que pasó en esas 20 sesiones no fue
+solo por el suceso; y es historia, no pronóstico. Las fechas de 2026 salen de la
+prensa: [guerra con Irán](https://www.montevideo.com.uy/Noticias/Petroleo-sube-un-55-a-nivel-global-tras-el-primer-mes-de-la-guerra-en-Medio-Oriente-uc957409),
+[elecciones del 29 de noviembre](https://www.rtvcnoticias.com/internacional/partido-popular-gano-las-elecciones-generales-en-espana).
