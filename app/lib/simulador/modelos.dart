@@ -120,11 +120,30 @@ class Orden {
 class Posicion {
   final String simbolo, empresa;
   final DateTime fechaSenal, fechaEntrada;
-  final double entrada, stopInicial, objetivo, coste, puntuacion;
+  final double entrada, stopInicial, coste, puntuacion;
   final int acciones;
   final Map<String, bool> condiciones;
   final List<String> motivos;
   double stop;
+
+  /// El precio de venta. Con el objetivo móvil sube con el valor (nunca baja): el que
+  /// se puso al comprar está en [objetivoInicial] y cada subida, en [cambiosObjetivo].
+  double objetivo;
+  final double objetivoInicial;
+  final List<CambioStop> cambiosObjetivo;
+
+  /// ¿Lleva las reglas de la 0.7.8? El objetivo sube mientras el valor sigue con buen
+  /// ritmo y, cumplido el plazo, la operación sigue mientras vaya ganando.
+  final bool objetivoMovil;
+
+  /// Comprada de verdad por el usuario (lista «Compradas por mí») y a qué precio. La
+  /// app no vende por él: cuando las reglas dicen vender, lo apunta aquí y avisa.
+  final bool real;
+  final double? precioReal;
+  String? ventaMotivo;
+  double? ventaPrecio;
+  DateTime? ventaFecha;
+  DateTime? ventaAvisada; // última vez que sonó la alarma de venta
   double ultimoPrecio;
   int sesiones;
   DateTime? ultimaRevisada; // última vela completa ya procesada
@@ -170,9 +189,34 @@ class Posicion {
     this.maxSesiones,
     List<CambioStop>? cambiosStop,
     this.registrada,
-  }) : cambiosStop = cambiosStop ?? <CambioStop>[];
+    double? objetivoInicial,
+    List<CambioStop>? cambiosObjetivo,
+    this.objetivoMovil = false,
+    this.real = false,
+    this.precioReal,
+    this.ventaMotivo,
+    this.ventaPrecio,
+    this.ventaFecha,
+    this.ventaAvisada,
+  })  : cambiosStop = cambiosStop ?? <CambioStop>[],
+        objetivoInicial = objetivoInicial ?? objetivo,
+        cambiosObjetivo = cambiosObjetivo ?? <CambioStop>[];
 
   bool get enDolares => moneda == 'USD';
+
+  /// ¿Se ha subido el objetivo desde que se compró?
+  bool get objetivoSubido => objetivo > objetivoInicial + 1e-9;
+
+  /// Sesiones de plazo y si ya las ha cumplido (con el objetivo móvil sigue abierta
+  /// mientras vaya ganando).
+  int get plazo => maxSesiones ?? Riesgo.sesionesAnteriores;
+  bool get pasadaDePlazo => sesiones >= plazo;
+
+  /// Comprada de verdad: ¿dicen ya las reglas que toca vender?
+  bool get tocaVender => ventaMotivo != null;
+
+  /// El precio al que se compró (el del usuario en las compradas de verdad).
+  double get precioCompra => precioReal ?? entrada;
 
   /// ¿Es una entrada reciente? (apuntada hace menos de un día; las de versiones
   /// anteriores, mientras no haya cerrado su primera sesión)
@@ -225,6 +269,16 @@ class Posicion {
         if (maxSesiones != null) 'maxSesiones': maxSesiones,
         if (cambiosStop.isNotEmpty) 'cambiosStop': [for (final x in cambiosStop) x.toJson()],
         if (registrada != null) 'registrada': registrada!.millisecondsSinceEpoch,
+        'objetivoInicial': objetivoInicial,
+        if (cambiosObjetivo.isNotEmpty)
+          'cambiosObjetivo': [for (final x in cambiosObjetivo) x.toJson()],
+        'movil': objetivoMovil,
+        if (real) 'real': true,
+        if (precioReal != null) 'precioReal': precioReal,
+        if (ventaMotivo != null) 'ventaMotivo': ventaMotivo,
+        if (ventaPrecio != null) 'ventaPrecio': ventaPrecio,
+        if (ventaFecha != null) 'ventaFecha': ventaFecha!.millisecondsSinceEpoch,
+        if (ventaAvisada != null) 'ventaAvisada': ventaAvisada!.millisecondsSinceEpoch,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) {
@@ -264,6 +318,20 @@ class Posicion {
         maxSesiones: (j['maxSesiones'] as num?)?.toInt(),
         cambiosStop: _cambios(j['cambiosStop']),
         registrada: _fn(j['registrada']),
+        objetivoInicial: j['objetivoInicial'] == null ? null : _d(j['objetivoInicial']),
+        cambiosObjetivo: _cambios(j['cambiosObjetivo']),
+        // Las abiertas con la 0.7.6 o la 0.7.7 por señal técnica (objetivo a 4 veces lo
+        // arriesgado y 40 sesiones) pasan a las reglas nuevas; el resto sigue como estaba
+        objetivoMovil: (j['movil'] as bool?) ??
+            ((j['maxSesiones'] as num?)?.toInt() == Riesgo.sesionesMaximas &&
+                (j['origen'] as String? ?? '') != 'noticia' &&
+                j['ruptura'] != true),
+        real: j['real'] == true,
+        precioReal: j['precioReal'] == null ? null : _d(j['precioReal']),
+        ventaMotivo: j['ventaMotivo'] as String?,
+        ventaPrecio: j['ventaPrecio'] == null ? null : _d(j['ventaPrecio']),
+        ventaFecha: _fn(j['ventaFecha']),
+        ventaAvisada: _fn(j['ventaAvisada']),
       );
 }
 
@@ -285,6 +353,15 @@ class Operacion {
   /// no lo guardaban) y cada vez que se subió.
   final double? stopFinal;
   final List<CambioStop> cambiosStop;
+
+  /// El objetivo que se puso al comprar (null = el mismo que [objetivo], que es el que
+  /// había al vender) y cada vez que se subió.
+  final double? objetivoInicial;
+  final List<CambioStop> cambiosObjetivo;
+
+  /// Operación de verdad del usuario (no del simulador) y el precio al que compró.
+  final bool real;
+  final double? precioReal;
 
   Operacion({
     required this.simbolo,
@@ -310,9 +387,16 @@ class Operacion {
     this.origen = '',
     this.stopFinal,
     this.cambiosStop = const [],
+    this.objetivoInicial,
+    this.cambiosObjetivo = const [],
+    this.real = false,
+    this.precioReal,
   });
 
   bool get acierto => resultadoEur > 0;
+
+  /// ¿Se subió el objetivo durante la operación?
+  bool get objetivoSubido => objetivoInicial != null && objetivo > objetivoInicial! + 1e-9;
 
   /// El stop que había al vender. En las operaciones de versiones anteriores no se
   /// guardaba: solo se sabe cuando la venta fue justo en el stop.
@@ -361,6 +445,11 @@ class Operacion {
         if (origen.isNotEmpty) 'origen': origen,
         if (stopFinal != null) 'stopFinal': stopFinal,
         if (cambiosStop.isNotEmpty) 'cambiosStop': [for (final x in cambiosStop) x.toJson()],
+        if (objetivoInicial != null) 'objetivoInicial': objetivoInicial,
+        if (cambiosObjetivo.isNotEmpty)
+          'cambiosObjetivo': [for (final x in cambiosObjetivo) x.toJson()],
+        if (real) 'real': true,
+        if (precioReal != null) 'precioReal': precioReal,
       };
 
   static Operacion fromJson(Map<String, dynamic> j) => Operacion(
@@ -387,6 +476,10 @@ class Operacion {
         origen: j['origen'] as String? ?? '',
         stopFinal: j['stopFinal'] == null ? null : _d(j['stopFinal']),
         cambiosStop: _cambios(j['cambiosStop']),
+        objetivoInicial: j['objetivoInicial'] == null ? null : _d(j['objetivoInicial']),
+        cambiosObjetivo: _cambios(j['cambiosObjetivo']),
+        real: j['real'] == true,
+        precioReal: j['precioReal'] == null ? null : _d(j['precioReal']),
       );
 }
 
@@ -394,7 +487,7 @@ class Operacion {
 class Aviso {
   final DateTime fecha;
   final String titulo, texto;
-  final String tipo; // compra, venta, stop, info, aprendizaje
+  final String tipo; // compra, venta, stop, subestop, alarma (compradas de verdad), info...
   Aviso(this.fecha, this.tipo, this.titulo, this.texto);
 
   Map<String, dynamic> toJson() =>
@@ -435,6 +528,15 @@ class Cartera {
   /// Comprar al momento los valores con orden que no bajan a mi precio y se van hacia arriba.
   bool compraAlMomento;
 
+  /// Lo que el usuario ha comprado de verdad siguiendo a la app («Compradas por mí»):
+  /// se llevan con las mismas reglas, pero la app solo avisa (con alarma); no vende.
+  List<Posicion> reales;
+  List<Operacion> operacionesReales;
+
+  /// Valores con orden de compra que el usuario quiere comprar de verdad: cuando el
+  /// simulador entra en uno de ellos, suena la alarma de compra.
+  List<String> vigiladas;
+
   Cartera({
     this.capitalInicial = 100000,
     this.importePorOperacion = 10000,
@@ -464,7 +566,13 @@ class Cartera {
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
     this.compraAlMomento = true,
+    List<Posicion>? reales,
+    List<Operacion>? operacionesReales,
+    List<String>? vigiladas,
   })  : caja = caja ?? capitalInicial,
+        reales = reales ?? [],
+        operacionesReales = operacionesReales ?? [],
+        vigiladas = vigiladas ?? [],
         ordenes = ordenes ?? [],
         posiciones = posiciones ?? [],
         operaciones = operaciones ?? [],
@@ -525,6 +633,18 @@ class Cartera {
   /// Lo que se ganaría o perdería vendiendo ahora todo lo abierto (con comisiones).
   double get resultadoAbierto => posiciones.fold(0.0, (a, p) => a + p.resultadoEur);
   double get rentabilidadTotalPct => (valorTotal / capitalInicial - 1) * 100;
+
+  /// Lo comprado de verdad: lo que costó y cómo va (con una comisión de venta estimada).
+  double get invertidoReal => reales.fold(0.0, (a, p) => a + p.coste);
+  double get resultadoRealAbierto => reales.fold(0.0, (a, p) => a + p.resultadoEur);
+
+  /// La comprada de verdad de ese valor, si la hay.
+  Posicion? realDe(String simbolo) {
+    for (final p in reales) {
+      if (p.simbolo == simbolo) return p;
+    }
+    return null;
+  }
 
   /// Rentabilidad desde el último día del mes anterior
   double get rentabilidadMesPct {
@@ -605,6 +725,10 @@ class Cartera {
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
         'alMomento': compraAlMomento,
+        if (reales.isNotEmpty) 'reales': reales.map((p) => p.toJson()).toList(),
+        if (operacionesReales.isNotEmpty)
+          'operacionesReales': operacionesReales.map((o) => o.toJson()).toList(),
+        if (vigiladas.isNotEmpty) 'vigiladas': vigiladas,
       };
 
   static Cartera fromJson(Map<String, dynamic> j) {
@@ -648,6 +772,9 @@ class Cartera {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList(),
       compraAlMomento: j['alMomento'] != false,
+      reales: lista('reales', Posicion.fromJson),
+      operacionesReales: lista('operacionesReales', Operacion.fromJson),
+      vigiladas: ((j['vigiladas'] as List?) ?? const []).cast<String>().toList(),
     );
   }
 }

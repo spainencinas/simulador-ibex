@@ -50,6 +50,23 @@ class Riesgo {
   static const stopAntes = 0.5;
   static const stopRitmo = 0.5;
   static const stopPaso = 0.1;
+  // Desde que la operación gana stopDesde2 veces lo arriesgado, el stop sube más
+  // deprisa: stopRitmo2 por cada 1 que suba el mejor cierre (versión 0.7.8). Medido,
+  // subirlo más deprisa antes resta bastante; desde aquí apenas cuesta.
+  static const stopDesde2 = 4.0;
+  static const stopRitmo2 = 0.75;
+
+  // Objetivo que sube con el valor (versión 0.7.8, compras por señal técnica): al cierre
+  // de cada sesión en que el valor sigue con buen ritmo (cierra sobre su media de 14
+  // sesiones y esa media sube), el precio de venta pasa a quedar al menos a
+  // objetivoMargen veces lo arriesgado por encima del cierre (en escalones de
+  // objetivoPaso veces lo arriesgado, para no moverlo por céntimos). Y al acabar el
+  // plazo no se vende mientras la operación vaya ganando al cierre (como mucho,
+  // sesionesTope). Medido señal a señal desde 2005 (investigacion/LEEME.md: «Objetivo
+  // que sube con el valor»).
+  static const objetivoMargen = 3.0;
+  static const objetivoPaso = 0.5;
+  static const sesionesTope = 120;
 }
 
 /// El nivel al que una forma de llevar el stop lo pone cuando el mejor cierre desde la
@@ -119,9 +136,82 @@ double stopDeSeguimiento({
           potencia: 1.0,
           factor: Riesgo.stopAntes,
           ritmo: Riesgo.stopRitmo,
-          paso: Riesgo.stopPaso),
+          paso: Riesgo.stopPaso,
+          desde2: Riesgo.stopDesde2,
+          ritmo2: Riesgo.stopRitmo2),
       usd: usd);
   return nuevo > stopActual ? nuevo : stopActual;
+}
+
+/// ¿Sigue el valor con buen ritmo de subida al cierre de la sesión [i]? Cierra por
+/// encima de su media de 14 sesiones y esa media está más alta que 5 sesiones antes.
+bool sigueConRitmo(Serie s, Indicadores ind, int i) {
+  if (i < 5 || i >= s.velas.length) return false;
+  final m = ind.mm14[i], antes = ind.mm14[i - 5];
+  return m != null && antes != null && s.velas[i].cierre > m && m > antes;
+}
+
+/// Dónde queda el objetivo móvil de una operación cuando el valor cierra a [cierre] con
+/// buen ritmo: a [margen] veces lo arriesgado por encima del cierre, en escalones de
+/// [paso] veces lo arriesgado contados desde la compra (se queda en el de abajo). Sin
+/// redondear; quien lo usa se queda con el más alto que haya tenido.
+double nivelDeObjetivo({
+  required double entrada,
+  required double stopInicial,
+  required double cierre,
+  double margen = Riesgo.objetivoMargen,
+  double paso = Riesgo.objetivoPaso,
+}) {
+  final riesgo = entrada - stopInicial;
+  var nivel = cierre + margen * riesgo;
+  if (paso > 0 && riesgo > 0) {
+    final escalon = paso * riesgo;
+    nivel = entrada + ((nivel - entrada) / escalon + 1e-9).floorToDouble() * escalon;
+  }
+  return nivel;
+}
+
+/// Lo que decide el simulador al cierre de una sesión de una operación abierta.
+class RevisionAlCierre {
+  /// Se acabó el plazo y no toca seguir: se vende al cierre.
+  final bool vender;
+  final double stop, objetivo;
+  const RevisionAlCierre(this.vender, this.stop, this.objetivo);
+}
+
+/// La revisión de cada cierre (la misma en el simulador y en los repasos del histórico):
+///  1. Plazo: cumplidas [plazo] sesiones se vende, salvo que la operación lleve el
+///     objetivo móvil ([movil]) y vaya ganando al cierre; entonces sigue, como mucho
+///     hasta [Riesgo.sesionesTope].
+///  2. Objetivo: con [movil], si el valor sigue con buen ritmo ([conRitmo]) el objetivo
+///     sube hasta quedar a [Riesgo.objetivoMargen] veces lo arriesgado del cierre (en
+///     escalones de [Riesgo.objetivoPaso]; se queda en el de abajo).
+///  3. Stop: el de [stopDeSeguimiento]. Ni el stop ni el objetivo bajan nunca.
+RevisionAlCierre revisarAlCierre({
+  required double entrada,
+  required double stopInicial,
+  required double stop,
+  required double objetivo,
+  required double cierre,
+  required int sesiones,
+  required int plazo,
+  required bool conRitmo,
+  bool movil = true,
+  bool usd = false,
+}) {
+  if (sesiones >= plazo && !(movil && cierre > entrada && sesiones < Riesgo.sesionesTope)) {
+    return RevisionAlCierre(true, stop, objetivo);
+  }
+  var nuevoObjetivo = objetivo;
+  if (movil && conRitmo && entrada > stopInicial) {
+    final o = redondearPrecio(
+        nivelDeObjetivo(entrada: entrada, stopInicial: stopInicial, cierre: cierre),
+        usd: usd);
+    if (o > nuevoObjetivo) nuevoObjetivo = o;
+  }
+  final nuevoStop = stopDeSeguimiento(
+      entrada: entrada, stopInicial: stopInicial, stopActual: stop, cierre: cierre, usd: usd);
+  return RevisionAlCierre(false, nuevoStop, nuevoObjetivo);
 }
 
 /// El cierre más bajo con el que el stop de una operación volvería a subir, con la

@@ -8,6 +8,7 @@ import 'package:simulador_ibex/datos/almacen.dart';
 import 'package:simulador_ibex/servicios/notificaciones.dart' show enOrdenDeAviso;
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
+import 'package:simulador_ibex/ui/comun.dart' show sinPartir;
 import 'package:simulador_ibex/ui/hoy.dart';
 
 /// 200 acciones compradas a [entrada] (2.002,00 € con la comisión si es a 10,00) que
@@ -159,7 +160,8 @@ void main() {
       expect(find.text('Invertido ahora'), findsOneWidget);
       expect(find.text('4.004,00 €'), findsOneWidget);
       expect(
-          find.text('En 2 valores. Vendiéndolos ahora: +51,94 € (+1,30 %), comisiones incluidas.'),
+          find.text(sinPartir(
+              'En 2 valores. Vendiéndolos ahora: +51,94 € (+1,30 %), comisiones incluidas.')),
           findsOneWidget);
       // Cada valor: lo invertido, lo que vale y su resultado
       expect(find.text('Invertido'), findsNWidgets(2));

@@ -10,6 +10,13 @@ const gris = Color(0xFF8A9A94);
 Color colorDe(num x) => x > 0 ? verde : (x < 0 ? rojo : gris);
 String signo(num x) => x > 0 ? '+' : '';
 
+/// El mismo texto sin que una cifra se separe de su unidad al cambiar de línea
+/// («+0,63 %», «37,33 €»): cambia ese espacio por uno que no se parte.
+String sinPartir(String texto) => texto
+    .replaceAll(' €', '\u00A0€')
+    .replaceAll(' %', '\u00A0%')
+    .replaceAll(r' $', '\u00A0\$');
+
 class Seccion extends StatelessWidget {
   final String titulo;
   final Widget? accion;

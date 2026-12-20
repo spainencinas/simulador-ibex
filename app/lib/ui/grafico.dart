@@ -105,10 +105,11 @@ class TrazoOperacion {
       stopInicial: p.stopInicial,
       objetivo: p.objetivo,
       pasos: _pasos(velas, p.cambiosStop),
-      // La sesión de la compra cuenta como la primera
-      iPlazo: revisada == null
-          ? iE + plazo - 1
-          : posicionDeFecha(velas, revisada) + quedan,
+      // La sesión de la compra cuenta como la primera. Si ya cumplió el plazo y sigue
+      // porque va ganando, no hay fecha que dibujar
+      iPlazo: p.objetivoMovil && p.pasadaDePlazo
+          ? null
+          : (revisada == null ? iE + plazo - 1 : posicionDeFecha(velas, revisada) + quedan),
     );
   }
 

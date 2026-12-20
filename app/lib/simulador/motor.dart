@@ -67,7 +67,7 @@ const _sesionesNoticia = 2;
 
 /// Sube cada vez que una versión cambia las reglas de compra o de salida: el repaso
 /// diario del histórico hecho con las reglas anteriores deja de valer y se repite.
-const versionDeReglas = 2;
+const versionDeReglas = 3;
 
 /// Noticias malas tras las que, en ese mismo histórico, el valor siguió
 /// cayendo con claridad en las sesiones siguientes.
@@ -230,6 +230,7 @@ class Motor {
         simboloCambio,
         ...c.ordenes.map((o) => o.simbolo),
         ...c.posiciones.map((p) => p.simbolo),
+        ...c.reales.map((p) => p.simbolo),
         // Durante la sesión, los mejores candidatos por si hay que entrar a mitad del día
         for (final m in Mercado.values)
           if (franjaIntradia(m, ahora)) ...vigiladosIntradia(m, c),
@@ -269,6 +270,7 @@ class Motor {
         ...c.posiciones.map((p) => p.simbolo),
         ...c.ordenesSombra.map((o) => o.simbolo),
         ...c.posicionesSombra.map((p) => p.simbolo),
+        ...c.reales.map((p) => p.simbolo),
       }) {
         final r = al.leerReciente(s);
         if (r != null && r.velas.isNotEmpty) series[s] = r;
@@ -279,6 +281,9 @@ class Motor {
       _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
       _gestionarPosiciones(c, series, ahora, nuevos);
       _gestionarPosiciones(c, series, ahora, nuevos, sombra: true);
+      // Lo comprado de verdad: mismas reglas, pero solo aviso (con alarma)
+      _gestionarPosiciones(c, series, ahora, nuevos, reales: true);
+      _recordarVentasPendientes(c, ahora, nuevos);
 
       // Lo primero, el plan de compras: en cuanto hay un cierre nuevo se analiza la bolsa
       // entera y se ponen las órdenes. Y se guarda ya, por si Android corta el trabajo en
@@ -301,6 +306,8 @@ class Motor {
         _comprasAlMomento(m, c, series, ahora, nuevos);
         _comprasAlMomento(m, c, series, ahora, nuevos, sombra: true);
       }
+      // Alarmas de compra pedidas para órdenes que ya no existen: se quitan
+      c.vigiladas.removeWhere((s) => !c.ordenes.any((o) => o.simbolo == s));
       c.ultimaActualizacion = ahora;
       guardarCartera(c);
       al.guardarJson('noticias_vistas', vistas);
@@ -379,6 +386,20 @@ class Motor {
     p.registrada = ahora;
     _avisar(c, nuevos, 'compra', 'He entrado en ${p.empresa}${forma.isEmpty ? '' : ' ($forma)'}',
         '${textoDeEntrada(c, p)} $detalle');
+    // El usuario pidió que le avisara para comprarla de verdad: alarma
+    if (c.vigiladas.remove(p.simbolo)) {
+      final mon = monedaDe(p.simbolo);
+      _avisar(
+          c,
+          nuevos,
+          'alarma',
+          'COMPRA ${p.empresa}: el simulador acaba de entrar',
+          'Me pediste que te avisara para comprarla. El simulador ha entrado'
+              '${forma.isEmpty ? '' : ' ($forma)'} a ${fmtPrecio(p.entrada, mon)} y ahora cotiza '
+              'a ${fmtPrecio(p.ultimoPrecio, mon)}. Stop loss en ${fmtPrecio(p.stop, mon)} y '
+              'precio de venta en ${fmtPrecio(p.objetivo, mon)}. Si la compras, márcala en la '
+              'app («La he comprado») con tu precio y tus acciones, y la sigo con alarmas.');
+    }
   }
 
   /// Dólares por euro en una fecha (o el último conocido).
@@ -580,6 +601,7 @@ class Motor {
         origen: o.origen,
         minimoEntrada: minimoEntrada,
         maxSesiones: o.origen == 'noticia' ? _sesionesNoticia : Riesgo.sesionesMaximas,
+        objetivoMovil: o.origen != 'noticia',
       );
       if (sombra) {
         c.sombraEjecutadas++;
@@ -674,6 +696,7 @@ class Motor {
         ultimoCambio: cambio,
         intradia: true,
         maxSesiones: Riesgo.sesionesMaximas,
+        objetivoMovil: true,
         origen: 'escape',
         minimoEntrada: v.minimo,
       );
@@ -709,22 +732,34 @@ class Motor {
   // -------------------------------------------------------------------------
   // 2) Vigilar operaciones abiertas (de la cartera o fuera de ella)
   // -------------------------------------------------------------------------
+  /// [sombra] = las simulaciones fuera de la cartera (sin avisos ni capital). [reales] =
+  /// lo que el usuario ha comprado de verdad: mismas reglas, pero la app no vende por
+  /// él; cuando toca vender lo apunta en la posición y hace sonar la alarma.
   void _gestionarPosiciones(Cartera c, Map<String, Serie> series, DateTime ahora,
-      List<Aviso> nuevos, {bool sombra = false}) {
+      List<Aviso> nuevos, {bool sombra = false, bool reales = false}) {
     final siguen = <Posicion>[];
-    final subidos = <_StopSubido>[]; // stops subidos en esta pasada
-    for (final p in sombra ? c.posicionesSombra : c.posiciones) {
+    final subidos = <_StopSubido>[]; // stops y objetivos subidos en esta pasada
+    final pasadas = <Posicion>[]; // han cumplido el plazo en esta pasada y siguen
+    for (final p in reales ? c.reales : (sombra ? c.posicionesSombra : c.posiciones)) {
       if (p.enDolares && c.cambioUsd > 0) p.ultimoCambio = c.cambioUsd;
       final s = series[p.simbolo];
       if (s == null) {
         siguen.add(p);
         continue;
       }
+      if (p.tocaVender) {
+        // Comprada de verdad con la venta ya avisada: solo se sigue su precio
+        p.ultimoPrecio = s.velas.last.cierre;
+        siguen.add(p);
+        continue;
+      }
       final mercado = mercadoDeSimbolo(p.simbolo);
-      final stopAntes = p.stop;
+      final stopAntes = p.stop, objetivoAntes = p.objetivo;
       double cierreQueLoSube = 0;
       var cerrada = false;
-      for (final v in s.velas) {
+      Indicadores? ind; // solo hace falta si hay un cierre que revisar
+      for (var k = 0; k < s.velas.length; k++) {
+        final v = s.velas[k];
         if (v.fecha.isBefore(p.fechaEntrada)) continue;
         if (p.ultimaRevisada != null && !v.fecha.isAfter(p.ultimaRevisada!)) continue;
         final nueva = v.fecha == p.fechaEntrada;
@@ -756,42 +791,382 @@ class Motor {
         } else if (completa) {
           p.sesiones++;
           p.ultimaRevisada = v.fecha;
-          if (p.sesiones >= (p.maxSesiones ?? Riesgo.sesionesAnteriores)) {
+          // Al cierre: el plazo (pasado el plazo sigue si lleva el objetivo móvil y va
+          // ganando), el objetivo (sube si mantiene el ritmo) y el stop (sube en función
+          // de lo que haya subido el valor). Ni el stop ni el objetivo bajan.
+          ind ??= Indicadores.de(s);
+          final r = revisarAlCierre(
+              entrada: p.entrada,
+              stopInicial: p.stopInicial,
+              stop: p.stop,
+              objetivo: p.objetivo,
+              cierre: v.cierre,
+              sesiones: p.sesiones,
+              plazo: p.plazo,
+              conRitmo: p.objetivoMovil && sigueConRitmo(s, ind, k),
+              movil: p.objetivoMovil,
+              usd: p.enDolares);
+          if (r.vender) {
             motivo = p.origen == 'noticia' ? 'fin del plazo de la noticia' : 'tiempo máximo';
             precio = v.cierre;
           } else {
-            // Al cierre: el stop sube en función de lo que haya subido el valor desde la
-            // compra. Nunca baja.
-            final nuevo = stopDeSeguimiento(
-                entrada: p.entrada,
-                stopInicial: p.stopInicial,
-                stopActual: p.stop,
-                cierre: v.cierre,
-                usd: p.enDolares);
-            if (nuevo > p.stop) {
-              p.stop = nuevo;
-              p.cambiosStop.add(CambioStop(v.fecha, nuevo));
+            if (p.sesiones == p.plazo) pasadas.add(p);
+            if (r.objetivo > p.objetivo) {
+              p.objetivo = r.objetivo;
+              p.cambiosObjetivo.add(CambioStop(v.fecha, r.objetivo));
+              cierreQueLoSube = v.cierre;
+            }
+            if (r.stop > p.stop) {
+              p.stop = r.stop;
+              p.cambiosStop.add(CambioStop(v.fecha, r.stop));
               cierreQueLoSube = v.cierre;
             }
           }
         }
         if (motivo != null) {
-          _cerrar(c, p, precio, v.fecha, motivo, series, nuevos, sombra: sombra);
-          cerrada = true;
+          if (reales) {
+            p.ventaMotivo = motivo;
+            p.ventaPrecio = precio;
+            p.ventaFecha = v.fecha;
+            p.ventaAvisada = ahora;
+            _alarmaDeVenta(c, nuevos, p);
+          } else {
+            _cerrar(c, p, precio, v.fecha, motivo, series, nuevos, sombra: sombra);
+            cerrada = true;
+          }
           break;
         }
       }
       if (!cerrada) {
         siguen.add(p);
-        if (p.stop > stopAntes) subidos.add(_StopSubido(p, stopAntes, cierreQueLoSube));
+        if (!p.tocaVender && (p.stop > stopAntes || p.objetivo > objetivoAntes)) {
+          subidos.add(_StopSubido(p, stopAntes, cierreQueLoSube, objetivoAntes));
+        }
       }
     }
-    if (sombra) {
+    if (reales) {
+      c.reales = siguen;
+      _alarmasDeCambios(c, nuevos, subidos);
+    } else if (sombra) {
       c.posicionesSombra = siguen;
     } else {
       c.posiciones = siguen;
       _avisarStopsSubidos(c, nuevos, subidos);
+      _avisarPasadasDePlazo(c, nuevos, [
+        for (final p in pasadas)
+          if (siguen.contains(p)) p
+      ]);
     }
+  }
+
+  /// Operaciones que han cumplido su plazo y siguen abiertas porque van ganando.
+  void _avisarPasadasDePlazo(Cartera c, List<Aviso> nuevos, List<Posicion> pasadas) {
+    for (final p in pasadas) {
+      final mon = monedaDe(p.simbolo);
+      _avisar(
+          c,
+          nuevos,
+          'info',
+          'Mantengo ${p.empresa} pasado el plazo',
+          'Ha cumplido las ${p.plazo} sesiones de plazo y sigue por encima del precio de '
+              'compra (cerró a ${fmtPrecio(p.ultimoPrecio, mon)}; la compré a '
+              '${fmtPrecio(p.entrada, mon)}): no la vendo mientras siga cerrando por encima, '
+              'como mucho hasta la sesión ${Riesgo.sesionesTope}. Su stop está en '
+              '${fmtPrecio(p.stop, mon)} y el objetivo en ${fmtPrecio(p.objetivo, mon)}.');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2 ter) Compradas por mí: lo que el usuario ha comprado de verdad siguiendo a la
+  //        app. Se llevan con las mismas reglas, pero la app no vende por él: avisa
+  //        con alarma cuando toca vender o mover el stop o el precio de venta.
+  // -------------------------------------------------------------------------
+
+  /// El motivo de una venta, dicho en la alarma.
+  static String motivoEnClaro(String motivo) => switch (motivo) {
+        'objetivo alcanzado' => 'ha llegado al precio de venta',
+        'hueco sobre el objetivo' => 'ha abierto por encima del precio de venta',
+        'hueco bajo el stop' => 'ha abierto por debajo del stop',
+        'tiempo máximo' || 'fin del plazo de la noticia' => 'se ha acabado el plazo',
+        _ => 'ha tocado el stop',
+      };
+
+  static String _conSigno(double x, String Function(double) f) =>
+      '${x >= 0 ? '+' : '−'}${f(x.abs())}';
+
+  void _alarmaDeVenta(Cartera c, List<Aviso> nuevos, Posicion p, {bool recordatorio = false}) {
+    final mon = monedaDe(p.simbolo);
+    final precio = p.ventaPrecio ?? p.ultimoPrecio;
+    final r = p.resultadoPctSiVendeA(precio);
+    final claro = motivoEnClaro(p.ventaMotivo ?? '');
+    _avisar(
+        c,
+        nuevos,
+        'alarma',
+        '${recordatorio ? 'SIGUE PENDIENTE: vende' : 'VENDE'} ${p.empresa}: $claro',
+        'Tu compra de ${p.empresa} (${p.acciones} acciones a ${fmtPrecio(p.precioCompra, mon)}): '
+            '$claro (${fmtPrecio(precio, mon)}'
+            '${p.ventaFecha == null ? '' : ', sesión del ${fmtFecha(p.ventaFecha!)}'}). '
+            'Según las reglas del simulador, toca vender. Vendiendo a ese precio saldría '
+            '${_conSigno(r / 100 * p.coste, euros)} (${_conSigno(r, pct)}); ahora cotiza a '
+            '${fmtPrecio(p.ultimoPrecio, mon)}. Cuando vendas, márcalo en la app («La he '
+            'vendido») con tu precio.');
+  }
+
+  /// Una alarma por cada comprada de verdad a la que hay que mover el stop o el precio
+  /// de venta.
+  void _alarmasDeCambios(Cartera c, List<Aviso> nuevos, List<_StopSubido> subidos) {
+    for (final x in subidos) {
+      final p = x.posicion;
+      final mon = monedaDe(p.simbolo);
+      final subeStop = p.stop > x.antes, subeObjetivo = p.objetivo > x.objetivoAntes;
+      final String titulo;
+      if (subeStop && subeObjetivo) {
+        titulo = 'SUBE EL STOP de ${p.empresa} a ${fmtPrecio(p.stop, mon)} y la venta a '
+            '${fmtPrecio(p.objetivo, mon)}';
+      } else if (subeStop) {
+        titulo = 'SUBE EL STOP de ${p.empresa} a ${fmtPrecio(p.stop, mon)}';
+      } else {
+        titulo = 'SUBE EL PRECIO DE VENTA de ${p.empresa} a ${fmtPrecio(p.objetivo, mon)}';
+      }
+      final partes = <String>[
+        if (subeStop)
+          'el stop pasa de ${fmtPrecio(x.antes, mon)} a ${fmtPrecio(p.stop, mon)} (si se da '
+              'la vuelta y vendes ahí: ${_conSigno(p.resultadoPctSiVendeA(p.stop), pct)})',
+        if (subeObjetivo)
+          'el precio de venta pasa de ${fmtPrecio(x.objetivoAntes, mon)} a '
+              '${fmtPrecio(p.objetivo, mon)} porque $_porQueSubeElObjetivo',
+      ];
+      _avisar(
+          c,
+          nuevos,
+          'alarma',
+          titulo,
+          'Tu compra de ${p.empresa} cerró a ${fmtPrecio(x.cierre, mon)}. Según las reglas '
+              'del simulador, ${partes.join(' y ')}. Si tienes esas órdenes puestas en tu '
+              'bróker, cámbialas.');
+    }
+  }
+
+  /// Vuelve a hacer sonar, una vez al día y en horas de día, la alarma de las compradas
+  /// de verdad que ya tocaba vender y siguen sin marcar como vendidas.
+  void _recordarVentasPendientes(Cartera c, DateTime ahora, List<Aviso> nuevos) {
+    final hora = horaMadrid(ahora).hour;
+    if (hora < 9 || hora >= 22) return;
+    for (final p in c.reales) {
+      final ult = p.ventaAvisada;
+      if (!p.tocaVender || (ult != null && ahora.difference(ult).inHours < 20)) continue;
+      p.ventaAvisada = ahora;
+      _alarmaDeVenta(c, nuevos, p, recordatorio: true);
+    }
+  }
+
+  /// El usuario dice que ha comprado de verdad [simbolo]: [acciones] a [precio]. Si el
+  /// simulador tiene ese valor, la comprada de verdad copia su plan (stop, objetivo,
+  /// sesiones) tal como está ahora; si solo hay orden, usa el stop de la orden; y si no
+  /// hay nada, pone el stop a la distancia de siempre del precio pagado.
+  /// Devuelve un mensaje de error, o null si queda apuntada.
+  String? marcarComprada(String simbolo,
+      {required double precio, required int acciones, DateTime? ahora}) {
+    if (precio <= 0 || acciones <= 0) return 'Pon el precio y el número de acciones.';
+    if (al.ocupado) return 'El análisis está trabajando ahora mismo. Prueba en un momento.';
+    final c = cargarCartera();
+    if (c.realDe(simbolo) != null) return 'Ya la tienes apuntada como comprada.';
+    final t = ahora ?? DateTime.now();
+    final usd = esEeuu(simbolo);
+    final mon = monedaDe(simbolo);
+    final cambio = usd ? (c.cambioUsd > 0 ? c.cambioUsd : 1.0) : 1.0;
+    final coste = acciones * precio / cambio; // euros; las comisiones de su bróker no las sé
+    Posicion? modelo;
+    for (final x in [...c.posiciones, ...c.posicionesSombra]) {
+      if (x.simbolo == simbolo) {
+        modelo = x;
+        break;
+      }
+    }
+    final Posicion real;
+    final String plan;
+    if (modelo != null) {
+      real = Posicion(
+        simbolo: simbolo,
+        empresa: modelo.empresa,
+        fechaSenal: modelo.fechaSenal,
+        fechaEntrada: modelo.fechaEntrada,
+        entrada: modelo.entrada,
+        stopInicial: modelo.stopInicial,
+        objetivo: modelo.objetivo,
+        coste: coste,
+        puntuacion: modelo.puntuacion,
+        acciones: acciones,
+        condiciones: modelo.condiciones,
+        motivos: modelo.motivos,
+        stop: modelo.stop,
+        ultimoPrecio: modelo.ultimoPrecio,
+        sesiones: modelo.sesiones,
+        ultimaRevisada: modelo.ultimaRevisada,
+        moneda: usd ? 'USD' : 'EUR',
+        cambioEntrada: cambio,
+        ultimoCambio: cambio,
+        intradia: modelo.intradia,
+        ruptura: modelo.ruptura,
+        origen: modelo.origen,
+        minimoEntrada: modelo.minimoEntrada,
+        maxSesiones: modelo.maxSesiones,
+        cambiosStop: List.of(modelo.cambiosStop),
+        registrada: t,
+        objetivoInicial: modelo.objetivoInicial,
+        cambiosObjetivo: List.of(modelo.cambiosObjetivo),
+        objetivoMovil: modelo.objetivoMovil,
+        real: true,
+        precioReal: precio,
+      );
+      plan = 'Lleva el mismo plan que la operación del simulador';
+    } else {
+      final serie = al.leerReciente(simbolo);
+      if (serie == null || serie.velas.length < 20) return 'Todavía no tengo datos de ese valor.';
+      final ultima = serie.velas.last;
+      final completa = velaCompletaEn(mercadoDeSimbolo(simbolo), ultima.fecha, t);
+      Orden? orden;
+      for (final o in [...c.ordenes, ...c.ordenesSombra]) {
+        if (o.simbolo == simbolo) {
+          orden = o;
+          break;
+        }
+      }
+      double stop, objetivo;
+      if (orden != null && orden.stop < precio) {
+        // El stop de la orden (es un nivel del valor) y el objetivo a la distancia de
+        // siempre, contada desde el precio que ha pagado
+        stop = orden.stop;
+        objetivo =
+            redondearPrecio(precio + Riesgo.ratioBeneficioRiesgo * (precio - stop), usd: usd);
+        plan = 'Lleva el stop de la orden de compra y el objetivo a '
+            '${numero(Riesgo.ratioBeneficioRiesgo, 0)} veces lo arriesgado desde tu precio';
+      } else {
+        final atr = Indicadores.de(serie).atr14.last;
+        if (atr == null || atr <= 0) return 'Todavía no tengo datos suficientes de ese valor.';
+        stop = redondearPrecio(precio - Riesgo.multiplicadorAtrStop * atr, usd: usd);
+        if (stop <= 0) return 'No puedo calcular un stop para ese precio.';
+        objetivo =
+            redondearPrecio(precio + Riesgo.ratioBeneficioRiesgo * (precio - stop), usd: usd);
+        plan = 'El simulador no tiene este valor: le pongo el stop y el objetivo a la '
+            'distancia de siempre de tu precio';
+      }
+      real = Posicion(
+        simbolo: simbolo,
+        empresa: nombreDe(simbolo),
+        fechaSenal: orden?.fechaSenal ?? ultima.fecha,
+        fechaEntrada: ultima.fecha,
+        entrada: precio,
+        stopInicial: stop,
+        objetivo: objetivo,
+        coste: coste,
+        puntuacion: orden?.puntuacion ?? 0,
+        acciones: acciones,
+        condiciones: orden?.condiciones ?? const {},
+        motivos: orden?.motivos ?? const [],
+        stop: stop,
+        ultimoPrecio: ultima.cierre,
+        // Con la sesión ya cerrada, esa vela no cuenta: se sigue desde la siguiente
+        ultimaRevisada: completa ? ultima.fecha : null,
+        moneda: usd ? 'USD' : 'EUR',
+        cambioEntrada: cambio,
+        ultimoCambio: cambio,
+        intradia: !completa,
+        minimoEntrada: completa ? null : ultima.minimo,
+        maxSesiones: Riesgo.sesionesMaximas,
+        registrada: t,
+        objetivoMovil: true,
+        real: true,
+        precioReal: precio,
+      );
+    }
+    c.reales.add(real);
+    c.vigiladas.remove(simbolo);
+    c.avisar(
+        'info',
+        'Apuntada como comprada: ${real.empresa}',
+        '$acciones acciones a ${fmtPrecio(precio, mon)} (${euros(coste)}). $plan: stop en '
+            '${fmtPrecio(real.stop, mon)} y precio de venta en ${fmtPrecio(real.objetivo, mon)}. '
+            'Te avisaré con alarma cuando toque vender o mover el stop o el precio de venta. '
+            'La app no vende por ti, y la alarma puede llegar con retraso: un stop de verdad, '
+            'mejor puesto también en tu bróker.');
+    guardarCartera(c);
+    return null;
+  }
+
+  /// El usuario dice que ha vendido su comprada de verdad de [simbolo] a [precio].
+  /// Pasa a sus operaciones cerradas con el resultado (sin las comisiones de su bróker).
+  String? marcarVendida(String simbolo, {required double precio, DateTime? ahora}) {
+    if (precio <= 0) return 'Pon el precio al que has vendido.';
+    if (al.ocupado) return 'El análisis está trabajando ahora mismo. Prueba en un momento.';
+    final c = cargarCartera();
+    final p = c.realDe(simbolo);
+    if (p == null) return 'No la tengo apuntada como comprada.';
+    final t = ahora ?? DateTime.now();
+    final cambio = p.enDolares ? (c.cambioUsd > 0 ? c.cambioUsd : p.ultimoCambio) : 1.0;
+    final ingreso = p.acciones * precio / (cambio > 0 ? cambio : 1);
+    final res = ingreso - p.coste;
+    final dia = fechaSesion(mercadoDeSimbolo(simbolo), t);
+    c.operacionesReales.insert(
+        0,
+        Operacion(
+          simbolo: p.simbolo,
+          empresa: p.empresa,
+          fechaEntrada: p.fechaEntrada,
+          fechaSalida: dia,
+          entrada: p.precioCompra,
+          stopInicial: p.stopInicial,
+          objetivo: p.objetivo,
+          salida: precio,
+          coste: p.coste,
+          resultadoEur: res,
+          resultadoPct: p.coste > 0 ? res / p.coste * 100 : 0,
+          puntuacion: p.puntuacion,
+          acciones: p.acciones,
+          sesiones: p.sesiones,
+          motivoSalida: p.ventaMotivo ?? 'vendida por ti',
+          leccion: '',
+          condiciones: p.condiciones,
+          moneda: p.moneda,
+          intradia: p.intradia,
+          ruptura: p.ruptura,
+          origen: p.origen,
+          stopFinal: p.stop,
+          cambiosStop: List.of(p.cambiosStop),
+          objetivoInicial: p.objetivoSubido ? p.objetivoInicial : null,
+          cambiosObjetivo: List.of(p.cambiosObjetivo),
+          real: true,
+          precioReal: p.precioReal,
+        ));
+    c.reales.remove(p);
+    c.avisar(
+        'info',
+        'Apuntada como vendida: ${p.empresa}',
+        '${p.acciones} acciones a ${fmtPrecio(precio, monedaDe(simbolo))}. Resultado: '
+            '${_conSigno(res, euros)} (${_conSigno(p.coste > 0 ? res / p.coste * 100 : 0, pct)}), '
+            'sin contar las comisiones de tu bróker.');
+    guardarCartera(c);
+    return null;
+  }
+
+  /// Quita una comprada de verdad de la lista sin apuntar ninguna venta.
+  String? dejarDeSeguir(String simbolo) {
+    if (al.ocupado) return 'El análisis está trabajando ahora mismo. Prueba en un momento.';
+    final c = cargarCartera();
+    c.reales.removeWhere((p) => p.simbolo == simbolo);
+    guardarCartera(c);
+    return null;
+  }
+
+  /// Activa o quita la alarma de compra de un valor con orden pendiente.
+  String? vigilarCompra(String simbolo, bool activar) {
+    if (al.ocupado) return 'El análisis está trabajando ahora mismo. Prueba en un momento.';
+    final c = cargarCartera();
+    c.vigiladas.remove(simbolo);
+    if (activar) c.vigiladas.add(simbolo);
+    guardarCartera(c);
+    return null;
   }
 
   /// El motivo de una venta en el stop, según dónde estuviera el stop.
@@ -801,7 +1176,11 @@ class Motor {
     return p.stop > p.entrada ? 'stop subido' : 'stop subido (pérdida recortada)';
   }
 
-  /// Un solo aviso con todos los stops que se han subido en esta pasada.
+  /// Por qué sube el objetivo (la frase que va en los avisos).
+  static const _porQueSubeElObjetivo =
+      'sigue con buen ritmo (cierra por encima de su media de 14 sesiones, que va subiendo)';
+
+  /// Un solo aviso con todos los stops y objetivos que se han subido en esta pasada.
   void _avisarStopsSubidos(Cartera c, List<Aviso> nuevos, List<_StopSubido> subidos) {
     if (subidos.isEmpty) return;
     bool enLaCompra(Posicion p) => (p.stop - p.entrada).abs() <= p.entrada * 0.0005;
@@ -820,9 +1199,22 @@ class Motor {
     }
 
     if (subidos.length == 1) {
-      final p = subidos.single.posicion;
-      final antes = subidos.single.antes, cierre = subidos.single.cierre;
+      final x = subidos.single;
+      final p = x.posicion;
+      final antes = x.antes, cierre = x.cierre;
       final mon = monedaDe(p.simbolo);
+      final subeStop = p.stop > antes, subeObjetivo = p.objetivo > x.objetivoAntes;
+      if (!subeStop) {
+        _avisar(
+            c,
+            nuevos,
+            'subestop',
+            'Subo el objetivo de ${p.empresa}',
+            'Cerró a ${fmtPrecio(cierre, mon)} y $_porQueSubeElObjetivo: subo el precio de '
+                'venta de ${fmtPrecio(x.objetivoAntes, mon)} a ${fmtPrecio(p.objetivo, mon)}, '
+                'para dejar correr la ganancia. El stop sigue en ${fmtPrecio(p.stop, mon)}.');
+        return;
+      }
       final primera = antes <= p.stopInicial + 1e-9;
       final String queHaPasado;
       if (enLaCompra(p)) {
@@ -836,26 +1228,51 @@ class Motor {
           c,
           nuevos,
           'subestop',
-          'Subo el stop de ${p.empresa}',
+          subeObjetivo
+              ? 'Subo el stop y el objetivo de ${p.empresa}'
+              : 'Subo el stop de ${p.empresa}',
           'Cerró a ${fmtPrecio(cierre, mon)}: $queHaPasado. '
               'Subo el stop de ${fmtPrecio(antes, mon)} a ${fmtPrecio(p.stop, mon)}'
               '${primera ? '' : ' (el inicial era ${fmtPrecio(p.stopInicial, mon)})'}. '
               'Si el precio se da la vuelta, ${siSeDaLaVuelta(p)}. '
-              'El stop solo sube: nunca lo bajo.');
+              'El stop solo sube: nunca lo bajo.'
+              '${subeObjetivo ? ' Y como $_porQueSubeElObjetivo, subo también el precio de venta '
+                  'de ${fmtPrecio(x.objetivoAntes, mon)} a ${fmtPrecio(p.objetivo, mon)}.' : ''}');
       return;
     }
+    final conStop = subidos.where((x) => x.posicion.stop > x.antes).length;
+    final conObjetivo = subidos.where((x) => x.posicion.objetivo > x.objetivoAntes).length;
     final lineas = <String>[
-      'Han cerrado más arriba y subo sus stops en función de lo que han subido '
-          '(el stop solo sube: nunca lo bajo).',
+      if (conStop > 0)
+        'Han cerrado más arriba y subo sus stops en función de lo que han subido '
+            '(el stop solo sube: nunca lo bajo).',
+      if (conObjetivo > 0)
+        'A las que siguen con buen ritmo les subo también el precio de venta, para dejar '
+            'correr la ganancia.',
     ];
     for (final x in subidos) {
       final p = x.posicion;
       final mon = monedaDe(p.simbolo);
-      lineas.add('${p.empresa}: de ${fmtPrecio(x.antes, mon)} a ${fmtPrecio(p.stop, mon)}. '
-          'Si se da la vuelta, ${siSeDaLaVuelta(p)}.');
+      final subeStop = p.stop > x.antes;
+      final partes = <String>[
+        if (subeStop)
+          'de ${fmtPrecio(x.antes, mon)} a ${fmtPrecio(p.stop, mon)}. '
+              'Si se da la vuelta, ${siSeDaLaVuelta(p)}.',
+        if (p.objetivo > x.objetivoAntes)
+          '${subeStop ? 'Objetivo' : 'objetivo'}: de ${fmtPrecio(x.objetivoAntes, mon)} a '
+              '${fmtPrecio(p.objetivo, mon)}.',
+      ];
+      lineas.add('${p.empresa}: ${partes.join(' ')}');
     }
-    _avisar(c, nuevos, 'subestop', 'Subo el stop de ${subidos.length} operaciones',
-        lineas.join('\n'));
+    final String titulo;
+    if (conStop == 0) {
+      titulo = 'Subo el objetivo de ${subidos.length} operaciones';
+    } else if (conObjetivo == 0) {
+      titulo = 'Subo el stop de ${subidos.length} operaciones';
+    } else {
+      titulo = 'Subo stops y objetivos de ${subidos.length} operaciones';
+    }
+    _avisar(c, nuevos, 'subestop', titulo, lineas.join('\n'));
   }
 
   void _cerrar(Cartera c, Posicion p, double precio, DateTime fecha, String motivo,
@@ -919,6 +1336,8 @@ class Motor {
       origen: p.origen,
       stopFinal: p.stop,
       cambiosStop: List.of(p.cambiosStop),
+      objetivoInicial: p.objetivoSubido ? p.objetivoInicial : null,
+      cambiosObjetivo: List.of(p.cambiosObjetivo),
     );
     _cerradas.add(op);
     if (sombra) {
@@ -1089,6 +1508,7 @@ class Motor {
         ultimoCambio: cambio,
         intradia: true,
         maxSesiones: Riesgo.sesionesMaximas,
+        objetivoMovil: true,
         minimoEntrada: s.velas[i].minimo,
       );
       hechas++;
@@ -1334,6 +1754,7 @@ class Motor {
         ...c.posiciones.map((p) => p.simbolo),
         ...c.ordenesSombra.map((o) => o.simbolo),
         ...c.posicionesSombra.map((p) => p.simbolo),
+        ...c.reales.map((p) => p.simbolo),
       }) {
         final r = al.leerReciente(s);
         if (r != null && r.velas.isNotEmpty) series[s] = r;
@@ -1345,6 +1766,8 @@ class Motor {
     _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
     _gestionarPosiciones(c, series, ahora, nuevos);
     _gestionarPosiciones(c, series, ahora, nuevos, sombra: true);
+    _gestionarPosiciones(c, series, ahora, nuevos, reales: true);
+    _recordarVentasPendientes(c, ahora, nuevos);
     if (senales) {
       for (final m in Mercado.values) {
         await _generarSenales(m, c, series[indiceDe(m)], ahora, nuevos, <String, dynamic>{}, null,
@@ -2656,9 +3079,9 @@ class Motor {
         if (lineasEntradas.isNotEmpty)
           'Las dos formas de entrar, señal a señal desde 2005. ${lineasEntradas.join('. ')}.',
         if (lineasSalidas.isNotEmpty)
-          'Cómo salgo de las operaciones (el stop sube con el valor desde la primera subida y '
-              'el objetivo está en ${numero(Riesgo.ratioBeneficioRiesgo, 0)} veces lo '
-              'arriesgado), señal a señal desde 2005. ${lineasSalidas.join('. ')}.',
+          'Cómo salgo de las operaciones (el stop sube con el valor desde la primera subida, '
+              'el objetivo sube mientras el valor mantiene el ritmo y, cumplido el plazo, sigo '
+              'si va ganando), señal a señal desde 2005. ${lineasSalidas.join('. ')}.',
         if (lineasCaptura.isNotEmpty)
           '¿Veo venir las subidas fuertes? ${lineasCaptura.join('. ')}. Si mis señales las '
               'anticiparan, el primer número sería bastante mayor que los otros dos.',
@@ -2693,8 +3116,8 @@ class Motor {
 /// compilador nativo de Dart 3.5.4 se cae al generar la app.)
 class _StopSubido {
   final Posicion posicion;
-  final double antes, cierre;
-  const _StopSubido(this.posicion, this.antes, this.cierre);
+  final double antes, cierre, objetivoAntes;
+  const _StopSubido(this.posicion, this.antes, this.cierre, this.objetivoAntes);
 }
 
 /// Una de las formas de llevar el stop ('fijo', 'sube' o 'pegado') en la medición del

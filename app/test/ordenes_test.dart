@@ -86,6 +86,20 @@ void main() {
     poner('^IBEX', 15000, minimo: 14950, ultimo: 15050);
   });
 
+  test('si pedí la alarma de compra de ese valor, suena al entrar el simulador', () async {
+    poner('SAN.MC', 10.05, minimo: 9.95, ultimo: 10.20);
+    final c = cartera()
+      ..ordenes.add(orden(creada: madrid(18, 0, 14)))
+      ..vigiladas.add('SAN.MC');
+    final avisos = await motor.probarOrdenes(c, madrid(11));
+    expect([for (final a in avisos) a.tipo], ['compra', 'alarma']);
+    expect(avisos.last.titulo, 'COMPRA Banco Santander: el simulador acaba de entrar');
+    expect(avisos.last.texto, contains('ha entrado a 10,000 € y ahora cotiza a 10,200 €'));
+    expect(avisos.last.texto, contains('Stop loss en 9,700 € y precio de venta en 10,600 €'));
+    expect(c.vigiladas, isEmpty);
+    expect(c.posiciones.single.objetivoMovil, isTrue);
+  });
+
   test('una orden puesta la víspera vale toda la sesión', () async {
     // A las 11:00 el valor ya había bajado a 9,95 y está en 10,20
     poner('SAN.MC', 10.05, minimo: 9.95, ultimo: 10.20);

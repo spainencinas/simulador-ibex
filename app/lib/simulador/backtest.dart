@@ -28,13 +28,15 @@ class _Datos {
   final String simbolo;
   final Float32List ap, mx, mn, ci, atr; // NaN = sin sesión ese día
   final Int32List mascara; // condiciones técnicas como bits (-1 = sin datos)
-  _Datos(this.simbolo, this.ap, this.mx, this.mn, this.ci, this.atr, this.mascara);
+  final Uint8List ritmo; // 1 = ese día cierra con buen ritmo de subida (sigueConRitmo)
+  _Datos(this.simbolo, this.ap, this.mx, this.mn, this.ci, this.atr, this.mascara, this.ritmo);
 }
 
 class _Pos {
   final int valor; // índice en la lista de datos
   final int mascara;
-  final double entrada, stopInicial, objetivo, coste;
+  final double entrada, stopInicial, coste;
+  double objetivo; // sube mientras el valor sigue con buen ritmo
   final int acciones;
   final bool alMomento; // comprada al escaparse hacia arriba, no en el precio previsto
   double stop;
@@ -114,6 +116,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     final ind = Indicadores.de(serie);
     final ap = _vacia(nG), mx = _vacia(nG), mn = _vacia(nG), ci = _vacia(nG), atr = _vacia(nG);
     final mascara = Int32List(nG)..fillRange(0, nG, -1);
+    final ritmo = Uint8List(nG);
     for (var i = 0; i < serie.velas.length; i++) {
       final g = indiceGlobal[serie.velas[i].fecha.millisecondsSinceEpoch];
       if (g == null) continue;
@@ -123,6 +126,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       mn[g] = v.minimo;
       ci[g] = v.cierre;
       atr[g] = ind.atr14[i] ?? double.nan;
+      if (sigueConRitmo(serie, ind, i)) ritmo[g] = 1;
       final c = condicionesEn(serie, ind, i,
           mercadoBajista: bajista[g], liquidezMin: liquidezMinimaPara(importe));
       if (c == null) continue;
@@ -132,7 +136,7 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       }
       mascara[g] = m;
     }
-    datos.add(_Datos(s, ap, mx, mn, ci, atr, mascara));
+    datos.add(_Datos(s, ap, mx, mn, ci, atr, mascara, ritmo));
   }
   if (datos.isEmpty) {
     return {'error': 'No hay datos descargados. Pulsa primero actualizar en "Hoy".'};
@@ -299,17 +303,26 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
       } else if (!nueva && mx >= p.objetivo) {
         // El día de la compra no cuenta el objetivo: el máximo pudo ser antes de comprar
         cerrar(p, p.objetivo);
-      } else if (p.sesiones >= Riesgo.sesionesMaximas) {
-        cerrar(p, ci);
       } else {
-        // Al cierre, el stop sube detrás del precio si la operación ya gana lo que arriesgaba
-        p.stop = stopDeSeguimiento(
+        // Al cierre: plazo (sigue si va ganando), objetivo (sube si mantiene el ritmo) y
+        // stop (sube con el valor), como en el simulador
+        final r = revisarAlCierre(
             entrada: p.entrada,
             stopInicial: p.stopInicial,
-            stopActual: p.stop,
+            stop: p.stop,
+            objetivo: p.objetivo,
             cierre: ci,
+            sesiones: p.sesiones,
+            plazo: Riesgo.sesionesMaximas,
+            conRitmo: d.ritmo[g] == 1,
             usd: mercado == Mercado.eeuu);
-        siguen.add(p);
+        if (r.vender) {
+          cerrar(p, ci);
+        } else {
+          p.stop = r.stop;
+          p.objetivo = r.objetivo;
+          siguen.add(p);
+        }
       }
     }
     posiciones = siguen;
@@ -742,8 +755,9 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
     final v = serie.velas;
 
     /// Resultado (%) de comprar en la sesión [i] a [entrada] con ese stop y ese objetivo.
-    double? resultado(int i, double entrada, double stopInicial, double objetivo) {
+    double? resultado(int i, double entrada, double stopInicial, double objetivoInicial) {
       var stop = stopInicial;
+      var objetivo = objetivoInicial;
       var sesiones = 0;
       for (var x = i; x < v.length; x++) {
         final nueva = x == i;
@@ -757,15 +771,23 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
           salida = stop;
         } else if (!nueva && v[x].maximo >= objetivo) {
           salida = objetivo;
-        } else if (sesiones >= Riesgo.sesionesMaximas) {
-          salida = v[x].cierre;
         } else {
-          stop = stopDeSeguimiento(
+          final r = revisarAlCierre(
               entrada: entrada,
               stopInicial: stopInicial,
-              stopActual: stop,
+              stop: stop,
+              objetivo: objetivo,
               cierre: v[x].cierre,
+              sesiones: sesiones,
+              plazo: Riesgo.sesionesMaximas,
+              conRitmo: sigueConRitmo(serie, ind, x),
               usd: usd);
+          if (r.vender) {
+            salida = v[x].cierre;
+          } else {
+            stop = r.stop;
+            objetivo = r.objetivo;
+          }
         }
         if (salida != null) {
           if (Aprendizaje.resultadoSospechoso(entrada, salida)) return null;
@@ -856,8 +878,9 @@ Map<String, dynamic> medirEntradas(Map<String, dynamic> args) {
 }
 
 /// Las formas de salir que se comparan en el repaso diario del histórico. La primera
-/// es la que usa el simulador (y la referencia de las diferencias); 'antes' es la de la
-/// versión 0.7.5; 'fijo' y 'pegado' llevan el mismo objetivo y plazo que la primera.
+/// es la que usa el simulador (y la referencia de las diferencias); 'antes' es la de las
+/// versiones 0.7.6 y 0.7.7 (objetivo y plazo fijos); 'fijo' (sin mover el stop) y
+/// 'pegado' (subiéndolo más) llevan el mismo objetivo y plazo que la primera.
 const variantesDeStop = <Map<String, dynamic>>[
   {
     'nombre': 'ahora',
@@ -866,11 +889,44 @@ const variantesDeStop = <Map<String, dynamic>>[
     'factor': Riesgo.stopAntes,
     'ritmo': Riesgo.stopRitmo,
     'paso': Riesgo.stopPaso,
+    'desde2': Riesgo.stopDesde2,
+    'ritmo2': Riesgo.stopRitmo2,
+    ..._objetivoQueSube,
   },
-  {'nombre': 'antes', 'seguir': 'curva', 'potencia': 0.0, 'objetivoR': 2.0, 'sesiones': 20},
-  {'nombre': 'fijo', 'seguir': 'cierre', 'distancia': 99.0},
-  {'nombre': 'pegado', 'seguir': 'curva', 'potencia': 1.0},
+  // Lo que hacía hasta la 0.7.7: mismo stop (sin acelerar), objetivo fijo y plazo fijo
+  {
+    'nombre': 'antes',
+    'seguir': 'curva',
+    'potencia': 1.0,
+    'factor': Riesgo.stopAntes,
+    'ritmo': Riesgo.stopRitmo,
+    'paso': Riesgo.stopPaso,
+  },
+  {'nombre': 'fijo', 'seguir': 'cierre', 'distancia': 99.0, ..._objetivoQueSube},
+  // Subiendo más el stop: tres cuartos de lo que sube el valor desde que gana 1R
+  {
+    'nombre': 'pegado',
+    'seguir': 'curva',
+    'potencia': 1.0,
+    'factor': Riesgo.stopAntes,
+    'ritmo': 0.75,
+    'paso': Riesgo.stopPaso,
+    ..._objetivoQueSube,
+  },
 ];
+
+/// El objetivo y el plazo de la 0.7.8, para las variantes de [medirSalidas]: el objetivo
+/// sube mientras el valor sigue con buen ritmo y, cumplido el plazo, la operación sigue
+/// mientras vaya ganando al cierre.
+const _objetivoQueSube = <String, dynamic>{
+  'fuerte': 'ritmo',
+  'movil': true,
+  'margenR': Riesgo.objetivoMargen,
+  'objPaso': Riesgo.objetivoPaso,
+  'prorroga': true,
+  'sigue': 'ganando',
+  'sesionesTope': Riesgo.sesionesTope,
+};
 
 /// Entornos de la bolsa por los que [medirSalidas] separa el resultado de las señales
 /// (con la forma de salir de ahora): según el índice esté por encima o por debajo de
@@ -936,12 +992,15 @@ class _CuentaSalida {
 ///   'fuerte'    cómo se decide, al cierre de cada sesión, si el valor «sigue fuerte»:
 ///               'siempre'; 'ritmo' (cierra sobre su media de 14 y esa media sube);
 ///               'maximos' (ha marcado su mejor cierre en las 5 últimas sesiones);
-///               'senal' (hoy volvería a tener señal de compra) o 'puntos' (su
-///               puntuación es al menos 'puntosMin')
+///               'senal' (hoy volvería a tener señal de compra); 'puntos' (su
+///               puntuación es al menos 'puntosMin'); 'ganando' (cierra por encima de
+///               la compra) o 'protegida' (el stop ya está en la compra o más arriba)
 ///   'movil'     true = mientras sigue fuerte el objetivo sube con el valor: queda al
-///               menos a 'margenR' R por encima del cierre
-///   'prorroga'  true = al acabar el plazo no se vende mientras sigue fuerte (como
-///               mucho hasta 'sesionesTope' sesiones)
+///               menos a 'margenR' R por encima del cierre (con 'objPaso', en
+///               escalones de ese tamaño)
+///   'prorroga'  true = al acabar el plazo no se vende mientras cumpla el criterio
+///               'sigue' (por defecto, el de 'fuerte'), como mucho hasta
+///               'sesionesTope' sesiones
 ///   'flojoDistancia' si deja de estar fuerte ganando al menos 'flojoDesde' R, el stop
 ///               sube hasta quedar a esa distancia (en R) del cierre
 ///
@@ -1041,32 +1100,37 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
       final movil = va['movil'] == true;
       final margenR = (va['margenR'] as num?)?.toDouble() ?? 2.0;
       final puntosMin = (va['puntosMin'] as num?)?.toDouble() ?? umbral;
+      final objPaso = (va['objPaso'] as num?)?.toDouble() ?? 0.0;
       final prorroga = va['prorroga'] == true;
+      final sigue = (va['sigue'] as String?) ?? fuerte;
       final tope = (va['sesionesTope'] as num?)?.toInt() ?? 120;
       final flojo = (va['flojoDistancia'] as num?)?.toDouble();
       final flojoDesde = (va['flojoDesde'] as num?)?.toDouble() ?? 1.0;
       final riesgo = entrada - stopInicial;
-      // ¿Sigue fuerte al cierre de la sesión x? (solo con lo que se sabe ese día);
+      var stop = stopInicial;
+      // ¿Cumple el criterio al cierre de la sesión x? (solo con lo que se sabe ese día);
       // [xDelMejor] = la sesión de su mejor cierre desde la compra
-      bool sigueFuerte(int x, int xDelMejor) {
-        switch (fuerte) {
+      bool cumple(String? criterio, int x, int xDelMejor) {
+        switch (criterio) {
           case 'siempre':
             return true;
           case 'ritmo':
-            final m = ind.mm14[x], antes = ind.mm14[x - 5];
-            return m != null && antes != null && v[x].cierre > m && m > antes;
+            return sigueConRitmo(serie, ind, x);
           case 'maximos':
             return x - xDelMejor < 5;
           case 'senal':
             return (puntosEn(x) ?? -99.0) >= umbral;
           case 'puntos':
             return (puntosEn(x) ?? -99.0) >= puntosMin;
+          case 'ganando':
+            return v[x].cierre > entrada;
+          case 'protegida':
+            return stop >= entrada - 1e-9;
           default:
             return false;
         }
       }
 
-      var stop = stopInicial;
       var sesiones = 0;
       var mejorCierre = entrada;
       var xMejor = i;
@@ -1089,16 +1153,23 @@ Map<String, dynamic> medirSalidas(Map<String, dynamic> args) {
           tipo = 1;
         } else {
           final cierre = v[x].cierre;
-          // ¿Sigue fuerte al cierre de hoy?
-          final fuerteHoy =
-              fuerte != null && sigueFuerte(x, cierre > mejorCierre ? x : xMejor);
-          if (sesiones >= plazo && !(prorroga && fuerteHoy && sesiones < tope)) {
+          // ¿Sigue fuerte al cierre de hoy? ¿Y cumple lo que se pide para seguir pasado
+          // el plazo?
+          final xm = cierre > mejorCierre ? x : xMejor;
+          final fuerteHoy = fuerte != null && cumple(fuerte, x, xm);
+          final sigueHoy = sigue == fuerte ? fuerteHoy : cumple(sigue, x, xm);
+          if (sesiones >= plazo && !(prorroga && sigueHoy && sesiones < tope)) {
             salida = cierre;
             tipo = 2;
           } else {
             // Mientras sigue fuerte, el objetivo se aleja con el precio
             if (movil && fuerteHoy) {
-              final nuevoObjetivo = cierre + margenR * riesgo;
+              final nuevoObjetivo = nivelDeObjetivo(
+                  entrada: entrada,
+                  stopInicial: stopInicial,
+                  cierre: cierre,
+                  margen: margenR,
+                  paso: objPaso);
               if (nuevoObjetivo > objetivo) objetivo = nuevoObjetivo;
             }
             // Al cierre de la sesión se revisa el stop: nunca baja

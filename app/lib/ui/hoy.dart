@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../analisis/estrategia.dart' show Riesgo;
 import '../datos/almacen.dart';
 import '../datos/horario.dart';
 import '../datos/valores.dart';
 import '../simulador/modelos.dart';
+import '../simulador/motor.dart' show Motor;
 import 'comun.dart';
 import 'detalle.dart';
 import 'foco.dart';
+import 'reales.dart';
 
 class PantallaHoy extends StatelessWidget {
   final Cartera cartera;
@@ -20,6 +21,11 @@ class PantallaHoy extends StatelessWidget {
   final Future<void> Function() alAbrirAjustes;
   final VoidCallback alConfigurar;
 
+  /// Para apuntar lo que el usuario compra y vende de verdad (sin él, la pantalla solo
+  /// enseña) y para recargar la cartera después.
+  final Motor? motor;
+  final VoidCallback? alCambiar;
+
   const PantallaHoy({
     super.key,
     required this.cartera,
@@ -31,6 +37,8 @@ class PantallaHoy extends StatelessWidget {
     required this.alPedirBateria,
     required this.alAbrirAjustes,
     required this.alConfigurar,
+    this.motor,
+    this.alCambiar,
   });
 
   @override
@@ -44,6 +52,7 @@ class PantallaHoy extends StatelessWidget {
           _cabecera(context),
           _estado(context),
           EntradasRecientes(cartera: c, almacen: almacen),
+          SeccionReales(cartera: c, almacen: almacen, motor: motor, alCambiar: alCambiar),
           _actividad(context),
           if (!bateriaLibre) _avisoBateria(context),
           if (bateriaLibre && _fondoParado) _avisoFondoParado(context),
@@ -52,10 +61,10 @@ class PantallaHoy extends StatelessWidget {
           if (c.ordenes.isEmpty)
             const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y '
                 'fijo los precios de compra para la sesión siguiente.'),
-          for (final o in c.ordenes) _TarjetaOrden(o, c, almacen),
+          for (final o in c.ordenes) _TarjetaOrden(o, c, almacen, motor, alCambiar),
           Seccion('Operaciones abiertas (${c.posiciones.length}/${c.maxOperaciones})'),
           if (c.posiciones.isEmpty) const Vacio('Ninguna operación abierta.'),
-          for (final p in c.posiciones) _TarjetaPosicion(p, almacen),
+          for (final p in c.posiciones) _TarjetaPosicion(p, almacen, c, motor, alCambiar),
           const Seccion('Avisos'),
           if (c.avisos.isEmpty) const Vacio('Todavía no hay avisos.'),
           for (final a in c.avisos.take(40)) _FilaAviso(a),
@@ -92,7 +101,7 @@ class PantallaHoy extends StatelessWidget {
           Expanded(child: Dato('Invertido ahora', euros(c.invertido))),
         ]),
         const SizedBox(height: 8),
-        Text(fraseDeLoInvertido(c),
+        Text(sinPartir(fraseDeLoInvertido(c)),
             style: TextStyle(
                 fontSize: 13, color: c.posiciones.isEmpty ? gris : colorDe(c.resultadoAbierto))),
         const SizedBox(height: 12),
@@ -336,7 +345,9 @@ class _TarjetaOrden extends StatelessWidget {
   final Orden o;
   final Cartera c;
   final Almacen al;
-  const _TarjetaOrden(this.o, this.c, this.al);
+  final Motor? motor;
+  final VoidCallback? alCambiar;
+  const _TarjetaOrden(this.o, this.c, this.al, this.motor, this.alCambiar);
 
   @override
   Widget build(BuildContext context) {
@@ -421,6 +432,11 @@ class _TarjetaOrden extends StatelessWidget {
             const SizedBox(height: 8),
             for (final m in o.motivos)
               Text(m, style: const TextStyle(fontSize: 12, color: gris)),
+            if (motor != null) ...[
+              const SizedBox(height: 6),
+              BotonesDeOrden(
+                  o: o, cartera: c, motor: motor!, acciones: acciones, alCambiar: alCambiar),
+            ],
           ]),
         ),
       ),
@@ -431,7 +447,10 @@ class _TarjetaOrden extends StatelessWidget {
 class _TarjetaPosicion extends StatelessWidget {
   final Posicion p;
   final Almacen al;
-  const _TarjetaPosicion(this.p, this.al);
+  final Cartera c;
+  final Motor? motor;
+  final VoidCallback? alCambiar;
+  const _TarjetaPosicion(this.p, this.al, this.c, this.motor, this.alCambiar);
 
   @override
   Widget build(BuildContext context) {
@@ -461,7 +480,8 @@ class _TarjetaPosicion extends StatelessWidget {
             ]),
             Text(
                 '${p.acciones} acciones · desde ${fmtFecha(p.fechaEntrada)}'
-                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · sesión ${p.sesiones}/${p.maxSesiones ?? Riesgo.sesionesAnteriores}',
+                '${p.origen == 'escape' ? ' (comprada al momento)' : (p.intradia ? ' (a mitad de sesión)' : '')} · '
+                '${p.pasadaDePlazo ? 'sesión ${p.sesiones}: plazo de ${p.plazo} cumplido, sigue porque va ganando' : 'sesión ${p.sesiones}/${p.plazo}'}',
                 style: const TextStyle(color: gris, fontSize: 12)),
             const SizedBox(height: 10),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -477,14 +497,24 @@ class _TarjetaPosicion extends StatelessWidget {
               Expanded(child: Dato('Entrada', fmtPrecio(p.entrada, mon))),
               Expanded(child: Dato('Ahora', fmtPrecio(p.ultimoPrecio, mon), color: colorDe(p.ultimoPrecio - p.entrada))),
               Expanded(
-                  child: Dato(p.stopSubido ? 'Stop ↑' : 'Stop', fmtPrecio(p.stop, mon),
+                  child: Dato(p.stopSubido ? 'Stop subido' : 'Stop', fmtPrecio(p.stop, mon),
                       color: p.stopSubido ? ambar : rojo)),
-              Expanded(child: Dato('Objetivo', fmtPrecio(p.objetivo, mon), color: verde)),
+              Expanded(
+                  child: Dato(p.objetivoSubido ? 'Objetivo subido' : 'Objetivo',
+                      fmtPrecio(p.objetivo, mon),
+                      color: verde)),
             ]),
+            if (p.objetivoSubido) ...[
+              const SizedBox(height: 6),
+              Text(
+                  'Objetivo inicial ${fmtPrecio(p.objetivoInicial, mon)}; ahora '
+                  '${fmtPrecio(p.objetivo, mon)}: lo subo mientras el valor sigue con buen ritmo.',
+                  style: const TextStyle(color: gris, fontSize: 12)),
+            ],
             if (p.stopSubido) ...[
               const SizedBox(height: 6),
               Text(
-                  'Stop inicial ${fmtPrecio(p.stopInicial, mon)} → ahora ${fmtPrecio(p.stop, mon)} '
+                  'Stop inicial ${fmtPrecio(p.stopInicial, mon)}; ahora ${fmtPrecio(p.stop, mon)} '
                   '(subido ${p.cambiosStop.length <= 1 ? 'una vez' : '${p.cambiosStop.length} veces'}). '
                   'Si se da la vuelta y vendo ahí: '
                   '${signo(p.resultadoPctSiVendeA(p.stop))}${pct(p.resultadoPctSiVendeA(p.stop))}.',
@@ -506,6 +536,10 @@ class _TarjetaPosicion extends StatelessWidget {
               Spacer(),
               Text('objetivo', style: TextStyle(fontSize: 10, color: gris)),
             ]),
+            if (motor != null) ...[
+              const SizedBox(height: 4),
+              BotonLaHeComprado(p: p, cartera: c, motor: motor!, alCambiar: alCambiar),
+            ],
           ]),
         ),
       ),

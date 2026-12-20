@@ -439,7 +439,7 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: forma('Sin mover el stop', fijo)),
-            Expanded(child: forma('Stop a la par del valor', pegado)),
+            Expanded(child: forma('Subiendo más el stop', pegado)),
           ]),
           if (ahora != null && antes != null) ...[
             const SizedBox(height: 6),
@@ -448,6 +448,9 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
           ],
           if (ahora != null && fijo != null)
             Text(frenteA('no mover el stop', fijo, ahora),
+                style: const TextStyle(fontSize: 12, color: gris)),
+          if (ahora != null && pegado != null)
+            Text(frenteA('subir más el stop', pegado, ahora),
                 style: const TextStyle(fontSize: 12, color: gris)),
         ]),
       );
@@ -474,14 +477,21 @@ class _PantallaAprendizajeState extends State<PantallaAprendizaje> {
                 'de la compra, el stop sube la mitad de lo que sube el valor. Cuando la '
                 'operación ya gana lo que arriesgaba, el stop pasa al precio de compra (ya no '
                 'pierde, salvo que abra de golpe por debajo) y sigue subiendo la mitad de lo '
-                'que suba el valor. Nunca lo bajo. Como el stop ya protege, dejo correr más las '
-                'ganancias: el objetivo está en $veces veces lo arriesgado y el plazo en '
-                '${Riesgo.sesionesMaximas} sesiones. Las operaciones compradas con versiones '
-                'anteriores conservan su objetivo y su plazo.\n\n'
-                'Aquí comparo cada día, con el histórico, cuatro formas de salir: la de ahora, '
-                'la de antes (stop quieto hasta ganar lo arriesgado, objetivo en el doble y 20 '
-                'sesiones) y, con el objetivo de ahora, no mover el stop o subirlo lo mismo que '
-                'sube el valor. Es el resultado medio por operación, ya con comisiones.',
+                'que suba el valor; desde que gana ${numero(Riesgo.stopDesde2, 0)} veces lo '
+                'arriesgado, tres cuartos. Nunca lo bajo.\n\n'
+                'El precio de venta tampoco es fijo: empieza en $veces veces lo arriesgado y, '
+                'mientras el valor sigue con buen ritmo (cierra por encima de su media de 14 '
+                'sesiones y esa media sube), lo voy subiendo para que quede a '
+                '${numero(Riesgo.objetivoMargen, 0)} veces lo arriesgado del último cierre. Y al '
+                'cumplir las ${Riesgo.sesionesMaximas} sesiones de plazo no vendo si la operación '
+                'va ganando: la mantengo mientras cierre por encima del precio de compra (como '
+                'mucho ${Riesgo.sesionesTope} sesiones). Las compras por subida fuerte y por '
+                'noticia conservan su objetivo y su plazo fijos.\n\n'
+                'Aquí comparo cada día, con el histórico, cuatro formas de salir: la de ahora; la '
+                'de antes (mismo stop, con el objetivo y el plazo fijos); y, con el objetivo y '
+                'el plazo de ahora, no mover el stop o subirlo más (tres cuartos de lo que sube '
+                'el valor desde que gana lo arriesgado). Es el resultado medio por operación, ya '
+                'con comisiones.',
                 style: const TextStyle(fontSize: 12, color: gris)),
             const SizedBox(height: 12),
             bolsa('espana', 'Bolsa española'),

@@ -256,6 +256,8 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
               builder: (_) => PantallaConfiguracion(motor: _motor!)));
           recargar();
         },
+        motor: _motor,
+        alCambiar: recargar,
       ),
       PantallaFoco(almacen: al, cartera: c),
       PantallaSimulaciones(cartera: c, almacen: al),

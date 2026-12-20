@@ -133,6 +133,34 @@ class PantallaHistorial extends StatelessWidget {
           ]),
         ),
       ),
+      if (cartera.operacionesReales.isNotEmpty) ...[
+        const Seccion('Mis operaciones de verdad'),
+        _ResumenReales(cartera.operacionesReales),
+        for (final o in cartera.operacionesReales)
+          Card(
+            child: ListTile(
+              leading: Icon(o.acierto ? Icons.check_circle : Icons.cancel,
+                  color: o.acierto ? verde : rojo),
+              title: Text(o.empresa),
+              subtitle: Text(
+                  '${fmtFecha(o.fechaEntrada)} a ${fmtFecha(o.fechaSalida)} · ${o.acciones} acciones · '
+                  'compra ${fmtPrecio(o.entrada, o.moneda == 'USD' ? r'$' : '€')}, venta '
+                  '${fmtPrecio(o.salida, o.moneda == 'USD' ? r'$' : '€')} · ${o.motivoSalida}',
+                  style: const TextStyle(fontSize: 12, color: gris)),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('${signo(o.resultadoEur)}${euros(o.resultadoEur)}',
+                      style:
+                          TextStyle(color: colorDe(o.resultadoEur), fontWeight: FontWeight.w600)),
+                  Text('${signo(o.resultadoPct)}${pct(o.resultadoPct)}',
+                      style: TextStyle(fontSize: 12, color: colorDe(o.resultadoPct))),
+                ],
+              ),
+            ),
+          ),
+      ],
       const Seccion('Operaciones cerradas'),
       if (ops.isEmpty) const Vacio('Todavía no se ha cerrado ninguna operación.'),
       for (final o in ops)
@@ -175,5 +203,25 @@ class PantallaHistorial extends StatelessWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// Lo que suman las operaciones de verdad que el usuario ha apuntado como vendidas.
+class _ResumenReales extends StatelessWidget {
+  final List<Operacion> ops;
+  const _ResumenReales(this.ops);
+
+  @override
+  Widget build(BuildContext context) {
+    final total = ops.fold<double>(0, (a, o) => a + o.resultadoEur);
+    final ganadas = ops.where((o) => o.acierto).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: Text(
+          sinPartir('${ops.length == 1 ? '1 operación cerrada' : '${ops.length} operaciones cerradas'}, '
+              '$ganadas con ganancia. Resultado: ${signo(total)}${euros(total)}, sin las '
+              'comisiones de tu bróker.'),
+          style: TextStyle(fontSize: 13, color: colorDe(total))),
+    );
   }
 }
