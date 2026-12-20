@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/escapadas.dart';
+import 'package:simulador_ibex/analisis/escenarios.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart';
 import 'package:simulador_ibex/analisis/indicadores.dart';
 import 'package:simulador_ibex/analisis/noticias.dart';
@@ -75,6 +76,18 @@ void main() {
       print('   ${o.empresa}: señal ${o.fechaSenal} · vale desde ${o.validaDesde} · puesta ${o.creada} '
           '· mínimo visto ${o.minimoVisto} · cierre ${o.precioReferencia} compra ${o.entrada} '
           'stop ${o.stop} objetivo ${o.objetivo}');
+      // El repaso de escenarios que se hizo al poner la orden
+      print('      REPASO (${o.escenarios.length} escenarios): ${resumenDeEscenarios(o.escenarios)}');
+      for (final e in o.escenarios) {
+        print('         ${fraseDeEscenario(e, nombreDe(indiceDe(mercadoDeSimbolo(o.simbolo))))}');
+      }
+      expect(o.escenarios, hasLength(5));
+      expect(o.escenarios.where((e) => e.casos > 0), isNotEmpty);
+    }
+    for (final s in [simboloPetroleo, simboloTipos]) {
+      final serie = al.leerSerieCompleta(s);
+      print('${nombreDe(s)}: ${serie?.velas.length} sesiones, hasta ${serie?.velas.last.fecha}');
+      expect(serie, isNotNull);
     }
     print('POSICIONES: ${c.posiciones.map((p) => '${p.empresa}${p.origen.isEmpty ? '' : ' [${p.origen}]'} entrada ${p.entrada} (${p.fechaEntrada}) mínimo al entrar ${p.minimoEntrada}').toList()}');
     print('Cambio \$/€: ${c.cambioUsd} · caja ${c.caja} · capital ${c.capitalInicial}');
