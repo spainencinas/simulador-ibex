@@ -644,6 +644,21 @@ Referencia, la salida de la 0.7.6-0.7.7 (stop a la mitad de la subida, objetivo 
   que en el periodo subió. «Sin mover el stop» es lo que más da y lo que más se
   aprovecha de eso: solo gana 1 de cada 5 operaciones y tiene 43 sesiones de media.
 
+### Comprobado con el código de la app
+
+- `medirSalidas` de la app con las mismas cuatro formas (20/12/2026, `prueba=senales` y
+  la prueba con datos reales del ensayo): ahora +0,77 % y +1,25 %; antes +0,30 % y
+  +0,62 %; sin mover el stop +2,05 % y +2,98 %; subiéndolo más +0,47 % y +0,82 %. Lo
+  mismo que en local, a la centésima.
+- Repaso con cartera (orientativo: cambia de una pasada a otra), con las reglas nuevas:
+  bolsa española +4,7 % al año (índice +3,4 %), caída máxima −28 %, 34 % de aciertos,
+  0,43 % de media al mes y 4 meses de 263 por encima del 10 %; Nasdaq +7,0 % al año
+  (índice +13,9 %), caída máxima −26 %, 40 % de aciertos, 0,64 % al mes y 3 meses de
+  263 por encima del 10 %. Con la 0.7.7: +1,7 % (caída máxima −70 %) y +5,5 %.
+- Con velas reales (posiciones de prueba compradas 12 sesiones antes): el objetivo de
+  dos de ellas subió un escalón y las copias «compradas de verdad» dieron sus alarmas
+  (una de venta al tocar el stop subido y dos de subir el stop) sin cerrarse solas.
+
 ### En la app
 
 - `estrategia.dart`: `Riesgo.stopDesde2`/`stopRitmo2` (4R y 0,75), `objetivoMargen`

@@ -3180,9 +3180,10 @@ String numero(double x, [int dec = 2]) {
 
 String euros(double x) => '${numero(x, 2)} €';
 
-/// Precio de una acción, con su moneda (€ o $).
+/// Precio de una acción, con su moneda (€ o $). Por debajo de 1 lleva cuatro decimales,
+/// que es como cotizan esos valores (y como se les calcula el stop).
 String fmtPrecio(double x, [String moneda = '€']) =>
-    '${numero(x, x.abs() < 100 ? 3 : 2)} $moneda';
+    '${numero(x, x.abs() < 1 ? 4 : (x.abs() < 100 ? 3 : 2))} $moneda';
 String pct(double x) => '${numero(x, 2)} %';
 String fmtFecha(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
