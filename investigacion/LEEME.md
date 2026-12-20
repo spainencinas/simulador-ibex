@@ -533,3 +533,152 @@ y la salida, y que se vea sobre el gráfico cómo está trabajando.
   el tipo de la variable a la vista, sí.
 - Las pantallas se revisaron en imagen (`app/test_pantallas/operacion_pantalla_test.dart`
   y `podcasts_pantalla_test.dart`, con precios y episodios inventados), no en un móvil.
+
+## Aviso de entrada con lo invertido (versión 0.7.8)
+
+Petición: que cuando el simulador entre en un valor lo diga, con la cantidad invertida en
+ese momento y el resultado del valor.
+
+- `Motor._avisarEntrada`: un solo aviso para las cinco formas de entrar («He entrado en
+  X», con «al momento», «a mitad de sesión», «por subida fuerte» o «por una noticia»
+  entre paréntesis). El texto (`textoDeEntrada`) dice las acciones y el precio, lo
+  invertido en el valor, cómo va (ya con comisiones) y lo invertido en toda la cartera.
+- `resumenDeCartera` abre el aviso de cada cierre; el aviso de venta dice sobre cuánto
+  invertido es el resultado y lo que queda invertido.
+- En Hoy: «Invertido ahora» en la cabecera, la tarjeta de entradas recientes y, en cada
+  operación, lo invertido, lo que vale y el resultado.
+
+## Cómo salen las compras según esté la bolsa (20/12/2026)
+
+Pregunta de fondo: por qué en estas semanas solo salen pérdidas. `medirSalidas` separa
+ahora el resultado de las señales (con la forma de salir del momento) según el índice
+esté por encima o por debajo de su media de 200 sesiones y más alto o más bajo que 20
+sesiones antes (clave `entornos`). Con las reglas iniciales y la salida de la 0.7.7,
+desde 2005 (20.412 señales en la bolsa española y 11.297 en el Nasdaq):
+
+| Entorno al dar la señal | Bolsa española | Nasdaq |
+|---|---|---|
+| Índice sobre su media de 200 | +0,31 % (±0,06) · 18.874 casos | +0,63 % (±0,09) · 10.984 |
+| Índice bajo su media de 200 | +0,16 % (±0,21) · 1.538 | +0,40 % (±0,52) · 313 |
+| Índice más alto que hace un mes | +0,25 % (±0,07) · 14.192 | +0,63 % (±0,10) · 8.575 |
+| Índice más bajo que hace un mes | +0,42 % (±0,11) · 6.220 | +0,62 % (±0,18) · 2.722 |
+| Bajo la media y cayendo | +0,26 % (±0,29) · 868 | +0,13 % (±0,77) · 172 |
+
+- No hay una diferencia que se sostenga: con el índice bajo su media sale algo menos,
+  pero dentro del margen de error (son pocos casos: las reglas iniciales ya penalizan
+  comprar ahí). Desde 2016, bajo la media: −0,05 % y +0,16 %. No da para una regla de
+  «no comprar con la bolsa bajista» mejor que la penalización que ya hay.
+- Lo que sí se ve por años (misma medición): el resultado medio por operación es
+  negativo en muchos de ellos (bolsa española: 2007, 2009-2011, 2014, 2015, 2018,
+  2021-2023; en 2026, −0,01 %; Nasdaq 2026, −0,56 %) y el total sale positivo por unos
+  pocos años muy buenos (2005, 2006, 2012, 2013, 2016, 2025). Ganan 4 de cada 10
+  operaciones: tres pérdidas seguidas al empezar pasan casi 1 vez de cada 4.
+- Sin el 1 % de operaciones mejores, la media de la bolsa española queda en −0,07 %
+  (+0,23 % en el Nasdaq): el resultado depende de no cortar las pocas que suben mucho.
+  De ahí lo siguiente.
+
+## Objetivo que sube con el valor y stop que acelera (versión 0.7.8)
+
+Petición: subir más el stop cuando el valor sube y, mientras la estimación sea que
+sigue con buen ritmo, seguir subiendo el precio de venta y el stop.
+
+### Banco de pruebas local (`investigacion/salidas/`)
+
+Para probar muchas reglas sin esperar a GitHub en cada una:
+
+- `app/test_red/senales_test.dart` (`[investigacion] prueba=senales`) exporta cada señal
+  del histórico tal como la da la app (valor, fechas, entrada, stop, objetivo y el
+  resultado con la salida vigente) y la puntuación diaria de cada valor. Salen cifradas
+  (carpeta `RESERVADO` del trabajo de investigación: llevan precios de Yahoo); en claro,
+  solo recuentos. `[datos]` exporta además petróleo (BZ=F, CL=F), tipos (^TNX, ^IRX),
+  oro, gas, dólar y criptomonedas.
+- `seguir.c` + `sim.py` repiten en local el seguimiento de `medirSalidas` (compilar con
+  `gcc -O3 -march=native -shared -fPIC -o libseguir.so seguir.c -lm`). `validar.py`:
+  con la salida de la 0.7.7 da lo mismo que la app en 20.407 de 20.412 operaciones
+  españolas y en 11.296 de 11.297 del Nasdaq (el resto, velas que cambian entre dos
+  descargas). `reglas.py` repite las funciones de `estrategia.dart` para calcular lo
+  que tienen que dar las pruebas.
+
+### Lo medido (resultado medio por operación, %, ya con comisiones)
+
+Referencia, la salida de la 0.7.6-0.7.7 (stop a la mitad de la subida, objetivo fijo en
+4R, 40 sesiones): +0,30 % y +0,62 %; frente al índice en los mismos días, −0,04 y −0,23.
+
+| Cambio (lo demás, igual que la referencia) | Bolsa española | Nasdaq |
+|---|---|---|
+| Stop a 0,6 desde 1R | +0,27 (−0,03 ± 0,01) | +0,58 (−0,05 ± 0,01) |
+| Stop a 0,75 desde 1R | +0,22 (−0,08 ± 0,01) | +0,52 (−0,11 ± 0,02) |
+| Stop a la par desde 1R | +0,14 (−0,15 ± 0,02) | +0,43 (−0,20 ± 0,03) |
+| Objetivo 6R, 60 sesiones | +0,54 (+0,25 ± 0,03) | +0,92 (+0,30 ± 0,04) |
+| Sin objetivo, 120 sesiones | +0,79 (+0,51 ± 0,06) | +1,43 (+0,84 ± 0,09) |
+| Solo objetivo móvil (plazo fijo) | +0,37 (+0,08 ± 0,02) | +0,72 (+0,09 ± 0,03) |
+| Solo seguir pasado el plazo si gana (objetivo fijo) | +0,46 (+0,17 ± 0,02) | +0,79 (+0,17 ± 0,03) |
+| **Objetivo móvil + seguir si gana + stop 0,75 desde 4R (0.7.8)** | **+0,78 (+0,50 ± 0,05)** | **+1,26 (+0,64 ± 0,08)** |
+| Lo mismo sin acelerar el stop | +0,80 | +1,37 |
+| Lo mismo con el stop a 0,75 desde 1R | +0,47 | +0,83 |
+| Lo mismo sin mover el stop | +2,05 | +2,99 |
+
+- Subir el stop más deprisa resta siempre, tanto más cuanto antes se empieza. Con las
+  reglas nuevas, acelerarlo desde 4R cuesta 0,03 ± 0,02 y 0,13 ± 0,04 puntos; desde 3R,
+  0,05 y 0,20; desde 1R, lo de la tabla. Se deja desde 4R (afecta al 6 % de las
+  operaciones, las que más han subido): es donde menos cuesta atender la petición.
+- Lo que más cambia es dejar correr: que el objetivo se aleje mientras el valor sigue
+  con ritmo y no vender por plazo lo que va ganando. La regla elegida mejora en las dos
+  mitades del periodo (bolsa española +1,16 y +0,51; antes +0,29 y +0,30; Nasdaq +0,41
+  y +1,91; antes +0,26 y +0,90), frente al índice en los mismos días pasa a +0,28 y
+  +0,10, y por sesión dentro rinde más (0,030 % y 0,051 %; antes 0,016 % y 0,036 %).
+  Por años mejora a la referencia en 13 de 22 (bolsa española) y 16 de 22 (Nasdaq): en
+  los años malos queda parecido o algo peor y en los buenos, bastante mejor.
+- Cómo decidir que «sigue con buen ritmo» casi no cambia el resultado (cierre sobre la
+  media de 14 con la media subiendo, mejor cierre reciente, puntuación de compra...):
+  cerca del objetivo el valor siempre va fuerte. Se usa la más fácil de explicar.
+- Margen del objetivo: 1R +0,59/+1,00; 2R +0,75/+1,24; 3R +0,79/+1,34; 4R +0,83/+1,33.
+  En escalones de medio R sale igual que continuo y avisa menos. Tope de sesiones: 80
+  +0,62/+1,09; 120 +0,75/+1,24; 250 +0,87/+1,51 (se deja en 120).
+- Acercar el stop cuando el valor pierde el ritmo, resta (−0,03 a −0,17 y −0,11 a
+  −0,26). No mover nada antes de ganar 1R daría +0,10 y +0,20 más; se mantiene la mitad
+  de la subida, que fue la petición de la 0.7.6.
+- Reservas de siempre, aquí más: las reglas nuevas ganan por la cola (bolsa española:
+  sin el 1 % de operaciones mejores la media queda en +0,03 %; Nasdaq, +0,41 %), los
+  valores son los que cotizan hoy y más sesiones dentro es más exposición a un mercado
+  que en el periodo subió. «Sin mover el stop» es lo que más da y lo que más se
+  aprovecha de eso: solo gana 1 de cada 5 operaciones y tiene 43 sesiones de media.
+
+### En la app
+
+- `estrategia.dart`: `Riesgo.stopDesde2`/`stopRitmo2` (4R y 0,75), `objetivoMargen`
+  (3R), `objetivoPaso` (0,5R), `sesionesTope` (120); `sigueConRitmo`, `nivelDeObjetivo`
+  y `revisarAlCierre`, que es la revisión de cada cierre (plazo, objetivo, stop) y la
+  usan igual el motor, el repaso con cartera y `medirEntradas`.
+- `Posicion.objetivo` ya no es fijo: `objetivoInicial`, `cambiosObjetivo` y
+  `objetivoMovil` (las compras por señal técnica; las abiertas con la 0.7.6 o la 0.7.7
+  pasan a serlo; subidas fuertes y noticias, no: no se han medido). Avisos: «Subo el
+  stop y el objetivo de X» y «Mantengo X pasado el plazo».
+- `variantesDeStop` (lo que la app mide cada día y enseña en Aprender): `ahora`, `antes`
+  (0.7.6-0.7.7), `fijo` y `pegado` (0,75 desde 1R), las dos últimas con el objetivo y el
+  plazo de ahora. `versionDeReglas` = 3 para que el repaso se rehaga.
+
+## Compradas por mí y alarmas fuertes (versión 0.7.8)
+
+Petición: un botón para pasar a «comprados» los valores que la app marca como
+interesantes y, desde ahí, alarmas muy fuertes para comprar, vender o ajustar el stop.
+
+- `Cartera.reales` (posiciones con `real: true` y `precioReal`), `operacionesReales` y
+  `vigiladas` (órdenes con la alarma de compra pedida). `Motor.marcarComprada` copia el
+  plan de la operación del simulador si la hay (misma entrada de referencia, stop,
+  objetivo y sesiones; el coste y las acciones, los del usuario); con solo la orden usa
+  su stop y pone el objetivo a 4R del precio pagado; sin nada, stop a 2 ATR.
+- `_gestionarPosiciones(reales: true)`: las mismas reglas, pero cuando toca vender no
+  cierra: apunta motivo, precio y sesión en la posición y crea un aviso de tipo
+  `alarma` («VENDE X: ha tocado el stop»); lo recuerda una vez al día hasta que se
+  marca vendida (`marcarVendida`) o se deja de seguir. Las subidas de stop y de
+  objetivo también son alarmas («SUBE EL STOP de X a…»). La alarma de compra
+  («COMPRA X») suena cuando el simulador entra en un valor vigilado.
+- `servicios/notificaciones.dart`: canal `alarmas_v1` con importancia máxima, sonido de
+  alarma del sistema por el canal de alarmas, vibración larga y, de 8:00 a 22:30,
+  insistente durante un minuto; debajo queda el aviso normal. No se ha probado en un
+  móvil de verdad: si el canal falla, queda el aviso normal.
+- Límites que la app dice en pantalla: no es una recomendación, no compra ni vende, y
+  la alarma depende del análisis de cada 20 minutos (Android puede retrasarlo): no
+  sustituye a un stop puesto en el bróker. El resultado de las compradas de verdad no
+  incluye las comisiones del bróker del usuario.

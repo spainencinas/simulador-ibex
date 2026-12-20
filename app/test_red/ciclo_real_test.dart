@@ -265,6 +265,16 @@ void main() {
             '${(v['porStopPct'] as num).toStringAsFixed(0)} % · por objetivo '
             '${(v['porObjetivoPct'] as num).toStringAsFixed(0)} %');
       }
+      // Lo mismo (la forma de salir de ahora), según cómo estaba la bolsa al dar la señal
+      for (final e in (r?['entornos'] as List?) ?? const []) {
+        final mit = e['mitades'] as List;
+        print('   ENTORNO ${(e['nombre'] as String).padRight(26)} ${e['casos']} casos · media '
+            '${(e['mediaPct'] as num).toStringAsFixed(2)} % (± '
+            '${(e['errorPct'] as num).toStringAsFixed(2)}) · aciertos '
+            '${(e['aciertosPct'] as num).toStringAsFixed(1)} % · mitades '
+            '${(mit[0]['mediaPct'] as num).toStringAsFixed(2)} (${mit[0]['casos']}) y '
+            '${(mit[1]['mediaPct'] as num).toStringAsFixed(2)} (${mit[1]['casos']})');
+      }
       if (varianteDeStop(r, 'ahora') != null) bolsasConStop++;
     }
     if (aviso != null) expect(bolsasConStop, greaterThan(0));
@@ -300,25 +310,65 @@ void main() {
           stop: stop,
           ultimoPrecio: entrada,
           minimoEntrada: v.minimo,
+          maxSesiones: Riesgo.sesionesMaximas,
+          objetivoMovil: true,
         )
       ));
     }
     candidatos.sort((a, b) => b.$1.compareTo(a.$1));
     final cStop = Cartera(capitalInicial: 10000, importePorOperacion: 2000, maxOperaciones: 5);
     cStop.posiciones.addAll([for (final x in candidatos.take(6)) x.$2]);
+    // Las tres primeras, además, como compradas de verdad (mismas reglas, solo alarmas)
+    cStop.reales.addAll([
+      for (final x in candidatos.take(3))
+        Posicion.fromJson({...x.$2.toJson(), 'real': true, 'precioReal': x.$2.entrada})
+    ]);
     final avisosStop = await motor.probarOrdenes(cStop, DateTime.now());
     print('STOP CON VELAS REALES (${cStop.posiciones.length} abiertas, '
         '${cStop.operaciones.length} cerradas):');
     for (final p in cStop.posiciones) {
       print('   ABIERTA ${p.empresa}: entrada ${p.entrada} (${p.fechaEntrada}) · ahora '
           '${p.ultimoPrecio} · stop inicial ${p.stopInicial} → ahora ${p.stop} · objetivo '
-          '${p.objetivo} · subidas ${[for (final x in p.cambiosStop) '${x.fecha.day}/${x.fecha.month} ${x.stop}']}');
+          '${p.objetivoInicial} → ${p.objetivo} · subidas del stop '
+          '${[for (final x in p.cambiosStop) '${x.fecha.day}/${x.fecha.month} ${x.stop}']} · '
+          'del objetivo ${[for (final x in p.cambiosObjetivo) '${x.fecha.day}/${x.fecha.month} ${x.stop}']}');
       var anterior = p.stopInicial;
       for (final x in p.cambiosStop) {
         expect(x.stop, greaterThan(anterior));
         anterior = x.stop;
       }
       expect(p.stop, anterior);
+      // El objetivo solo sube, y cada subida queda apuntada
+      var objetivoAnterior = p.objetivoInicial;
+      for (final x in p.cambiosObjetivo) {
+        expect(x.stop, greaterThan(objetivoAnterior));
+        objetivoAnterior = x.stop;
+      }
+      expect(p.objetivo, objetivoAnterior);
+    }
+    // Las compradas de verdad no se cierran solas: o siguen como su gemela del simulador
+    // o quedan pendientes de vender con su alarma
+    expect(cStop.reales, hasLength(candidatos.length < 3 ? candidatos.length : 3));
+    final alarmas = avisosStop.where((a) => a.tipo == 'alarma').toList();
+    print('COMPRADAS DE VERDAD: ${cStop.reales.length} · alarmas ${alarmas.length}');
+    for (final a in alarmas) {
+      print('   ${a.titulo}\n      ${a.texto}');
+    }
+    for (final p in cStop.reales) {
+      print('   ${p.empresa}: stop ${p.stop} · objetivo ${p.objetivo} · '
+          '${p.tocaVender ? 'TOCA VENDER (${p.ventaMotivo}, ${p.ventaPrecio})' : 'sigue'}');
+      Posicion? gemela;
+      for (final x in cStop.posiciones) {
+        if (x.simbolo == p.simbolo) gemela = x;
+      }
+      if (gemela != null) {
+        expect(p.tocaVender, isFalse);
+        expect(p.stop, gemela.stop);
+        expect(p.objetivo, gemela.objetivo);
+      } else {
+        expect(p.tocaVender, isTrue);
+        expect(alarmas.any((a) => a.titulo.startsWith('VENDE ${p.empresa}')), isTrue);
+      }
     }
     for (final o in cStop.operaciones) {
       print('   CERRADA ${o.empresa}: ${o.motivoSalida} el ${o.fechaSalida} · entrada ${o.entrada} '
