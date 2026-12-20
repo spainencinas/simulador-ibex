@@ -315,8 +315,12 @@ List<ResultadoEscenario> repasarEscenarios({
 /// El título con la primera letra en minúscula, para ponerlo dentro de una frase.
 String _dentro(String titulo) => titulo[0].toLowerCase() + titulo.substring(1);
 
-String _pct(double x, [int dec = 1]) =>
-    '${x >= 0 ? '+' : '−'}${x.abs().toStringAsFixed(dec).replaceAll('.', ',')} %';
+/// Un porcentaje con su signo («+2,5 %», «−0,3 %»); lo que redondea a cero va sin signo.
+String _pct(double x, [int dec = 1]) {
+  final cifra = x.abs().toStringAsFixed(dec);
+  final signo = double.parse(cifra) == 0 ? '' : (x > 0 ? '+' : '−');
+  return '$signo${cifra.replaceAll('.', ',')} %';
+}
 
 /// Un escenario en una frase: «Guerra o ataque (6 casos): −1,5 % de media en 20
 /// sesiones (el IBEX 35 −1,4 %); subió en 3; con este stop habría saltado en 5.»

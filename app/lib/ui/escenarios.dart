@@ -21,8 +21,11 @@ class FilaEscenario extends StatelessWidget {
   final String nombreIndice;
   const FilaEscenario(this.r, this.nombreIndice, {super.key});
 
-  /// Un porcentaje con su signo y un decimal («+2,5 %»).
-  static String _p(double x) => '${x > 0 ? '+' : (x < 0 ? '−' : '')}${numero(x.abs(), 1)} %';
+  /// Un porcentaje con su signo y un decimal («+2,5 %»); lo que redondea a cero, sin signo.
+  static String _p(double x) {
+    final cero = double.parse(x.abs().toStringAsFixed(1)) == 0;
+    return '${cero ? '' : (x > 0 ? '+' : '−')}${numero(x.abs(), 1)} %';
+  }
 
   @override
   Widget build(BuildContext context) {

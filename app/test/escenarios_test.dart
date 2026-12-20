@@ -84,7 +84,7 @@ void main() {
       expect(guerra.enMarcha, isFalse);
       expect(guerra.pocosCasos, isTrue);
       expect(fraseDeEscenario(guerra, 'IBEX 35'),
-          'Guerra o ataque (1 caso, pocos): −3,0 % de media en 20 sesiones (el IBEX 35 +0,0 %); '
+          'Guerra o ataque (1 caso, pocos): −3,0 % de media en 20 sesiones (el IBEX 35 0,0 %); '
           'subió en 0; con este stop habría saltado en 1.');
       // Con un stop más lejos que la caída, no salta
       final lejos = repasarEscenarios(
