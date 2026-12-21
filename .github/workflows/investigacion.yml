@@ -12,7 +12,9 @@ name: Investigación
 
 on:
   push:
-    branches: [main]
+    # «desarrollo»: lo que se está haciendo para la versión siguiente mientras la de main
+    # espera a publicarse. Aquí solo se analiza y se prueba; el APK solo sale de main.
+    branches: [main, desarrollo]
   workflow_dispatch:
 
 permissions:
