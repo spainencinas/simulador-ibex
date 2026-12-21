@@ -810,26 +810,43 @@ horas y el resto cada 24.
 ### El servidor de novedades falla a menudo
 
 Lo más llamativo de las pruebas (`app/test_red/youtube_test.dart`, `prueba=youtube`,
-21/12/2026, desde GitHub): el servidor contesta «503» a la mayoría de las peticiones,
-y no depende del canal.
+desde GitHub, el 21/12/2026 entre las 06:10 y las 07:00 UTC): el servidor contesta
+«503» a la mayoría de las peticiones, sin que dependa del canal, y cada vez a más
+según avanzaba la mañana.
 
-- Primera prueba, una petición por canal: contestaron bien 17 de 54.
-- Segunda, 101 canales en cinco pasadas (cada pasada vuelve a pedir los que fallaron,
-  con 20 a 90 segundos entre una y otra): 29 de 101, 30 de 72, 14 de 42, 9 de 28 y 8
-  de 19. En total 262 peticiones y 90 leídas: falló el 66 %.
-- Tercera, con el código de la app (tres intentos por canal, con 2 y 4 segundos de
-  espera) sobre los 39 canales de la lista de ese momento: 17 de 39 en la primera
-  pasada, 13 de 22 en la segunda, 3 de 9 y 0 de 6. De 183 peticiones fallaron 150 (el
-  82 %); quedaron leídos 33 de 39.
+- Primera prueba (06:10 UTC), una petición por canal: contestaron bien 17 de 54.
+- Segunda (06:20), 101 canales en cinco pasadas (cada pasada vuelve a pedir los que
+  fallaron, con 20 a 90 segundos entre una y otra): 29 de 101, 30 de 72, 14 de 42, 9
+  de 28 y 8 de 19. En total 262 peticiones y 90 leídas: falló el 66 %.
+- Tercera (06:40), ya con el código de la app (tres intentos por canal, con 2 y 4
+  segundos de espera) sobre los 39 canales de la lista de ese momento: 17 de 39 en la
+  primera pasada, 13 de 22 en la segunda, 3 de 9 y 0 de 6. De 183 peticiones fallaron
+  150 (el 82 %); quedaron leídos 33 de 39.
+- Cuarta (06:55), con los 40 de la lista definitiva: 12 de 40, 3 de 28, 6 de 25 y 4 de
+  19. De 303 peticiones fallaron 278 (el 92 %); quedaron leídos 25 de 40.
 - Pedir las mismas novedades por la lista de subidas del canal (`playlist_id=UU…`)
   falla igual: 6 de 24.
 
-Por eso la app pide cada canal hasta tres veces (`intentosDeVideo`) y, si no sale, lo
-vuelve a intentar al cuarto de hora (`Escucha.reintentoDeVideo`; un podcast espera una
-hora). No se ha podido probar desde un móvil en España: puede que falle menos (o más)
-que desde GitHub, y tampoco se ha comprobado allí que el canal de novedades no pida el
-consentimiento de cookies que sí piden las páginas de YouTube en Europa. En la vista
-se ve cuándo se leyó cada canal y, si falló, por qué.
+No es cosa de esta app: desde diciembre de 2025 hay avisos de que ese servidor de
+YouTube falla a ratos, con errores 404 y 500, y de que va por horas del día
+([foro de Google para desarrolladores](https://discuss.ai.google.dev/t/youtube-rss-feed-endpoint-returns-404-errors/113379),
+[foro de n8n](https://community.n8n.io/t/youtube-rss-feed-endpoint-returns-404-errors/241692),
+[WP RSS Aggregator](https://finder.wprssaggregator.com/rss-feeds/platform/youtube)).
+
+Por eso la app:
+
+- pide cada canal hasta tres veces (`intentosDeVideo`) y, si no sale, lo vuelve a
+  intentar al cuarto de hora (`Escucha.reintentoDeVideo`; un podcast espera una hora);
+- lee en cada ciclo hasta 12 canales de YouTube además de los 12 podcasts
+  (`Escucha.videosPorCiclo`), para que los reintentos de unos no quiten el sitio a los
+  otros;
+- enseña en la vista cuándo leyó cada canal y, si falló, por qué.
+
+Con un fallo del 80 al 90 % cada canal necesita varios ciclos: los vídeos pueden tardar
+horas en aparecer. No se ha podido probar desde un móvil en España: puede que allí
+falle menos (o más) que desde GitHub, y tampoco se ha comprobado que el canal de
+novedades no pida el consentimiento de cookies que sí piden las páginas de YouTube en
+Europa.
 
 ### Qué entiende (tercera prueba, 495 vídeos de 33 canales)
 

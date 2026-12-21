@@ -191,9 +191,10 @@ String idiomaDelCanal(String texto) {
 }
 
 /// Veces que se pide el canal de novedades de un canal de YouTube antes de darlo por
-/// fallido. Su servidor contesta «503» a más de la mitad de las peticiones, sin que
-/// dependa del canal: en la prueba (investigacion/LEEME.md, «Vídeos de YouTube») a la
-/// primera se leyeron 29 de 101 canales y, pidiendo otra vez los que fallaban, 30 de 72.
+/// fallido. Su servidor contesta «503» a la mayoría de las peticiones (del 66 al 92 %
+/// en las pruebas), sin que dependa del canal: a la primera se leyeron 29 de 101
+/// canales y, pidiendo otra vez los que fallaban, 30 de 72 (investigacion/LEEME.md,
+/// «Vídeos de YouTube»).
 const intentosDeVideo = 3;
 
 /// Lee lo más nuevo de un canal. Los canales de podcast traen todos sus episodios
@@ -667,8 +668,10 @@ class Escucha {
   /// lo que no sale ahora suele salir en el ciclo siguiente).
   static const reintento = Duration(hours: 1), reintentoDeVideo = Duration(minutes: 15);
 
-  /// Canales que se leen como mucho en un ciclo (el resto, en los siguientes).
-  static const porCiclo = 12;
+  /// Canales que se leen como mucho en un ciclo (el resto, en los siguientes). Los de
+  /// YouTube llevan su cupo aparte: su servidor falla a menudo y, a fuerza de
+  /// reintentarlos, no deben quitar el sitio a los podcasts (ni al revés).
+  static const porCiclo = 12, videosPorCiclo = 12;
 
   /// Hasta cuántos días de antigüedad se recoge un episodio.
   static const diasRecientes = 4;
@@ -815,7 +818,12 @@ class Escucha {
                 : ms - ultima(p) >= (p.diario ? cadaDiario : cadaOtros).inMilliseconds)
               p
         ]..sort((a, b) => ultima(a).compareTo(ultima(b)));
-        final lote = canalesDePrueba != null ? tocan : tocan.take(porCiclo).toList();
+        final lote = canalesDePrueba != null
+            ? tocan
+            : [
+                ...tocan.where((p) => !p.video).take(porCiclo),
+                ...tocan.where((p) => p.video).take(videosPorCiclo),
+              ];
         if (lote.isNotEmpty) {
           final nv = lote.where((p) => p.video).length;
           progreso?.call(nv == 0

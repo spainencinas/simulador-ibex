@@ -252,6 +252,48 @@ void main() {
     });
   });
 
+  test('en cada ciclo, los canales de YouTube y los podcasts llevan su cupo aparte', () async {
+    final al = Almacen(Directory.systemTemp.createTempSync('videos').path);
+    final escucha = Escucha(al);
+    final lista = [
+      for (var k = 0; k < 14; k++)
+        Podcast('yt_inventado_$k', 'Canal inventado $k', 'Nadie',
+            '${novedadesDeYouTube}UCinventado${k.toString().padLeft(13, '0')}',
+            idioma: 'es', video: true),
+      for (var k = 0; k < 14; k++)
+        Podcast('inventado_$k', 'Podcast inventado $k', 'Nadie', 'https://ejemplo.test/$k.xml',
+            idioma: 'es'),
+    ];
+    final ahora = DateTime.utc(2026, 11, 2, 12);
+    final deVideo = utf8.encode(novedades([Vid('v1', 'Mercados hoy', lunes)]));
+    final dePodcast = utf8.encode(canalDePodcast('Mercados hoy', lunes));
+    final pedidas = <String>[];
+    final cliente = MockClient((peticion) async {
+      if (peticion.url.host.contains('apple.com')) {
+        return http.Response('{"feed":{"entry":[]}}', 200);
+      }
+      pedidas.add('${peticion.url}');
+      return http.Response.bytes(
+          peticion.url.host.contains('youtube.com') ? deVideo : dePodcast, 200);
+    });
+    final r1 = await escucha.ciclo(ahora: ahora, lista: lista, cliente: cliente, pausa: Duration.zero);
+    expect(Escucha.porCiclo, 12);
+    expect(Escucha.videosPorCiclo, 12);
+    expect(r1.leidos, 24);
+    expect(pedidas.where((u) => u.contains('youtube.com')), hasLength(12));
+    expect(pedidas.where((u) => u.contains('ejemplo.test')), hasLength(12));
+    // Los que quedaron, en el ciclo siguiente
+    pedidas.clear();
+    final r2 = await escucha.ciclo(
+        ahora: ahora.add(const Duration(minutes: 20)),
+        lista: lista,
+        cliente: cliente,
+        pausa: Duration.zero);
+    expect(r2.leidos, 4);
+    expect(pedidas.where((u) => u.contains('youtube.com')), hasLength(2));
+    expect(pedidas.where((u) => u.contains('ejemplo.test')), hasLength(2));
+  });
+
   test('la lista de canales de YouTube está bien formada', () {
     final ids = <String>{}, canales = <String>{};
     for (final p in canalesDeVideo) {
