@@ -1,0 +1,626 @@
+
+  ╔════════════════════════════════════════════════════════════════════════════╗
+  ║                 Welcome to Flutter! - https://flutter.dev                  ║
+  ║                                                                            ║
+  ║ The Flutter tool uses Google Analytics to anonymously report feature usage ║
+  ║ statistics and basic crash reports. This data is used to help improve      ║
+  ║ Flutter tools over time.                                                   ║
+  ║                                                                            ║
+  ║ Flutter tool analytics are not sent on the very first run. To disable      ║
+  ║ reporting, type 'flutter config --no-analytics'. To display the current    ║
+  ║ setting, type 'flutter config'. If you opt out of analytics, an opt-out    ║
+  ║ event will be sent, and then no further information will be sent by the    ║
+  ║ Flutter tool.                                                              ║
+  ║                                                                            ║
+  ║ By downloading the Flutter SDK, you agree to the Google Terms of Service.  ║
+  ║ The Google Privacy Policy describes how data is handled in this service.   ║
+  ║                                                                            ║
+  ║ Moreover, Flutter includes the Dart SDK, which may send usage metrics and  ║
+  ║ crash reports to Google.                                                   ║
+  ║                                                                            ║
+  ║ Read about data we send with crash reports:                                ║
+  ║ https://flutter.dev/to/crash-reporting                                     ║
+  ║                                                                            ║
+  ║ See Google's privacy policy:                                               ║
+  ║ https://policies.google.com/privacy                                        ║
+  ║                                                                            ║
+  ║ To disable animations in this tool, use                                    ║
+  ║ 'flutter config --no-cli-animations'.                                      ║
+  ╚════════════════════════════════════════════════════════════════════════════╝
+
+Recreating project ....
+  README.md (created)
+  test/widget_test.dart (created)
+  .gitignore (created)
+  android/app/src/main/kotlin/com/encinas/simulador_ibex/MainActivity.kt (created)
+  android/app/build.gradle (created)
+  android/build.gradle (created)
+  android/simulador_ibex_android.iml (created)
+  simulador_ibex.iml (created)
+  android/gradle.properties (created)
+  android/app/src/debug/AndroidManifest.xml (created)
+  android/app/src/profile/AndroidManifest.xml (created)
+  android/app/src/main/AndroidManifest.xml (created)
+  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/drawable-v21/launch_background.xml (created)
+  android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-hdpi/ic_launcher.png (created)
+  android/app/src/main/res/drawable/launch_background.xml (created)
+  android/app/src/main/res/values/styles.xml (created)
+  android/app/src/main/res/values-night/styles.xml (created)
+  android/app/src/main/res/mipmap-mdpi/ic_launcher.png (created)
+  android/settings.gradle (created)
+  android/.gitignore (created)
+  android/gradle/wrapper/gradle-wrapper.properties (created)
+  .idea/modules.xml (created)
+  .idea/workspace.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/libraries/Dart_SDK.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
+Resolving dependencies...
+Downloading packages...
+Got dependencies.
+Wrote 32 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ cd .
+  $ flutter run
+
+Your application code is in ./lib/main.dart.
+
+Versión 0.7.9 compilación 22
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.encinas.simulador_ibex"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.encinas.simulador_ibex"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        estable {
+            storeFile file("/home/runner/work/simulador-ibex/simulador-ibex/android-config/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.estable
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <application
+        android:label="Simulador IBEX"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_archivos"/>
+        </provider>
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>
+
+Icono copiado
+MainActivity sustituida en /home/runner/work/simulador-ibex/simulador-ibex/app/android/app/src/main/kotlin/com/encinas/simulador_ibex/MainActivity.kt
+Resolving dependencies...
+Downloading packages...
+  async 2.11.0 (2.13.1 available)
+  boolean_selector 2.1.1 (2.1.2 available)
+  characters 1.3.0 (1.4.1 available)
+  clock 1.1.1 (1.1.3 available)
+  collection 1.18.0 (1.19.1 available)
+  dbus 0.7.12 (0.8.1 available)
+  fake_async 1.3.1 (1.3.3 available)
+  ffi 2.1.3 (2.2.0 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  flutter_local_notifications 17.2.4 (23.2.0 available)
+  flutter_local_notifications_linux 4.0.1 (9.0.0 available)
+  flutter_local_notifications_platform_interface 7.2.0 (13.0.0 available)
+  http_parser 4.0.2 (4.1.3 available)
+  leak_tracker 10.0.5 (11.0.2 available)
+  leak_tracker_flutter_testing 3.0.5 (3.0.10 available)
+  leak_tracker_testing 3.0.1 (3.0.2 available)
+  lints 4.0.0 (6.1.0 available)
+  matcher 0.12.16+1 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.15.0 (1.19.0 available)
+  path 1.9.0 (1.9.1 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.2.15 (2.3.2 available)
+  path_provider_foundation 2.4.1 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  petitparser 6.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  source_span 1.10.0 (1.10.2 available)
+  stack_trace 1.11.1 (1.12.2 available)
+  stream_channel 2.1.2 (2.1.4 available)
+  string_scanner 1.2.0 (1.4.1 available)
+  term_glyph 1.2.1 (1.2.2 available)
+  test_api 0.7.2 (0.7.16 available)
+  timezone 0.9.4 (0.11.2 available)
+  url_launcher 6.3.1 (6.3.3 available)
+  url_launcher_android 6.3.14 (6.3.35 available)
+  url_launcher_ios 6.3.3 (6.4.2 available)
+  url_launcher_linux 3.2.1 (3.2.3 available)
+  url_launcher_macos 3.2.2 (3.2.6 available)
+  url_launcher_web 2.3.3 (2.4.3 available)
+  url_launcher_windows 3.1.4 (3.1.7 available)
+  vector_math 2.1.4 (2.4.4 available)
+  vm_service 14.2.5 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  workmanager 0.5.2 (0.10.10 available)
+  xml 6.5.0 (7.2.0 available)
+Got dependencies!
+48 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing app...                                                
+
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:28:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:32:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:34:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:37:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:39:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:42:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:57:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:59:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:61:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:64:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:68:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:70:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:74:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:76:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:80:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:82:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:89:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:92:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:93:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:94:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:95:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:96:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:97:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:99:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:103:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:105:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:107:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:108:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:110:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:114:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:115:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:121:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:130:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:136:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:144:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:147:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:151:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:157:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:160:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:162:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:168:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:169:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:170:36 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:174:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:178:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:184:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:186:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:188:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:194:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:197:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:199:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:201:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:207:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:209:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:213:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:216:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:219:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:220:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:222:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:224:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:227:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:232:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:235:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:239:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:242:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:254:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:259:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:271:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:273:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:284:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:340:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:343:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:366:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:368:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:371:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:387:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:395:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:410:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:414:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:435:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:439:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:447:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:448:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/ciclo_real_test.dart:449:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:22:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:42:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:58:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:62:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:71:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:77:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:79:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:107:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:111:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:112:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/diagnostico_test.dart:113:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:24:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:57:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:60:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:62:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:63:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:65:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:66:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:67:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/entradas_test.dart:68:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escape_test.dart:24:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escape_test.dart:29:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escape_test.dart:39:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escape_test.dart:59:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escenarios_test.dart:29:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escenarios_test.dart:33:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escenarios_test.dart:42:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escenarios_test.dart:45:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/escenarios_test.dart:50:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/exportar_test.dart:43:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/exportar_test.dart:49:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/exportar_test.dart:68:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/exportar_test.dart:73:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:22:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:37:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:38:13 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:44:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:49:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/fuentes_test.dart:51:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:47:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:57:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:60:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:69:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:75:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:77:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:83:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:90:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:125:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:129:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:148:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:163:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:168:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:173:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/podcasts_test.dart:179:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:29:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:80:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:84:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:87:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:88:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:94:11 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:106:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:108:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/salidas_test.dart:116:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:29:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:39:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:56:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:58:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:65:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:105:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/senales_test.dart:107:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:76:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:84:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:93:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:115:7 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:127:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:129:5 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:145:9 • avoid_print
+   info • Don't invoke 'print' in production code • test_red/youtube_test.dart:149:9 • avoid_print
+
+162 issues found. (ran in 9.7s)
+
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: la orden de compra se fija la víspera por debajo del cierre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: el precio de compra se ajusta con las órdenes ejecutadas o no
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: las órdenes antiguas se convierten en orden limitada al cierre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: la orden vale para la primera sesión que quede por delante, nunca para un día después
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: para enseñar una orden: la sesión que le toca vista desde ahora
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/prevision_test.dart: franja de compras a mitad de sesión
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: si pedí la alarma de compra de ese valor, suena al entrar el simulador
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: una orden puesta la víspera vale toda la sesión
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: una orden puesta con la sesión empezada no aprovecha una bajada anterior
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: con la sesión empezada también vale un mínimo nuevo por debajo de mi precio
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: si el precio no vuelve a bajar, la orden caduca al cierre sin tocar lo aprendido
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: recién puesta: si el precio ya es mejor, compra al que hay; si perdió el stop, no
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: las órdenes que una versión anterior dejó para «mañana» pasan a valer hoy
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: el análisis que llega con la sesión empezada pone las órdenes para hoy
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: a punto de cerrar no se ponen órdenes con el cierre anterior; tras el cierre, las de mañana
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: compra al momento si no baja a mi precio y se va hacia arriba, lo compra al precio que hay
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: compra al momento si sube poco, espera; si cuando lo ve ya ha subido demasiado, no lo persigue
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: compra al momento no compra al momento fuera de la franja ni si está desactivado
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: compra al momento si antes ha bajado a mi precio, manda la orden prevista
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/ordenes_test.dart: compra al momento la preferencia se guarda con la cartera
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: lectura de las novedades de un canal saca los valores del título y de la descripción de cada vídeo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: lectura de las novedades de un canal si el servidor de YouTube falla se vuelve a pedir, hasta tres veces
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: lectura de las novedades de un canal en el ciclo, un canal que falla se apunta y se reintenta al cuarto de hora
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en cada ciclo, los canales de YouTube y los podcasts llevan su cupo aparte
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: la lista de canales de YouTube está bien formada
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: la regla hasta ganar cuatro veces lo arriesgado el stop sube la mitad, como antes
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: la regla desde ahí sube tres cuartos de lo que suba el valor
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: lo que pasa después de un vídeo se mide aparte de los podcasts
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: la regla el objetivo queda a tres veces lo arriesgado del cierre, en escalones de medio
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: la regla la revisión de cada cierre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: la regla buen ritmo: cierra sobre su media de 14 sesiones y esa media sube
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador avisa cuando un vídeo habla de un valor de la cartera
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador si lo nombran un podcast y un vídeo, el aviso lo dice
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador también avisa de lo que el usuario ha comprado de verdad
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador el objetivo sube con el valor, avisa y queda en el historial
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador las operaciones sin las reglas nuevas conservan su objetivo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador cumplido el plazo, sigue mientras va ganando y se vende cuando deja de ganar
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador sin las reglas nuevas se vende al cumplir el plazo aunque vaya ganando
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador como mucho, 120 sesiones
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: en el simulador las abiertas con la 0.7.6 o la 0.7.7 por señal técnica pasan a las reglas nuevas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí copia el plan de la operación del simulador y avisa con alarma, sin vender
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí con solo la orden de compra, usa el stop de la orden
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí sin operación ni orden, pone el stop a la distancia de siempre de su precio
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí si el análisis está trabajando, pide esperar
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí dejar de seguirla la quita sin apuntar ninguna venta
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí las alarmas van las primeras al notificar
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí los números se pueden escribir con coma o con punto
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/reglas_078_test.dart: compradas por mí la sección enseña lo comprado y lo que toca vender
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador la vista Vídeos enseña los vídeos y los canales; la de Podcasts, no
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador la ficha de un valor junta los podcasts y los vídeos que lo nombran
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/videos_test.dart: en el simulador las siete vistas de Foco caben en un móvil estrecho y Vídeos se abre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/motor_noticias_test.dart: con una noticia buena y la bolsa abierta, simula la compra con plazo corto
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/motor_noticias_test.dart: con una noticia mala retira la orden de compra y, si son malos resultados, vende
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/motor_noticias_test.dart: lo que dice un directivo de su propia empresa no es una recomendación, y con noticias enfrentadas no compra
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/motor_noticias_test.dart: una OPA que solo «podría» llegar queda marcada como sin confirmar hasta que otro medio la da por hecha
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión cuenta las subidas fuertes, las que tenía y las que se escaparon
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión la que descartó dice cuántos puntos tenía y qué le faltaba
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión la que tenía orden dice por qué no entró
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión la que tenía señal pero no orden dice que no había hueco
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión las que no analiza dicen el filtro
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión las que tenía, dentro o fuera de la cartera
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión añade lo que decidió el escáner al verla subir
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión apunta el motivo que más pesó en cada descarte, suba o caiga
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el repaso de una sesión hace la misma cuenta con las caídas fuertes
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: sin lo guardado la víspera una compra hecha esa misma sesión se dice
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: sin lo guardado la víspera vuelve a puntuarla con las velas: aquí no llegaba al umbral
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: sin lo guardado la víspera con señal y sin apunte de órdenes: precio previsto y por qué no entró
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: sin lo guardado la víspera con señal y huecos libres que fueron para otras
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: lo que se repite en las últimas sesiones
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: los motivos de descarte que más se repiten, con sus subidas y sus caídas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: la conclusión de lo que se repite espera a tener casos y compara subidas con caídas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el motivo que más pesa: lo que más resta o lo que más falta
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: cada motivo de descarte se contrasta con lo que pasó en el histórico
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: el motivo se nombra según reste o falte
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: la frase sobre si veo venir las subidas se saca de las cifras
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: en el simulador al cerrar la sesión avisa una vez, lo guarda y lo apunta en el diario
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: en el simulador la medición del histórico cuadra: cada día analizado tiene señal o un motivo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: en el simulador con la sesión abierta repasa la anterior, y la de hoy cuando cierra
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: entiende los titulares igual que la investigación
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: contrato de trenes: quien gana, quien pierde y los dos mientras se decide
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: accidente de tren: pone en el foco a los fabricantes aunque no se les nombre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: no confunde nombres corrientes con empresas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: factores generales: tipos de interés y petróleo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: el sentido de un factor se lee de la palabra que tiene pegada, no de otra del titular
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: una recomendación tiene que venir de un analista, no de la propia empresa
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: lo que «podría» pasar queda marcado como posible
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: las frases con «al» y «del» también se reconocen
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/vigilante_test.dart: palabras: sin acentos y separando al y del
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: en el simulador la vista Escapadas enseña el repaso guardado y el detalle de cada subida
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: lo que dice al entrar lo comprado, lo invertido en el valor, cómo va y lo invertido en total
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: lo que dice al entrar la cartera en una frase: lo invertido, el resultado de lo abierto y cada valor
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: lo que dice al entrar las entradas y las ventas se notifican las primeras
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: lo que dice al entrar una entrada es reciente durante un día y dice cuándo se apuntó
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escapadas_test.dart: en el simulador las cinco vistas de Foco caben en un móvil estrecho y Escapadas se abre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: en la pestaña Hoy lo primero, en qué ha entrado, con lo invertido y el resultado
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: en la pestaña Hoy sin entradas recientes no hay aviso; con dos, las cuenta
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/formato_test.dart: formato español
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/entradas_test.dart: en la pestaña Hoy sin nada invertido lo dice
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escaner_test.dart: detecta una envolvente alcista tras una caída
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escaner_test.dart: el escáner analiza una subida fuerte y saca conclusiones
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escaner_test.dart: la liquidez mínima se adapta al importe de cada operación
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escaner_test.dart: el diario de aprendizaje se guarda con la cartera
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: con qué cierre vuelve a subir el stop es el primer cierre con el que la regla lo mueve
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: con qué cierre vuelve a subir el stop cuando para subirlo habría que llegar al objetivo, ya no sube
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: el tramo que se dibuja operación abierta: desde antes de la compra hasta hoy, con el stop en su sitio
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: el tramo que se dibuja operación cerrada: hasta unas sesiones después de la venta
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: el tramo que se dibuja una operación anterior a los precios guardados no se dibuja
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: tramos medibles un salto del 20 % da un tramo de 20 sesiones, y solo uno
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: tramos medibles caídas y subidas en puntos
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: el repaso de un valor un suceso con fecha: del cierre anterior a 20 sesiones después
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: el repaso de un valor si el suceso es de hace menos de un mes, dice que se está dando
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: el repaso de un valor un escenario medible: lo que hizo el valor mientras subía el petróleo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: el repaso de un valor se guarda con la orden de compra
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: el repaso de un valor el motor lo hace con lo que tiene guardado, y sin histórico no falla
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: en la ficha del valor una posición abierta enseña entrada, stop inicial y modificado, y objetivo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/escenarios_test.dart: la tarjeta enseña cada escenario y la letra pequeña
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: en la ficha del valor recién comprada: el stop aún no se ha movido y dice cuándo empezará
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: en la ficha del valor del historial se abre la operación cerrada con su compra y su venta
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: en la ficha del valor una operación más antigua que los precios guardados lo dice y no falla
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/operacion_test.dart: las frases de la ficha
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/foco_test.dart: una noticia de contrato pone en el foco a la ganadora y a su rival, y luego aprende
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/foco_test.dart: la experiencia da más peso a los casos recientes
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/foco_test.dart: entiende los canales RSS, Atom y el de la CNMV
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/radar_test.dart: aprende a señalar los valores que más se mueven y lleva la cuenta de sus aciertos
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lectura de un canal saca los valores del título y de las notas, sin lo que se repite en todos
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lectura de un canal entiende un canal cortado a medias: se queda con los episodios enteros
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lectura de un canal las notas se parten en frases y líneas, sin enlaces
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lectura de un canal el idioma del canal sale de su cabecera
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lectura de un canal la descarga se corta al llegar al tope y se entiende lo que ha llegado
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lo que pasó después la sesión de referencia es la primera que cierra con el episodio ya publicado
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lo que pasó después el exceso descuenta lo que el valor ya venía haciendo
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: lo que pasó después a las 5 y a las 20 sesiones se mide cada mención y el podcast va teniendo historial
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: en el simulador avisa cuando un podcast habla de un valor de la cartera, una vez al día
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: en el simulador sin nada en la cartera no avisa, pero lo guarda
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla sin cerrar por encima de la compra, el stop no se mueve
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla desde el primer cierre por encima, sube la mitad de lo que sube el valor
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla cuando gana lo que arriesgaba, pasa al precio de compra
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla y desde ahí sigue subiendo la mitad de lo que suba el valor
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla nunca baja
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla se redondea a los decimales con los que cotiza el valor
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la regla las formas de llevar el stop que se comparan en el histórico
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: al vender dice lo que había invertido y lo que queda en los demás valores
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: si no cierra por encima de la compra, el stop se queda en el inicial
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: el stop sube con el valor, avisa, no baja y la venta queda en el historial
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: una posición abierta conserva sus subidas al guardar y volver a abrir
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: si sube algo y se da la vuelta, el stop subido recorta la pérdida
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: si gana lo que arriesgaba y se da la vuelta, sale en el precio de compra
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: sin subir el stop, la venta sigue siendo un stop loss normal
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: si se pasan varios días sin abrir la app, repasa cada cierre en orden
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: varias operaciones a la vez: un solo aviso con todas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: fuera de la cartera el stop sube igual, pero sin avisar
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: el plazo las operaciones nuevas tienen 40 sesiones
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: el plazo las compradas con versiones anteriores conservan sus 20 sesiones
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: el plazo el objetivo de una orden nueva está en cuatro veces lo arriesgado
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: lo guardado por versiones anteriores una venta en el stop dice dónde estaba el stop
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: lo guardado por versiones anteriores en las demás ventas no se sabe si se movió
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: lo guardado por versiones anteriores una posición con el stop ya subido al precio de compra apunta esa subida
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: las subidas del stop se resumen cuando son muchas
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la comparación entre formas de salir se dice con las cifras del último repaso
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/stop_test.dart: la lección explica las ventas en un stop subido
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: en el simulador la vista Podcasts enseña lo aprendido, los episodios y los podcasts que lee
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: en el simulador las vistas de Foco caben en un móvil estrecho y Podcasts se abre
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: revisión mensual de podcasts nuevos se queda con los que están activos, en español o inglés y hablan de varios valores
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: revisión mensual de podcasts nuevos mira las listas, lee los que no conocía y empieza a seguir los que lo merecen
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: revisión mensual de podcasts nuevos mira cuatro por pasada y añade como mucho seis al mes; el resto, al siguiente
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: revisión mensual de podcasts nuevos si Apple no contesta, lo vuelve a intentar al día siguiente sin romper nada
+✅ /home/runner/work/simulador-ibex/simulador-ibex/app/test/podcasts_test.dart: la lista de podcasts de la app está bien formada
+
+🎉 167 tests passed.
+
+Running Gradle task 'assembleRelease'...                        
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 33.0.1 accepted.
+Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" ready.
+Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
+Checking the license for package Android SDK Platform 33 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 33 accepted.
+Preparing "Install Android SDK Platform 33 (revision 3)".
+"Install Android SDK Platform 33 (revision 3)" ready.
+Installing Android SDK Platform 33 in /usr/local/lib/android/sdk/platforms/android-33
+"Install Android SDK Platform 33 (revision 3)" complete.
+"Install Android SDK Platform 33 (revision 3)" finished.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9696 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/simulador-ibex/simulador-ibex/app/android
+Running Gradle task 'assembleRelease'...                           70.9s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (26.7MB)
+Firma del APK:   09:DB:A6:99:DD:37:11:34:6F:28:EC:61:96:43:46:43:AC:CC:1B:99:0E:E4:56:AB:6B:52:88:B6:0A:A3:17:03
+Clave del repo:  09:DB:A6:99:DD:37:11:34:6F:28:EC:61:96:43:46:43:AC:CC:1B:99:0E:E4:56:AB:6B:52:88:B6:0A:A3:17:03
+Firma correcta
