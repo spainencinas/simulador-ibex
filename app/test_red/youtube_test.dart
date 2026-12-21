@@ -55,7 +55,7 @@ void main() {
     final lecturas = <String, LecturaPodcast>{};
     final errores = <String, String>{};
     var faltan = canalesDeVideo.toList();
-    for (var pasada = 1; pasada <= 4 && faltan.isNotEmpty; pasada++) {
+    for (var pasada = 1; pasada <= 9 && faltan.isNotEmpty; pasada++) {
       if (pasada > 1) await Future<void>.delayed(const Duration(seconds: 45));
       final t = DateTime.now();
       final antes = c.peticiones;
