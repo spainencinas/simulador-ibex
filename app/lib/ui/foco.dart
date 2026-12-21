@@ -49,9 +49,9 @@ class _Etiqueta extends StatelessWidget {
       FittedBox(fit: BoxFit.scaleDown, child: Text(texto, softWrap: false, maxLines: 1));
 }
 
-/// Pestaña Foco: las noticias que pueden mover valores, los podcasts de bolsa, el
-/// radar de movimientos fuertes, el escáner del mercado, las subidas que se
-/// escaparon y el ranking.
+/// Pestaña Foco: las noticias que pueden mover valores, los podcasts de bolsa, los
+/// vídeos de YouTube, el radar de movimientos fuertes, el escáner del mercado, las
+/// subidas que se escaparon y el ranking.
 class PantallaFoco extends StatefulWidget {
   final Almacen almacen;
   final Cartera cartera;
@@ -70,9 +70,9 @@ class _Vista {
 class _PantallaFocoState extends State<PantallaFoco> {
   int _vista = 0;
 
-  // Seis vistas en dos filas de tres, para que quepan sin apretarse
+  // Siete vistas en dos filas (cuatro y tres), para que quepan sin apretarse
   static const _filas = [
-    [_Vista(0, 'Noticias'), _Vista(5, 'Podcasts'), _Vista(1, 'Radar')],
+    [_Vista(0, 'Noticias'), _Vista(5, 'Podcasts'), _Vista(6, 'Vídeos'), _Vista(1, 'Radar')],
     [_Vista(2, 'Escáner'), _Vista(4, 'Escapadas'), _Vista(3, 'Ranking')],
   ];
 
@@ -117,6 +117,7 @@ class _PantallaFocoState extends State<PantallaFoco> {
             2 => VistaEscaner(almacen: widget.almacen, cartera: widget.cartera),
             4 => VistaEscapadas(almacen: widget.almacen, cartera: widget.cartera),
             5 => VistaPodcasts(almacen: widget.almacen, cartera: widget.cartera),
+            6 => VistaPodcasts(almacen: widget.almacen, cartera: widget.cartera, videos: true),
             _ => PantallaOportunidades(almacen: widget.almacen, cartera: widget.cartera),
           },
         ),

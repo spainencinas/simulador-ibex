@@ -369,7 +369,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('las seis vistas de Foco caben en un móvil estrecho y Podcasts se abre',
+    testWidgets('las vistas de Foco caben en un móvil estrecho y Podcasts se abre',
         (tester) async {
       final c = carteraConRepsol();
       tester.view.physicalSize = const Size(640, 2400); // 320 puntos de ancho
@@ -377,7 +377,9 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
           MaterialApp(home: Scaffold(body: PantallaFoco(almacen: al, cartera: c))));
-      for (final vista in ['Noticias', 'Podcasts', 'Radar', 'Escáner', 'Escapadas', 'Ranking']) {
+      for (final vista in [
+        'Noticias', 'Podcasts', 'Vídeos', 'Radar', 'Escáner', 'Escapadas', 'Ranking'
+      ]) {
         expect(find.text(vista), findsOneWidget);
       }
       await tester.tap(find.text('Podcasts'));

@@ -1823,27 +1823,30 @@ class Motor {
     return nuevos;
   }
 
-  /// (Para las pruebas.) El paso de podcasts con los canales dados a mano (id del
-  /// podcast -> contenido de su canal) y sin usar la red. Devuelve los avisos que genera.
-  Future<List<Aviso>> probarPodcasts(Cartera c, DateTime ahora, Map<String, String> canales) async {
+  /// (Para las pruebas.) El paso de podcasts y vídeos con los canales dados a mano (id
+  /// del podcast o del canal de YouTube -> contenido de su canal) y sin usar la red.
+  /// [lista]: de quién son esos canales (si no se da, los de la app). Devuelve los
+  /// avisos que genera.
+  Future<List<Aviso>> probarPodcasts(Cartera c, DateTime ahora, Map<String, String> canales,
+      {List<Podcast>? lista}) async {
     final nuevos = <Aviso>[];
     final estado = al.leerJson('estado') ?? <String, dynamic>{};
-    await _escuchar(c, estado, ahora, nuevos, null, canalesDePrueba: canales);
+    await _escuchar(c, estado, ahora, nuevos, null, canalesDePrueba: canales, lista: lista);
     al.guardarJson('estado', estado);
     return nuevos;
   }
 
   // -------------------------------------------------------------------------
-  // 3 ter) Podcasts de bolsa: lee sus canales, apunta de qué valores hablan y mide
-  //        después qué hicieron esos valores
+  // 3 ter) Podcasts de bolsa y canales de YouTube: lee sus canales, apunta de qué
+  //        valores hablan y mide después qué hicieron esos valores
   // -------------------------------------------------------------------------
   Future<void> _escuchar(Cartera c, Map<String, dynamic> estado, DateTime ahora,
       List<Aviso> nuevos, Progreso? progreso,
-      {Map<String, String>? canalesDePrueba}) async {
+      {Map<String, String>? canalesDePrueba, List<Podcast>? lista}) async {
     final ResumenEscucha r;
     try {
-      r = await Escucha(al)
-          .ciclo(ahora: ahora, progreso: progreso, canalesDePrueba: canalesDePrueba);
+      r = await Escucha(al).ciclo(
+          ahora: ahora, progreso: progreso, canalesDePrueba: canalesDePrueba, lista: lista);
       estado.remove('errorPodcasts');
     } catch (e) {
       // Un fallo leyendo podcasts no debe parar el resto del simulador
@@ -1852,6 +1855,10 @@ class Motor {
     }
     if (r.lecciones.isNotEmpty) {
       c.anotar('podcasts', 'Qué pasó después de los podcasts', r.lecciones.take(8).join('\n'));
+    }
+    if (r.leccionesDeVideo.isNotEmpty) {
+      c.anotar('podcasts', 'Qué pasó después de los vídeos de YouTube',
+          r.leccionesDeVideo.take(8).join('\n'));
     }
     // Revisión mensual: podcasts que empiezo a seguir o dejo de seguir
     if (r.revision != null) c.anotar('podcasts', 'Podcasts nuevos', r.revision!);
@@ -1877,15 +1884,21 @@ class Motor {
     }
     if (r.nuevos.isEmpty) return;
 
-    // Aviso: episodios nuevos que hablan de lo que tengo o voy a comprar (de cada
-    // valor, como mucho una vez al día)
-    final mios = {...c.posiciones.map((p) => p.simbolo), ...c.ordenes.map((o) => o.simbolo)};
+    // Aviso: episodios y vídeos nuevos que hablan de lo que tengo, de lo que voy a
+    // comprar o de lo que el usuario ha comprado de verdad (de cada valor, como mucho
+    // una vez al día)
+    final mios = {
+      ...c.posiciones.map((p) => p.simbolo),
+      ...c.ordenes.map((o) => o.simbolo),
+      ...c.reales.map((p) => p.simbolo),
+    };
     if (mios.isEmpty) return;
     final hoy = '${ahora.year}-${ahora.month}-${ahora.day}';
     final avisados = Map<String, dynamic>.from((estado['podcastsAvisados'] as Map?) ?? const {})
       ..removeWhere((_, dia) => dia != hoy);
     final lineas = <String>[];
     final valores = <String>{};
+    var dePodcast = false, deVideo = false;
     for (final e in r.nuevos) {
       final comunes = [
         for (final s in e.valores)
@@ -1893,9 +1906,15 @@ class Motor {
       ];
       if (comunes.isEmpty) continue;
       valores.addAll(comunes);
+      final video = esVideo(e.podcast);
+      if (video) {
+        deVideo = true;
+      } else {
+        dePodcast = true;
+      }
       if (lineas.length < 5) {
         lineas.add('${comunes.map(nombreDe).join(', ')}: «${e.titulo}» '
-            '(${r.nombres[e.podcast] ?? e.podcast}).');
+            '(${r.nombres[e.podcast] ?? e.podcast}${video ? ', en YouTube' : ''}).');
       }
     }
     for (final s in valores) {
@@ -1903,17 +1922,29 @@ class Motor {
     }
     estado['podcastsAvisados'] = avisados;
     if (valores.isEmpty) return;
+    final quien = deVideo ? (dePodcast ? 'Podcasts y vídeos' : 'Vídeos') : 'Podcasts';
+    final String comoLeo;
+    if (!deVideo) {
+      comoLeo = 'Leo el título y las notas de cada episodio, no el audio. En el archivo de estos '
+          'podcasts, que nombren un valor no ha anticipado subidas: lo apunto y mido qué pasa '
+          'después. Están en la pestaña Foco, vista Podcasts.';
+    } else if (!dePodcast) {
+      comoLeo = 'Leo el título y la descripción de cada vídeo; no lo veo ni oigo lo que se dice '
+          'en él. Que nombren un valor no es una señal de compra: lo apunto y mido qué pasa '
+          'después. Están en la pestaña Foco, vista Vídeos.';
+    } else {
+      comoLeo = 'Leo el título y las notas o la descripción; no oigo el audio ni veo el vídeo. '
+          'En el archivo de los podcasts, que nombren un valor no ha anticipado subidas: lo '
+          'apunto y mido qué pasa después. Están en la pestaña Foco, vistas Podcasts y Vídeos.';
+    }
     _avisar(
         c,
         nuevos,
         'podcasts',
         valores.length == 1
-            ? 'Podcasts: hablan de ${nombreDe(valores.first)}'
-            : 'Podcasts: hablan de ${valores.length} valores tuyos',
-        '${lineas.join('\n')}\n'
-            'Leo el título y las notas de cada episodio, no el audio. En el archivo de estos '
-            'podcasts, que nombren un valor no ha anticipado subidas: lo apunto y mido qué pasa '
-            'después. Están en la pestaña Foco, vista Podcasts.');
+            ? '$quien: hablan de ${nombreDe(valores.first)}'
+            : '$quien: hablan de ${valores.length} valores tuyos',
+        '${lineas.join('\n')}\n$comoLeo');
   }
 
   /// (Para las pruebas.) El paso de noticias con titulares dados a mano y sin

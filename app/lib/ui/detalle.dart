@@ -242,7 +242,7 @@ class PantallaDetalle extends StatelessWidget {
         ],
         const Seccion('Dividendos'),
         _dividendos(serie.dividendos, div, mon),
-        const Seccion('En los podcasts'),
+        const Seccion('En los podcasts y en YouTube'),
         PodcastsDeUnValor(almacen: almacen, simbolo: simbolo),
         const Seccion('Noticias'),
         _Noticias(nombreNoticias(simbolo), ingles: esEeuu(simbolo)),

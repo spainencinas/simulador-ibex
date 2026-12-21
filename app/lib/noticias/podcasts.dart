@@ -12,6 +12,11 @@
 /// negocios más escuchados en España y en Estados Unidos (Apple Podcasts); a los que
 /// no conocía les lee los últimos episodios y, si están activos y hablan de los valores
 /// que sigue, empieza a leerlos también.
+///
+/// Igual se leen los canales de YouTube de gente de bolsa y de economía
+/// (videos_lista.dart): de cada vídeo nuevo, el título y la descripción, por el canal
+/// público de novedades de cada canal. No se ve el vídeo ni se oye lo que se dice en él.
+/// De los vídeos no hay archivo que medir: su historial empieza el día que se leen.
 library;
 
 import 'dart:async';
@@ -27,9 +32,11 @@ import '../datos/serie.dart';
 import '../datos/valores.dart';
 import 'fuentes.dart' show descodificar, fechaCanal, limpiarTexto;
 import 'podcasts_lista.dart';
+import 'videos_lista.dart';
 import 'vigilante.dart';
 
 export 'podcasts_lista.dart';
+export 'videos_lista.dart';
 
 /// Un podcast que se lee, con lo medido en su archivo: menciones de valores seguidos
 /// ([casos], desde el año [desde]), lo que hicieron de media a 20 sesiones frente a lo
@@ -45,6 +52,9 @@ class Podcast {
   /// Lo ha encontrado la app en una revisión mensual (cuándo, en milisegundos); 0 si
   /// venía en la lista de la app.
   final int hallado;
+
+  /// Es un canal de YouTube: de cada vídeo se leen el título y la descripción.
+  final bool video;
   const Podcast(this.id, this.nombre, this.autor, this.url,
       {required this.idioma,
       this.diario = false,
@@ -52,10 +62,19 @@ class Podcast {
       this.desde = 0,
       this.media20 = 0,
       this.favor20 = 0,
-      this.hallado = 0});
+      this.hallado = 0,
+      this.video = false});
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'n': nombre, 'a': autor, 'u': url, 'i': idioma, 'd': diario, 'h': hallado};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'n': nombre,
+        'a': autor,
+        'u': url,
+        'i': idioma,
+        'd': diario,
+        'h': hallado,
+        if (video) 'v': true,
+      };
 
   static Podcast fromJson(Map<String, dynamic> j) => Podcast(
         j['id'] as String? ?? '',
@@ -65,8 +84,12 @@ class Podcast {
         idioma: j['i'] as String? ?? 'es',
         diario: j['d'] == true,
         hallado: ((j['h'] as num?) ?? 0).toInt(),
+        video: j['v'] == true,
       );
 }
+
+/// Todo lo que lee la app: los podcasts de su lista y los canales de YouTube.
+const fuentesDeEscucha = <Podcast>[...podcasts, ...canalesDeVideo];
 
 /// Lo medido en el archivo de los podcasts: qué hizo un valor después de que un
 /// podcast lo nombrara, frente a su índice y a lo normal en ese valor (en %).
@@ -167,26 +190,41 @@ String idiomaDelCanal(String texto) {
   return _idiomaCanal.firstMatch(cabecera)?.group(1)?.toLowerCase() ?? '';
 }
 
+/// Veces que se pide el canal de novedades de un canal de YouTube antes de darlo por
+/// fallido. Su servidor contesta «503» a más de la mitad de las peticiones, sin que
+/// dependa del canal: en la prueba (investigacion/LEEME.md, «Vídeos de YouTube») a la
+/// primera se leyeron 29 de 101 canales y, pidiendo otra vez los que fallaban, 30 de 72.
+const intentosDeVideo = 3;
+
 /// Lee lo más nuevo de un canal. Los canales de podcast traen todos sus episodios
 /// (algunos pesan más de 20 MB) con los últimos al principio: se corta la descarga en
 /// [maxBytes] y se entiende lo que haya llegado. Con [etag]/[modificado] de la lectura
-/// anterior el servidor puede contestar «sin cambios» y no enviar nada.
+/// anterior el servidor puede contestar «sin cambios» y no enviar nada. Con un canal de
+/// YouTube, si el servidor falla se vuelve a pedir tras [pausa] (hasta [intentosDeVideo]).
 Future<LecturaPodcast> leerPodcast(Podcast p,
     {http.Client? cliente,
     String? etag,
     String? modificado,
     int maxBytes = 120 * 1024,
+    Duration pausa = const Duration(seconds: 2),
     Vigilante? vigilante}) async {
   final propio = cliente == null;
   final c = cliente ?? http.Client();
   try {
-    final peticion = http.Request('GET', Uri.parse(p.url))
-      ..headers.addAll({
-        ..._cabeceras,
-        if (etag != null && etag.isNotEmpty) 'If-None-Match': etag,
-        if (modificado != null && modificado.isNotEmpty) 'If-Modified-Since': modificado,
-      });
-    final r = await c.send(peticion).timeout(const Duration(seconds: 15));
+    final intentos = p.video ? intentosDeVideo : 1;
+    late http.StreamedResponse r;
+    for (var intento = 1; intento <= intentos; intento++) {
+      final peticion = http.Request('GET', Uri.parse(p.url))
+        ..headers.addAll({
+          ..._cabeceras,
+          if (etag != null && etag.isNotEmpty) 'If-None-Match': etag,
+          if (modificado != null && modificado.isNotEmpty) 'If-Modified-Since': modificado,
+        });
+      r = await c.send(peticion).timeout(const Duration(seconds: 15));
+      if (r.statusCode < 500 || intento == intentos) break;
+      await r.stream.listen((_) {}).cancel();
+      await Future<void>.delayed(pausa * intento);
+    }
     if (r.statusCode == 304) {
       await r.stream.listen((_) {}).cancel();
       return LecturaPodcast(const [], sinCambios: true, etag: etag, modificado: modificado);
@@ -340,8 +378,9 @@ int _segundos(String d) {
   return s.round();
 }
 
-/// Entiende el canal de un podcast (RSS; también cortado a medias) y saca de cada
-/// episodio qué valores nombra en el título y en las notas.
+/// Entiende el canal de un podcast (RSS; también cortado a medias) o el de novedades
+/// de un canal de YouTube (Atom) y saca de cada episodio o vídeo qué valores nombra en
+/// el título y en las notas o la descripción.
 List<Episodio> interpretarPodcast(String texto, Podcast p, {int maximo = 40, Vigilante? vigilante}) {
   final v = vigilante ?? Vigilante.propio;
   final doc = _documento(texto);
@@ -375,6 +414,13 @@ List<Episodio> interpretarPodcast(String texto, Podcast p, {int maximo = 40, Vig
       } else if ((n == 'description' || n == 'encoded' || n == 'summary' || n == 'subtitle') &&
           t.length > cuerpo.length) {
         cuerpo = t;
+      } else if (n == 'group') {
+        // YouTube: la descripción del vídeo va dentro de <media:group>
+        for (final g in h.childElements) {
+          if (g.name.local.toLowerCase() != 'description') continue;
+          final d = g.innerText.trim();
+          if (d.length > cuerpo.length) cuerpo = d;
+        }
       }
     }
     if (titulo.isEmpty) continue;
@@ -496,8 +542,9 @@ class ResumenEscucha {
   /// Episodios nuevos de este ciclo (los más recientes primero).
   final List<Episodio> nuevos;
 
-  /// Resultados medidos en este ciclo, ya redactados para el diario.
-  final List<String> lecciones;
+  /// Resultados medidos en este ciclo, ya redactados para el diario: los de los
+  /// podcasts y, aparte, los de los canales de YouTube.
+  final List<String> lecciones, leccionesDeVideo;
   final int leidos, fallados;
 
   /// Podcasts que la app ha empezado a seguir en este ciclo (revisión mensual) y
@@ -511,11 +558,15 @@ class ResumenEscucha {
   /// Nombre de cada podcast que se sigue (por su id).
   final Map<String, String> nombres;
   const ResumenEscucha(this.nuevos, this.lecciones, this.leidos, this.fallados,
-      {this.descubiertos = const [],
+      {this.leccionesDeVideo = const [],
+      this.descubiertos = const [],
       this.retirados = const [],
       this.revision,
       this.nombres = const {}});
 }
+
+/// ¿Es de un canal de YouTube? (los canales de vídeo llevan ese prefijo en su id)
+bool esVideo(String idDeLaFuente) => idDeLaFuente.startsWith('yt_');
 
 String _huella(String podcast, String titulo, DateTime fecha) {
   var h = 0x811c9dc5;
@@ -649,8 +700,10 @@ class Escucha {
           Podcast.fromJson((e as Map).cast<String, dynamic>())
       ];
 
-  /// Todos los que se leen: los de la lista de la app y los hallados después.
-  static List<Podcast> podcastsDe(Map<String, dynamic> j) => [...podcasts, ...halladosDe(j)];
+  /// Todo lo que se lee: los podcasts y los canales de YouTube de la lista de la app y
+  /// los podcasts hallados después.
+  static List<Podcast> podcastsDe(Map<String, dynamic> j) =>
+      [...fuentesDeEscucha, ...halladosDe(j)];
 
   /// Cuándo toca la próxima revisión de podcasts nuevos (null: aún no se ha hecho
   /// ninguna; la primera se hace en cuanto hay red).
@@ -709,6 +762,7 @@ class Escucha {
     bool soloSeguir = false,
     bool revisarYa = false,
     Map<String, String>? canalesDePrueba,
+    Duration pausa = const Duration(seconds: 2),
   }) async {
     final j = leerTodo();
     final canales = Map<String, dynamic>.from((j['canales'] as Map?) ?? const {});
@@ -735,8 +789,9 @@ class Escucha {
       // Una vez al mes: podcasts nuevos en las listas de los más escuchados
       if (c != null) {
         try {
-          resumenRevision = await _revisar(revision, hallados, canales, lista ?? podcasts, ahora, c,
-              descubiertos, retirados, progreso,
+          resumenRevision = await _revisar(
+              revision, hallados, canales, lista ?? fuentesDeEscucha, ahora, c, descubiertos,
+              retirados, progreso,
               ya: revisarYa);
         } catch (e) {
           // Si falla (sin red, Apple no contesta), se vuelve a intentar al día siguiente
@@ -746,7 +801,7 @@ class Escucha {
       }
 
       if (!soloSeguir) {
-        final todos = [...(lista ?? podcasts), ...hallados];
+        final todos = [...(lista ?? fuentesDeEscucha), ...hallados];
         int ultima(Podcast p) => (((canales[p.id] as Map?)?['leido'] as num?) ?? 0).toInt();
         final tocan = [
           for (final p in todos)
@@ -756,13 +811,21 @@ class Escucha {
               p
         ]..sort((a, b) => ultima(a).compareTo(ultima(b)));
         final lote = canalesDePrueba != null ? tocan : tocan.take(porCiclo).toList();
-        if (lote.isNotEmpty) progreso?.call('Leyendo ${lote.length} podcasts de bolsa...');
+        if (lote.isNotEmpty) {
+          final nv = lote.where((p) => p.video).length;
+          progreso?.call(nv == 0
+              ? 'Leyendo ${lote.length} podcasts de bolsa...'
+              : (nv == lote.length
+                  ? 'Leyendo $nv canales de YouTube...'
+                  : 'Leyendo ${lote.length - nv} podcasts y $nv canales de YouTube...'));
+        }
         const aLaVez = 6;
         for (var a = 0; a < lote.length; a += aLaVez) {
           final grupo = lote.sublist(a, math.min(a + aLaVez, lote.length));
           final lecturas = await Future.wait([
             for (final p in grupo)
-              _leerUno(p, c, (canales[p.id] as Map?) ?? const {}, canalesDePrueba?[p.id])
+              _leerUno(p, c, (canales[p.id] as Map?) ?? const {}, canalesDePrueba?[p.id],
+                  pausa: pausa)
           ]);
           for (var k = 0; k < grupo.length; k++) {
             final p = grupo[k];
@@ -805,13 +868,15 @@ class Escucha {
     }
 
     // Seguimiento de lo apuntado: como mucho cada dos horas (los cierres no cambian antes)
-    final nombres = {for (final p in [...(lista ?? podcasts), ...hallados]) p.id: p.nombre};
-    final lecciones = <String>[];
+    final nombres = {
+      for (final p in [...(lista ?? fuentesDeEscucha), ...hallados]) p.id: p.nombre
+    };
+    final lecciones = <String>[], leccionesDeVideo = <String>[];
     final seguido = ((j['seguido'] as num?) ?? 0).toInt();
     final tocaSeguir = canalesDePrueba != null ||
         soloSeguir ||
         ms - seguido >= const Duration(hours: 2).inMilliseconds;
-    if (tocaSeguir) _seguir(sucesos, hist, ahora, lecciones, nombres);
+    if (tocaSeguir) _seguir(sucesos, hist, ahora, lecciones, leccionesDeVideo, nombres);
 
     // Limpieza
     nuevos.sort((a, b) => b.fecha.compareTo(a.fecha));
@@ -841,7 +906,11 @@ class Escucha {
       ...revision.toJson(),
     });
     return ResumenEscucha(nuevos, lecciones, leidos, fallados,
-        descubiertos: descubiertos, retirados: retirados, revision: resumenRevision, nombres: nombres);
+        leccionesDeVideo: leccionesDeVideo,
+        descubiertos: descubiertos,
+        retirados: retirados,
+        revision: resumenRevision,
+        nombres: nombres);
   }
 
   /// Guarda los episodios que no se habían visto y apunta cada valor que nombran.
@@ -877,7 +946,8 @@ class Escucha {
     return n;
   }
 
-  Future<_Leido> _leerUno(Podcast p, http.Client? c, Map previo, String? dePrueba) async {
+  Future<_Leido> _leerUno(Podcast p, http.Client? c, Map previo, String? dePrueba,
+      {Duration pausa = const Duration(seconds: 2)}) async {
     try {
       if (dePrueba != null) {
         return _Leido(
@@ -885,7 +955,10 @@ class Escucha {
       }
       return _Leido(
           await leerPodcast(p,
-              cliente: c, etag: previo['etag'] as String?, modificado: previo['mod'] as String?),
+              cliente: c,
+              etag: previo['etag'] as String?,
+              modificado: previo['mod'] as String?,
+              pausa: pausa),
           null);
     } catch (e) {
       final txt = '$e';
@@ -1080,7 +1153,8 @@ class Escucha {
 
   /// Mide lo que hizo cada valor apuntado 5 y 20 sesiones después de que lo nombraran.
   void _seguir(List<Map<String, dynamic>> sucesos, Map<String, HistorialPodcast> hist,
-      DateTime ahora, List<String> lecciones, Map<String, String> nombres) {
+      DateTime ahora, List<String> lecciones, List<String> leccionesDeVideo,
+      Map<String, String> nombres) {
     final series = <String, Serie?>{};
     Serie? serie(String s) => series.putIfAbsent(s, () => al.leerReciente(s));
     for (final s in sucesos) {
@@ -1112,12 +1186,16 @@ class Escucha {
         }
         s['m$k'] = e;
         final id = s['p'] as String;
-        for (final clave in [id, '_todos', '_${m.name}']) {
+        // Los vídeos llevan su cuenta aparte: de ellos no hay archivo con el que comparar
+        final video = esVideo(id);
+        for (final clave in video
+            ? [id, '_videos', '_videos_${m.name}']
+            : [id, '_todos', '_${m.name}']) {
           (hist[clave] ??= HistorialPodcast()).aprender(k, e);
         }
         if (k == 20) {
           final dicho = DateTime.fromMillisecondsSinceEpoch((s['d'] as num).toInt());
-          lecciones.add('${nombreDe(simbolo)}: «${nombres[id] ?? id}» lo nombró el '
+          (video ? leccionesDeVideo : lecciones).add('${nombreDe(simbolo)}: «${nombres[id] ?? id}» lo nombró el '
               '${dicho.day}/${dicho.month}; 20 sesiones después ha hecho ${_porcentaje(e)} frente a '
               'su índice y a lo que venía haciendo.');
         }
