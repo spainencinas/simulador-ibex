@@ -810,9 +810,9 @@ horas y el resto cada 24.
 ### El servidor de novedades falla a menudo
 
 Lo más llamativo de las pruebas (`app/test_red/youtube_test.dart`, `prueba=youtube`,
-desde GitHub, el 21/12/2026 entre las 06:10 y las 07:00 UTC): el servidor contesta
-«503» a la mayoría de las peticiones, sin que dependa del canal, y cada vez a más
-según avanzaba la mañana.
+desde GitHub, el 21/12/2026 entre las 06:10 y las 07:25 UTC): el servidor contesta
+«503» a la mayoría de las peticiones, sin que dependa del canal, y a ratos a casi
+todas.
 
 - Primera prueba (06:10 UTC), una petición por canal: contestaron bien 17 de 54.
 - Segunda (06:20), 101 canales en cinco pasadas (cada pasada vuelve a pedir los que
@@ -824,6 +824,13 @@ según avanzaba la mañana.
   150 (el 82 %); quedaron leídos 33 de 39.
 - Cuarta (06:55), con los 40 de la lista definitiva: 12 de 40, 3 de 28, 6 de 25 y 4 de
   19. De 303 peticiones fallaron 278 (el 92 %); quedaron leídos 25 de 40.
+- Quinta (07:08): 23 de 40, 6 de 17, 5 de 11 y 2 de 6. Fallaron 132 de 168 (el 79 %);
+  leídos 36 de 40.
+- Sexta (07:13), nueve pasadas seguidas: 11 de 40, 7 de 29, 11 de 22, 1 de 11, 1 de 10,
+  0 de 9, 2 de 9, 0 de 7 y 0 de 7. Fallaron 359 de 392 (el 92 %); leídos 33 de 40.
+- Entre las cuatro pruebas hechas con el código de la app, los 40 canales de la lista
+  se han leído al menos una vez, y el nombre que da YouTube es el esperado en todos. De
+  1.046 peticiones fallaron 919 (el 88 %).
 - Pedir las mismas novedades por la lista de subidas del canal (`playlist_id=UU…`)
   falla igual: 6 de 24.
 
@@ -856,6 +863,8 @@ Europa.
 - 27 de los 33 canales nombraban algún valor en sus 15 últimos vídeos. Los seis que
   no: Fran De Olza (criptomonedas), José Luis Cava y Héctor Chamizo (índices, oro,
   economía), Josef Ajram (cortos sin descripción), elEconomista y CNBC Television.
+  Nico Cabrera se leyó en las pruebas siguientes: tampoco nombraba ninguno en sus 15
+  últimos vídeos. Es decir, de los dos canales pedidos, hoy no saldría ninguna mención.
 - Algunos vídeos nombran muchos valores a la vez (hasta 17, en los repasos semanales
   del IBEX): cuentan como una mención de cada uno. 356 de los 495 no nombran ninguno.
 - Los títulos y las descripciones de esa prueba no están en el repositorio: salieron
