@@ -542,7 +542,7 @@ void main() {
           containsAll(['Repsol tras los resultados', 'Nvidia and AMD after earnings']));
       var j = al.leerJson('podcasts')!;
       expect(Escucha.halladosDe(j).map((p) => p.id), ['apple_111', 'apple_444']);
-      expect(Escucha.podcastsDe(j), hasLength(podcasts.length + 2));
+      expect(Escucha.podcastsDe(j), hasLength(fuentesDeEscucha.length + 2));
       expect((j['descartados'] as Map).keys, containsAll(['222', '333']));
       expect(j['revisionEnCurso'], isNull);
       expect(j['revisionResumen'], r1.revision);
