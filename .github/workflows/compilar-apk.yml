@@ -2,7 +2,8 @@ name: Compilar APK
 
 on:
   push:
-    branches: [main]
+    # En "desarrollo" solo se compila con [ensayo], y desde ahí nunca se publica
+    branches: [main, desarrollo]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +15,14 @@ jobs:
     # [investigacion] no compilan ni publican la app
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      !(contains(github.event.head_commit.message, '[diagnostico]') ||
-        contains(github.event.head_commit.message, '[datos]') ||
-        contains(github.event.head_commit.message, '[titulares]') ||
-        contains(github.event.head_commit.message, '[podcasts]') ||
-        contains(github.event.head_commit.message, '[analizar]') ||
-        contains(github.event.head_commit.message, '[investigacion]'))
+      (!(contains(github.event.head_commit.message, '[diagnostico]') ||
+         contains(github.event.head_commit.message, '[datos]') ||
+         contains(github.event.head_commit.message, '[titulares]') ||
+         contains(github.event.head_commit.message, '[podcasts]') ||
+         contains(github.event.head_commit.message, '[analizar]') ||
+         contains(github.event.head_commit.message, '[investigacion]')) &&
+       (github.ref == 'refs/heads/main' ||
+        contains(github.event.head_commit.message, '[ensayo]')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,8 +87,9 @@ jobs:
         if: always()
         shell: bash
         env:
-          # Con "[ensayo]" en el mensaje se compila y se prueba, pero no se publica nada
-          ENSAYO: ${{ contains(github.event.head_commit.message, '[ensayo]') }}
+          # Con "[ensayo]" en el mensaje se compila y se prueba, pero no se publica nada.
+          # Fuera de la rama principal siempre es un ensayo
+          ENSAYO: ${{ contains(github.event.head_commit.message, '[ensayo]') || github.ref != 'refs/heads/main' }}
         run: |
           mkdir salida
           cp build.log salida/ || true
@@ -112,7 +116,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" build-output
 
       - name: Subir APK como artefacto
-        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]')
+        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]') && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: simulador-ibex-apk
@@ -120,8 +124,9 @@ jobs:
 
       # Enlace fijo para descargar la app desde el móvil:
       # https://github.com/<usuario>/simulador-ibex/releases/download/ultima/simulador-ibex.apk
+      # Solo desde la rama principal: lo que hay en "desarrollo" no se publica nunca
       - name: Publicar la versión para descargar en el móvil
-        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]')
+        if: steps.compilar.outputs.status == '0' && !contains(github.event.head_commit.message, '[ensayo]') && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash

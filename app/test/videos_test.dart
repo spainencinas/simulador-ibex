@@ -204,7 +204,7 @@ void main() {
       expect(pedidas, 1);
     });
 
-    test('en el ciclo, un canal que falla se apunta y se reintenta en una hora', () async {
+    test('en el ciclo, un canal que falla se apunta y se reintenta al cuarto de hora', () async {
       final al = Almacen(Directory.systemTemp.createTempSync('videos').path);
       final escucha = Escucha(al);
       final cuerpo = utf8.encode(novedades(vids));
@@ -227,18 +227,19 @@ void main() {
       expect(estado['error'], contains('503'));
       expect(estado['ok'], isNull);
 
-      // A los veinte minutos todavía no toca; a la hora, sí
+      // A los diez minutos todavía no toca; al cuarto de hora, sí (un podcast espera una hora)
+      expect(Escucha.reintentoDeVideo, lessThan(Escucha.reintento));
       funciona = true;
       pedidas = 0;
       final r2 = await escucha.ciclo(
-          ahora: ahora.add(const Duration(minutes: 20)),
+          ahora: ahora.add(const Duration(minutes: 10)),
           lista: const [canalDePrueba],
           cliente: cliente,
           pausa: Duration.zero);
       expect(r2.leidos, 0);
       expect(pedidas, 0);
       final r3 = await escucha.ciclo(
-          ahora: ahora.add(const Duration(minutes: 61)),
+          ahora: ahora.add(const Duration(minutes: 16)),
           lista: const [canalDePrueba],
           cliente: cliente,
           pausa: Duration.zero);

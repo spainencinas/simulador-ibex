@@ -99,6 +99,10 @@ Los titulares y los precios no están en el repositorio. Un commit con
   de cada canal.
 - `[analizar]` e `[investigacion]` escriben en la misma rama (`investigacion-output`):
   no van juntos en un mismo commit.
+- Rama `desarrollo`: para trabajar en lo siguiente sin tocar `main`, que así se puede
+  publicar en cualquier momento. En ella funcionan `[analizar]`, `[pantallas]`,
+  `[investigacion]` y `[ensayo]`; sin `[ensayo]` no se compila, y desde `desarrollo` no
+  se publica nunca (los pasos que publican exigen la rama `main`).
 
 ## Entrar en el precio previsto o al momento (versión 0.7.4)
 
@@ -740,3 +744,124 @@ de gobierno, menos si el valor es reciente); lo que pasó en esas 20 sesiones no
 solo por el suceso; y es historia, no pronóstico. Las fechas de 2026 salen de la
 prensa: [guerra con Irán](https://www.montevideo.com.uy/Noticias/Petroleo-sube-un-55-a-nivel-global-tras-el-primer-mes-de-la-guerra-en-Medio-Oriente-uc957409),
 [elecciones del 29 de noviembre](https://www.rtvcnoticias.com/internacional/partido-popular-gano-las-elecciones-generales-en-espana).
+
+## Vídeos de YouTube (versión 0.7.9)
+
+Se pidió (20/12/2026) que la app revisara también los vídeos de YouTube de gente de
+economía, «tipo Nico Cabrera y Fran de Olza». Al día siguiente se aclaró que la app
+solo sigue acciones (no criptomonedas), así que de esos canales la app saca lo que
+digan de las empresas que sigue. El análisis «on-chain» que se había pedido a la vez
+queda fuera por lo mismo: es de criptomonedas.
+
+### Cómo se lee un canal
+
+- Cada canal de YouTube tiene un canal público de novedades (Atom):
+  `https://www.youtube.com/feeds/videos.xml?channel_id=UC…`, con sus 15 últimos vídeos
+  (también los cortos y los directos): título, enlace, fecha y descripción. No hace
+  falta cuenta ni clave. Pesa entre 16 y 84 KB; no admite «sin cambios»
+  (`If-None-Match`), dice que vale 15 minutos (`max-age=900`).
+- La app lee solo eso. No ve el vídeo ni oye lo que se dice en él, no lee comentarios y
+  no usa el buscador de YouTube. El identificador de cada canal (`UC…`) va en la lista
+  de la app: se sacó una vez, desde GitHub, de la página de cada canal (el enlace a sus
+  novedades que anuncia la propia página). La app no abre esas páginas.
+- El lector es el de los podcasts (`interpretarPodcast`), que ya entendía Atom; se le
+  añadió leer la descripción, que YouTube pone dentro de `<media:group>`. Lo que se
+  repite en todas las descripciones de un canal (redes, patrocinios, avisos) se quita
+  igual que en los podcasts, y «YouTube», «Instagram» o «Apple Podcasts» no cuentan
+  como hablar de Alphabet, Meta o Apple.
+
+### De quién es cada canal
+
+Hay canales que llevan el nombre de gente conocida sin ser suyos, o sin que se pueda
+saber de quién son. En la búsqueda salieron, entre otros: con el nombre de usuario
+`@XTBEspana`, un canal que no es el del bróker (el suyo es
+[`@xtbes`](https://www.youtube.com/channel/UCvOJuZVrABFHxz4VttghTKA)); con el nombre de
+José Luis Cava, al menos otros dos canales además del suyo
+([`@JoseLuisCavatv`](https://www.youtube.com/@JoseLuisCavatv)); y con el de Fran De
+Olza, al menos otros tres además de
+[`@frandeolza`](https://www.youtube.com/@frandeolza), cuya descripción avisa de los
+perfiles falsos. Por eso:
+
+- No se añade ningún canal sin comprobar a mano que el nombre de usuario, el nombre
+  que da el canal de novedades y lo que publica cuadran. De los dos que se pidieron:
+  [Nico Cabrera](https://www.youtube.com/@nicocabrera) (su canal se describe como de
+  criptomonedas, inversiones y finanzas personales) y
+  [Fran De Olza](https://www.youtube.com/@frandeolza).
+- Quedaron fuera los que no se pudieron comprobar (por ejemplo, el canal de Expansión:
+  con ese nombre hay uno de España y otro de México), los que llevan meses sin publicar
+  y los de bancos que se nombran a sí mismos en cada vídeo.
+- La app no busca canales nuevos por su cuenta, como hace con los podcasts: no se ha
+  encontrado una lista pública de canales por tema que se pueda leer sin cuenta, y una
+  regla automática no distingue un canal de su imitación.
+
+### La lista (`app/lib/noticias/videos_lista.dart`)
+
+40 canales: 22 en español y 18 en inglés. Los dos pedidos; analistas y divulgadores
+(José Luis Cava, Pablo Gil, Arte de invertir, Héctor Chamizo, Bolsa General, Alberto
+García Sesma, Gregorio Hernández, Javier Alfayate, Josef Ajram, Juan Ramón Rallo,
+VisualEconomik, Value School, El Club de Inversión); medios y casas de análisis
+(Negocios TV, Estrategias de inversión, Rankia, BolsamaniaTV, XTB España, elEconomista,
+Finect); y en inglés CNBC Television, CNBC, Yahoo Finance, Bloomberg Television, Schwab
+Network, Investor's Business Daily, The Motley Fool, Benzinga, TheStreet, Morningstar,
+Meet Kevin, The Compound, Amit Kukreja, Tom Nash, Everything Money, Ticker Symbol: YOU,
+Financial Education y Patrick Boyle. Los que publican casi a diario se leen cada 8
+horas y el resto cada 24.
+
+### El servidor de novedades falla a menudo
+
+Lo más llamativo de las pruebas (`app/test_red/youtube_test.dart`, `prueba=youtube`,
+21/12/2026, desde GitHub): el servidor contesta «503» a la mayoría de las peticiones,
+y no depende del canal.
+
+- Primera prueba, una petición por canal: contestaron bien 17 de 54.
+- Segunda, 101 canales en cinco pasadas (cada pasada vuelve a pedir los que fallaron,
+  con 20 a 90 segundos entre una y otra): 29 de 101, 30 de 72, 14 de 42, 9 de 28 y 8
+  de 19. En total 262 peticiones y 90 leídas: falló el 66 %.
+- Tercera, con el código de la app (tres intentos por canal, con 2 y 4 segundos de
+  espera) sobre los 39 canales de la lista de ese momento: 17 de 39 en la primera
+  pasada, 13 de 22 en la segunda, 3 de 9 y 0 de 6. De 183 peticiones fallaron 150 (el
+  82 %); quedaron leídos 33 de 39.
+- Pedir las mismas novedades por la lista de subidas del canal (`playlist_id=UU…`)
+  falla igual: 6 de 24.
+
+Por eso la app pide cada canal hasta tres veces (`intentosDeVideo`) y, si no sale, lo
+vuelve a intentar al cuarto de hora (`Escucha.reintentoDeVideo`; un podcast espera una
+hora). No se ha podido probar desde un móvil en España: puede que falle menos (o más)
+que desde GitHub, y tampoco se ha comprobado allí que el canal de novedades no pida el
+consentimiento de cookies que sí piden las páginas de YouTube en Europa. En la vista
+se ve cuándo se leyó cada canal y, si falló, por qué.
+
+### Qué entiende (tercera prueba, 495 vídeos de 33 canales)
+
+- 139 vídeos (el 28 %) nombran algún valor de los que sigue la app: 67 en el título y
+  96 en la descripción. Lo más nombrado, con diferencia, Nvidia (en 19 canales);
+  después Alphabet, AMD, Micron, Amazon y Apple.
+- 27 de los 33 canales nombraban algún valor en sus 15 últimos vídeos. Los seis que
+  no: Fran De Olza (criptomonedas), José Luis Cava y Héctor Chamizo (índices, oro,
+  economía), Josef Ajram (cortos sin descripción), elEconomista y CNBC Television.
+- Algunos vídeos nombran muchos valores a la vez (hasta 17, en los repasos semanales
+  del IBEX): cuentan como una mención de cada uno. 356 de los 495 no nombran ninguno.
+- Los títulos y las descripciones de esa prueba no están en el repositorio: salieron
+  cifrados y se revisaron a mano.
+
+### Qué hace la app
+
+- Vista «Vídeos» en la pestaña Foco (`ui/podcasts.dart`, `VistaPodcasts(videos: true)`):
+  los vídeos de los últimos 3 días que nombran valores, los que hablan de lo que hay
+  en cartera, los más nombrados de la semana, lo medido y la lista de canales con su
+  estado. Tocar un vídeo o un canal lo abre en YouTube.
+- Aviso «Vídeos: hablan de…» cuando un vídeo nuevo nombra un valor de la cartera, con
+  orden puesta o comprado de verdad por el usuario (una vez al día por valor).
+- Cada mención se mide a las 5 y a las 20 sesiones igual que en los podcasts, en una
+  cuenta aparte (`_videos`), porque de los vídeos no hay archivo con el que comparar:
+  el canal de novedades solo da los 15 últimos. No se compra ni se vende por una
+  mención; en el archivo de los podcasts, que nombraran un valor no anticipó subidas.
+
+### Lo que no hace
+
+- No sabe lo que se dice en el vídeo. Los títulos de estos canales a menudo no nombran
+  ninguna empresa, y la descripción suele ser corta o de enlaces. Transcribir el audio
+  pide lo mismo que en los podcasts (ver «Escuchar el audio»); no se ha mirado si
+  YouTube lo permite.
+- No sigue criptomonedas, que es de lo que más hablan los dos canales pedidos.
+- No hay historial previo: lo que valga cada canal se sabrá con el tiempo.

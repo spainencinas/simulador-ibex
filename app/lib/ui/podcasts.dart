@@ -339,7 +339,7 @@ class VistaPodcasts extends StatelessWidget {
     if (estado['error'] != null && ((estado['fallo'] as num?) ?? 0) > (ok ?? 0)) {
       lectura = p.video
           ? 'No he podido leerlo (${estado['error']}): el servidor de novedades de YouTube falla '
-              'a menudo. Lo vuelvo a intentar en una hora.'
+              'a menudo. Lo vuelvo a intentar en un cuarto de hora.'
           : 'No he podido leerlo (${estado['error']}); lo vuelvo a intentar en una hora.';
     } else if (ok == null) {
       lectura = 'Todavía no lo he leído.';

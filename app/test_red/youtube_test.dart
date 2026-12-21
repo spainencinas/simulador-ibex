@@ -39,7 +39,7 @@ class _Grabador extends http.BaseClient {
 }
 
 /// Nombres de usuario cuyo identificador falta por localizar.
-const porLocalizar = ['Bolsa_General'];
+const porLocalizar = <String>[];
 
 void main() {
   test('canales de YouTube de la lista', () async {

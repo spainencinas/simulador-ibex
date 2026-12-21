@@ -662,6 +662,11 @@ class Escucha {
   /// Cada cuánto se lee un podcast diario y uno que no lo es.
   static const cadaDiario = Duration(hours: 8), cadaOtros = Duration(hours: 24);
 
+  /// Cuánto se espera para volver a leer un canal que ha fallado: una hora un podcast
+  /// y un cuarto de hora un canal de YouTube (su servidor falla al azar, no por canal:
+  /// lo que no sale ahora suele salir en el ciclo siguiente).
+  static const reintento = Duration(hours: 1), reintentoDeVideo = Duration(minutes: 15);
+
   /// Canales que se leen como mucho en un ciclo (el resto, en los siguientes).
   static const porCiclo = 12;
 
@@ -833,13 +838,13 @@ class Escucha {
             final r = lecturas[k];
             if (r.error != null) {
               fallados++;
-              // Se vuelve a intentar dentro de una hora, no en cada ciclo
+              // Se vuelve a intentar dentro de un rato, no en cada ciclo
               final espera = (p.diario ? cadaDiario : cadaOtros).inMilliseconds;
               canales[p.id] = {
                 ...previo,
                 'error': r.error,
                 'fallo': ms,
-                'leido': ms - espera + const Duration(hours: 1).inMilliseconds,
+                'leido': ms - espera + (p.video ? reintentoDeVideo : reintento).inMilliseconds,
               };
               continue;
             }
