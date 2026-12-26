@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'datos/almacen.dart';
 import 'servicios/actualizaciones.dart';
@@ -16,6 +17,7 @@ import 'ui/historial.dart';
 import 'ui/hoy.dart';
 import 'ui/foco.dart';
 import 'ui/simulaciones.dart';
+import 'ui/tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,23 +33,12 @@ class AppSimulador extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final esquema = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1B8A5A),
-      brightness: Brightness.dark,
-    );
     return MaterialApp(
       title: 'Simulador IBEX',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: esquema,
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF0E1412),
-        cardTheme: const CardTheme(
-          color: Color(0xFF17201D),
-          elevation: 0,
-          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        ),
-      ),
+      theme: temaDeLaApp(),
+      builder: (context, child) =>
+          AnnotatedRegion<SystemUiOverlayStyle>(value: barrasClaras, child: child!),
       home: const Inicio(),
     );
   }

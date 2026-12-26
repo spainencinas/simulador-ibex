@@ -776,7 +776,7 @@ class _FilaPeso extends StatelessWidget {
         child: LinearProgressIndicator(
           value: (actual.abs() / 5).clamp(0.0, 1.0).toDouble(),
           minHeight: 4,
-          backgroundColor: Colors.white10,
+          backgroundColor: const Color(0x1A16211D),
           color: actual >= 0 ? verde : rojo,
         ),
       ),

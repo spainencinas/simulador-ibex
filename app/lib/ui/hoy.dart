@@ -83,8 +83,9 @@ class PantallaHoy extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFCFE6DB)),
         gradient: const LinearGradient(
-          colors: [Color(0xFF1B3A2F), Color(0xFF12201B)],
+          colors: [Color(0xFFDDF3E9), Colors.white],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -114,7 +115,7 @@ class PantallaHoy extends StatelessWidget {
           child: LinearProgressIndicator(
             value: (mes / 10).clamp(0.0, 1.0).toDouble(),
             minHeight: 6,
-            backgroundColor: Colors.white10,
+            backgroundColor: const Color(0x1A16211D),
             color: mes >= 10 ? verde : ambar,
           ),
         ),
@@ -123,7 +124,7 @@ class PantallaHoy extends StatelessWidget {
   }
 
   Widget _avisoBateria(BuildContext context) => Card(
-        color: const Color(0xFF3A2E12),
+        color: const Color(0xFFFFF4DA),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -309,7 +310,7 @@ class PantallaHoy extends StatelessWidget {
   Widget _avisoFondoParado(BuildContext context) {
     final ult = _ultimoFondo;
     return Card(
-      color: const Color(0xFF3A1E1E),
+      color: const Color(0xFFFDE9E9),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -546,7 +547,7 @@ class _TarjetaPosicion extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: avance,
                 minHeight: 6,
-                backgroundColor: rojo.withOpacity(0.25),
+                backgroundColor: rojo.withOpacity(0.15),
                 color: verde,
               ),
             ),
@@ -640,9 +641,9 @@ class EntradasRecientes extends StatelessWidget {
     ];
     if (nuevas.isEmpty) return const SizedBox.shrink();
     return Card(
-      color: const Color(0xFF16302A),
+      color: const Color(0xFFE8F6EF),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12), side: BorderSide(color: verde.withOpacity(0.5))),
+          borderRadius: BorderRadius.circular(16), side: BorderSide(color: verde.withOpacity(0.5))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
