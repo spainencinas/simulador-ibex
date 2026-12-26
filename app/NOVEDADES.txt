@@ -1,5 +1,6 @@
 Versión 0.7.9
 
+- Aspecto nuevo: la app pasa de fondo negro a fondo claro, con tarjetas blancas, bordes finos y colores que se leen mejor sobre blanco. Los gráficos también: el precio y el punto de compra van ahora en negro.
 - Nuevo: vídeos de YouTube. En Foco hay una vista nueva, «Vídeos». Cada día leo las novedades de 40 canales de YouTube de bolsa y de economía y apunto de qué valores de los que sigo hablan. Los dos primeros son los que pediste, Nico Cabrera y Fran De Olza; el resto, canales conocidos en español (José Luis Cava, Pablo Gil, Arte de invertir, Negocios TV, Rankia, Estrategias de inversión, Bolsa General…) y en inglés (CNBC, Bloomberg, Yahoo Finance, The Motley Fool…).
 - De cada vídeo leo el título y la descripción. No veo el vídeo ni oigo lo que se dice en él. Y solo sigo acciones: de un vídeo sobre criptomonedas no saco nada, salvo que nombre una empresa de las que sigo. Los canales de Nico Cabrera y de Fran De Olza hablan sobre todo de criptomonedas, así que de ellos saldrán pocas menciones.
 - Si un vídeo nombra un valor que tienes en el simulador, que vas a comprar o que has marcado como comprado por ti, te aviso («Vídeos: hablan de…»). En la ficha de cada valor salen juntos los podcasts y los vídeos que lo nombran. Tocando un vídeo se abre en YouTube.

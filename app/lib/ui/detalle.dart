@@ -36,12 +36,12 @@ String leyendaDelTrazo(TrazoOperacion t) {
   final subido = t.pasos.isNotEmpty;
   final asegura = t.stopAhora > t.entrada;
   if (t.cerrada) {
-    return 'Punto blanco: la compra; el otro punto, la venta. Escalera roja: el stop'
+    return 'Punto negro: la compra; el otro punto, la venta. Escalera roja: el stop'
         '${subido ? ' (la línea de puntos es donde empezó)' : ', que no llegó a moverse'}. '
         'Zona verde: lo que podía ganar; roja: lo que arriesgaba'
         '${asegura ? '; verde fuerte: lo que el stop ya aseguraba' : ''}.';
   }
-  return 'Punto blanco: la compra. Escalera roja: el stop, que solo sube'
+  return 'Punto negro: la compra. Escalera roja: el stop, que solo sube'
       '${subido ? ' (la línea de puntos es donde empezó)' : ''}. '
       'Zona verde: lo que puede ganar; roja: lo que arriesga'
       '${asegura ? '; verde fuerte: lo que el stop ya asegura' : ''}.';
