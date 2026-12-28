@@ -20,6 +20,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
   late final TextEditingController _importe;
   late int _maxOps;
   late bool _alMomento;
+  late String _rotacion;
   String? _error;
 
   @override
@@ -30,6 +31,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
     _importe = TextEditingController(text: c.importePorOperacion.toStringAsFixed(0));
     _maxOps = c.maxOperaciones;
     _alMomento = c.compraAlMomento;
+    _rotacion = c.rotacion;
   }
 
   @override
@@ -68,6 +70,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
         return;
       }
       c.compraAlMomento = _alMomento;
+      c.rotacion = _rotacion;
       c.avisar(
           'info',
           'Configuración cambiada',
@@ -163,6 +166,27 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
               'al precio que haya en ese momento en vez de dejarlo pasar. Sale más caro que la '
               'orden prevista; en Aprendizaje verás cómo van unas compras y otras.',
               style: TextStyle(fontSize: 12)),
+        ),
+        const SizedBox(height: 12),
+        const Text('Si un valor pierde fuerza y hay otro mejor',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        const Text(
+            'Con la cartera llena: si un valor que llevo ya no tiene los puntos con los que lo '
+            'compré y hay otro con más esperando sitio, puedo venderlo para comprar el otro. En '
+            'el repaso de 20 años cambiar así no ha dado más que esperar; mido cada cambio y lo '
+            'verás en Aprender.',
+            style: TextStyle(fontSize: 12, color: gris)),
+        const SizedBox(height: 8),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: 'vender', label: Text('Venderlo')),
+            ButtonSegment(value: 'avisar', label: Text('Proponerlo')),
+            ButtonSegment(value: 'no', label: Text('Nada')),
+          ],
+          selected: {_rotacion},
+          onSelectionChanged: (v) => setState(() => _rotacion = v.first),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),

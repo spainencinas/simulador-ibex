@@ -922,6 +922,120 @@ class Motor {
   // -------------------------------------------------------------------------
 
   /// El motivo de una venta, dicho en la alarma.
+  /// (Para las pruebas.) El cambio de valores sin fuerza con un análisis dado a mano.
+  List<Aviso> probarRotacion(
+      Cartera c, Mercado mercado, List<Map<String, dynamic>> analisis, DateTime ahora) {
+    final nuevos = <Aviso>[];
+    _rotar(c, mercado, analisis, ahora, nuevos);
+    return nuevos;
+  }
+
+  /// Motivo de venta de un valor que se cambia por otro con más fuerza.
+  static const motivoSinFuerza = 'ha perdido fuerza y hay otro valor con más';
+
+  /// Con la cartera llena: si un valor que llevo ya no tiene la puntuación con la que
+  /// se compró (ha bajado del umbral) y hay otro esperando sitio que le saca ventaja,
+  /// lo vende para dejarle el hueco, o solo lo propone, según [Cartera.rotacion].
+  void _rotar(Cartera c, Mercado mercado, List<Map<String, dynamic>> analisis, DateTime ahora,
+      List<Aviso> nuevos) {
+    if (c.rotacion == 'no') return;
+    final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+    final int libres = huecos > 0 ? huecos : 0;
+    final tengo = {...c.posiciones.map((p) => p.simbolo), ...c.ordenes.map((o) => o.simbolo)};
+    final candidatos = [
+      for (final a in analisis)
+        if ((a['punt'] as double) >= c.umbral && !tengo.contains(a['simbolo'])) a
+    ];
+    if (candidatos.length <= libres) return;
+    final deHoy = {for (final a in analisis) a['simbolo'] as String: a};
+    double puntos(Posicion p) => deHoy[p.simbolo]!['punt'] as double;
+    final flojas = [
+      for (final p in c.posiciones)
+        if (mercadoDeSimbolo(p.simbolo) == mercado &&
+            deHoy[p.simbolo] != null &&
+            p.sesiones >= Riesgo.rotarDesde &&
+            puntos(p) < c.umbral)
+          p
+    ]..sort((a, b) => puntos(a).compareTo(puntos(b)));
+    var k = libres;
+    for (final p in flojas) {
+      if (k >= candidatos.length) break;
+      final otro = candidatos[k];
+      final suyos = puntos(p), delOtro = otro['punt'] as double;
+      if (delOtro < suyos + Riesgo.rotarVentaja) break;
+      k++;
+      final a = deHoy[p.simbolo]!;
+      final precio = (a['precioHoy'] as double?) ?? (a['cierre'] as double);
+      final moneda = monedaDe(p.simbolo);
+      final lleva = (precio / p.entrada - 1) * 100;
+      final porQue = '${p.empresa} se compró con ${p.puntuacion.toStringAsFixed(1)} puntos y hoy '
+          'tiene ${suyos.toStringAsFixed(1)}, por debajo de los ${c.umbral.toStringAsFixed(1)} que '
+          'pido para comprar. ${otro['empresa']} tiene ${delOtro.toStringAsFixed(1)} y no cabe: la '
+          'cartera está llena. ${p.empresa} lleva ${p.sesiones} sesiones y va '
+          '${lleva >= 0 ? '+' : ''}${pct(lleva)} a ${fmtPrecio(precio, moneda)}.';
+      const aviso = 'En el repaso de 20 años, cambiar así de valor no ha dado más que esperar al '
+          'stop o al objetivo: mido cada cambio para ver si aquí sale mejor.';
+      if (c.rotacion == 'avisar') {
+        final hoy = ahora.year * 10000 + ahora.month * 100 + ahora.day;
+        final clave = 'rot_${p.simbolo}';
+        if (c.intradia[clave] == hoy) continue;
+        c.intradia[clave] = hoy;
+        _avisar(c, nuevos, 'info', 'Propongo cambiar ${p.empresa} por ${otro['empresa']}',
+            '$porQue No lo vendo: en Configuración tienes puesto que solo te lo proponga. $aviso');
+        continue;
+      }
+      _avisar(c, nuevos, 'info', 'Cambio ${p.empresa} por ${otro['empresa']}',
+          '$porQue La vendo para dejarle el sitio. $aviso');
+      _cerrar(c, p, precio, ahora, motivoSinFuerza, const {}, nuevos);
+      c.posiciones.remove(p);
+      c.rotaciones.add({
+        's': p.simbolo,
+        'e': p.empresa,
+        'f': ahora.millisecondsSinceEpoch,
+        'p': precio,
+        'por': otro['empresa'],
+      });
+    }
+  }
+
+  /// A las 20 sesiones de cada venta por falta de fuerza: ¿qué ha hecho después el
+  /// valor vendido? Si ha bajado, se hizo bien en soltarlo.
+  void _medirRotaciones(Cartera c, Mercado mercado) {
+    if (c.rotaciones.isEmpty) return;
+    final quedan = <Map<String, dynamic>>[];
+    for (final r in c.rotaciones) {
+      final simbolo = r['s'] as String;
+      final s = mercadoDeSimbolo(simbolo) == mercado ? al.leerReciente(simbolo) : null;
+      if (s == null) {
+        quedan.add(r);
+        continue;
+      }
+      final cuando = DateTime.fromMillisecondsSinceEpoch((r['f'] as num).toInt());
+      final despues = [
+        for (final v in s.velas)
+          if (v.fecha.isAfter(cuando)) v
+      ];
+      if (despues.length < 20) {
+        quedan.add(r);
+        continue;
+      }
+      final cambio = (despues[19].cierre / (r['p'] as num).toDouble() - 1) * 100;
+      c.rotacionesMedidas++;
+      c.rotacionesSuma += cambio;
+      final media = c.rotacionesSuma / c.rotacionesMedidas;
+      c.anotar(
+          'entrenamiento',
+          'Qué pasó después de cambiar ${r['e']}',
+          'Vendí ${r['e']} el ${cuando.day}/${cuando.month} porque había perdido fuerza, para '
+              'dejar sitio a ${r['por']}. 20 sesiones después ${r['e']} está '
+              '${cambio >= 0 ? '+' : ''}${pct(cambio)}: '
+              '${cambio <= 0 ? 'hice bien en soltarlo' : 'habría ganado más quedándomelo'}. '
+              'En ${c.rotacionesMedidas} ${c.rotacionesMedidas == 1 ? 'cambio medido' : 'cambios medidos'}, '
+              'lo vendido ha hecho después ${media >= 0 ? '+' : ''}${pct(media)} de media.');
+    }
+    c.rotaciones = quedan;
+  }
+
   static String motivoEnClaro(String motivo) => switch (motivo) {
         'objetivo alcanzado' => 'ha llegado al precio de venta',
         'hueco sobre el objetivo' => 'ha abierto por encima del precio de venta',
@@ -2696,6 +2810,10 @@ class Motor {
           }
       ],
     });
+
+    // Antes de elegir: lo que ha perdido fuerza deja sitio a lo que la tiene
+    _medirRotaciones(c, mercado);
+    _rotar(c, mercado, analisis, ahora, nuevos);
 
     // Selección de compras (los huecos son comunes a las dos bolsas)
     final enCartera = c.posiciones.map((p) => p.simbolo).toSet();

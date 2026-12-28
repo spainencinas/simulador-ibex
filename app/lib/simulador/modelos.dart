@@ -538,6 +538,17 @@ class Cartera {
   /// Comprar al momento los valores con orden que no bajan a mi precio y se van hacia arriba.
   bool compraAlMomento;
 
+  /// Qué hacer cuando un valor de la cartera ha perdido la fuerza con la que se compró y
+  /// hay otro con más esperando sitio: 'vender' (lo vende y deja el hueco), 'avisar'
+  /// (solo lo propone) o 'no'.
+  String rotacion;
+
+  /// Ventas por falta de fuerza que faltan por medir: [{s, e, f, p, por}] y lo medido
+  /// (cuántas y la suma de lo que hizo después el valor vendido, en %).
+  List<Map<String, dynamic>> rotaciones;
+  int rotacionesMedidas;
+  double rotacionesSuma;
+
   /// Lo que el usuario ha comprado de verdad siguiendo a la app («Compradas por mí»):
   /// se llevan con las mismas reglas, pero la app solo avisa (con alarma); no vende.
   List<Posicion> reales;
@@ -576,11 +587,16 @@ class Cartera {
     this.ultimaActualizacion,
     List<Map<String, dynamic>>? evolucion,
     this.compraAlMomento = true,
+    this.rotacion = 'vender',
+    List<Map<String, dynamic>>? rotaciones,
+    this.rotacionesMedidas = 0,
+    this.rotacionesSuma = 0,
     List<Posicion>? reales,
     List<Operacion>? operacionesReales,
     List<String>? vigiladas,
   })  : caja = caja ?? capitalInicial,
         reales = reales ?? [],
+        rotaciones = rotaciones ?? [],
         operacionesReales = operacionesReales ?? [],
         vigiladas = vigiladas ?? [],
         ordenes = ordenes ?? [],
@@ -735,6 +751,10 @@ class Cartera {
         'ultimaActualizacion': ultimaActualizacion?.millisecondsSinceEpoch,
         'evolucion': evolucion,
         'alMomento': compraAlMomento,
+        'rotacion': rotacion,
+        if (rotaciones.isNotEmpty) 'rotaciones': rotaciones,
+        'rotMedidas': rotacionesMedidas,
+        'rotSuma': rotacionesSuma,
         if (reales.isNotEmpty) 'reales': reales.map((p) => p.toJson()).toList(),
         if (operacionesReales.isNotEmpty)
           'operacionesReales': operacionesReales.map((o) => o.toJson()).toList(),
@@ -782,6 +802,12 @@ class Cartera {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList(),
       compraAlMomento: j['alMomento'] != false,
+      rotacion: (j['rotacion'] as String?) ?? 'vender',
+      rotaciones: ((j['rotaciones'] as List?) ?? const [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList(),
+      rotacionesMedidas: ((j['rotMedidas'] as num?) ?? 0).toInt(),
+      rotacionesSuma: ((j['rotSuma'] as num?) ?? 0).toDouble(),
       reales: lista('reales', Posicion.fromJson),
       operacionesReales: lista('operacionesReales', Operacion.fromJson),
       vigiladas: ((j['vigiladas'] as List?) ?? const []).cast<String>().toList(),

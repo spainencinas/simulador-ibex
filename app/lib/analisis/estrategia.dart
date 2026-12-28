@@ -18,6 +18,11 @@ class Riesgo {
   // (investigacion/LEEME.md: «Ajustar el stop en función de la subida»).
   static const ratioBeneficioRiesgo = 4.0; // objetivo = 4 veces lo arriesgado
   static const sesionesMaximas = 40; // si no se mueve, vende
+  // Cambio de un valor que ha perdido fuerza por otro que la tiene: solo con la cartera
+  // llena, tras estas sesiones dentro, si su puntuación ha bajado del umbral y el otro
+  // le saca al menos esta ventaja
+  static const rotarDesde = 5;
+  static const rotarVentaja = 1.0;
   // Las operaciones abiertas con versiones anteriores conservan su plazo de entonces
   static const sesionesAnteriores = 20;
   // Las compras por subida fuerte y por noticias (en prueba) no se han medido con el
