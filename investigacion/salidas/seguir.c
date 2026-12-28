@@ -6,7 +6,7 @@
 enum { P_MODO, P_DIST, P_DESDE, P_POT, P_FACTOR, P_RITMO, P_PASO, P_DESDE2, P_RITMO2,
        P_CONOBJ, P_OBJR, P_PLAZO, P_FUERTE, P_PUNTOSMIN, P_MOVIL, P_MARGEN, P_PRORROGA,
        P_TOPE, P_FLOJO, P_FLOJODESDE, P_RITMOFUERTE, P_MAXDIAS, P_MOVILDESDE, P_OBJMAXR,
-       P_FUERTE2, P_FUERTEPR, P_OBJPASO, P_N };
+       P_FUERTE2, P_FUERTEPR, P_OBJPASO, P_SFMODO, P_SFDESDE, P_SFG, P_SFK, P_N };
 
 static double nivel_de_stop(double entrada, double stopInicial, double mejorCierre,
                             double potencia, double factor, double distancia, double ritmo,
@@ -102,8 +102,17 @@ double seguir(const double *o, const double *h, const double *l, const double *c
       int sigue = fuerteHoy;
       if (fuertePr != 0)
         sigue = sigue_fuerte(fuertePr, c, mm14, puntos, x, xm, puntosMin, maxdias, stop, entrada, riesgo);
+      int sfm = (int)p[P_SFMODO];
+      int sinFuerza = 0;
+      if (sfm && !nueva && sesiones >= (int)p[P_SFDESDE] && cierre < entrada + p[P_SFG] * riesgo) {
+        int bajo14 = !isnan(mm14[x]) && !isnan(mm14[x - 5]) && cierre < mm14[x] && mm14[x] < mm14[x - 5];
+        int parado = x - xm >= (int)p[P_SFK];
+        sinFuerza = sfm == 1 ? 1 : sfm == 2 ? bajo14 : sfm == 3 ? parado : sfm == 4 ? (bajo14 && parado) : (bajo14 || parado);
+      }
       if (sesiones >= plazo && !(prorroga && sigue && sesiones < tope)) {
         salida = cierre; tipo = 2;
+      } else if (sinFuerza) {
+        salida = cierre; tipo = 3;
       } else {
         if (movil && fuerteHoy && cierre >= entrada + movilDesde * riesgo) {
           double nuevoObjetivo = cierre + margenR * riesgo;

@@ -18,12 +18,12 @@ lib.medir.restype = None
 CAMPOS = ['modo', 'distancia', 'desde', 'potencia', 'factor', 'ritmo', 'paso', 'desde2', 'ritmo2',
           'conObjetivo', 'objetivoR', 'plazo', 'fuerte', 'puntosMin', 'movil', 'margenR',
           'prorroga', 'tope', 'flojo', 'flojoDesde', 'ritmoFuerte', 'maxdias', 'movilDesde',
-          'objMaxR', 'fuerte2', 'fuertePr', 'objPaso']
+          'objMaxR', 'fuerte2', 'fuertePr', 'objPaso', 'sfModo', 'sfDesde', 'sfG', 'sfK']
 POR_DEFECTO = dict(modo=2, distancia=1.0, desde=0.0, potencia=1.0, factor=0.5, ritmo=0.5,
                    paso=0.1, desde2=2.0, ritmo2=-1.0, conObjetivo=1, objetivoR=-1.0, plazo=40,
                    fuerte=0, puntosMin=4.5, movil=0, margenR=2.0, prorroga=0, tope=120,
                    flojo=-1.0, flojoDesde=1.0, ritmoFuerte=-1.0, maxdias=5, movilDesde=-99.0,
-                   objMaxR=-1.0, fuerte2=0, fuertePr=0, objPaso=-1.0)
+                   objMaxR=-1.0, fuerte2=0, fuertePr=0, objPaso=-1.0, sfModo=0, sfDesde=10, sfG=99.0, sfK=10)
 FUERTE = {None: 0, 'siempre': 1, 'ritmo': 2, 'maximos': 3, 'puntos': 4, 'ritmo+max': 5,
           'sobre14': 6, 'mm14sube': 7, 'protegida': 8, 'ganaR': 9, 'ganando': 10}
 MODO = {'no': 0, 'cierre': 1, 'curva': 2}

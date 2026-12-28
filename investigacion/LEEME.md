@@ -891,3 +891,48 @@ Europa.
   YouTube lo permite.
 - No sigue criptomonedas, que es de lo que más hablan los dos canales pedidos.
 - No hay historial previo: lo que valga cada canal se sabrá con el tiempo.
+
+## Cambiar un valor sin fuerza por otro con más (versión 0.7.10)
+
+Se pidió (28/12/2026) que la app note cuándo un valor ha perdido la fuerza con la que
+se compró y, si hay otros más interesantes, plantee la venta o lo venda para comprar
+esos, «para llegar antes al 10 % mensual».
+
+### Lo medido
+
+- **Señal a señal** (`investigacion/salidas/fuerza.py`, ≈31.700 operaciones desde 2005,
+  300 formas de «ha perdido fuerza»: lleva N sesiones, gana menos de g × R, cierra bajo
+  su media de 14 con la media bajando, lleva K sesiones sin marcar un cierre mejor).
+  Ninguna mejora el resultado por operación (España +0,78 %, EE. UU. +1,26 % con la
+  regla actual): la mejor resta 0,04 ± 0,02 y 0,01 ± 0,01. Tampoco mejora lo que rinde
+  cada sesión que el dinero está dentro: España de 2,99 a 2,94 centésimas de punto por
+  sesión en la mejor; EE. UU. de 5,13 a 5,17, dentro del error.
+- **Con cartera** (`app/test_red/fuerza_test.dart`, `prueba=fuerza`; 10.000 €, 5 o 3
+  operaciones a la vez, 383 meses; `'rotar'` en `entrenarConHistorico`): vender una
+  posición sin ritmo para dejar sitio a un candidato. Sin cambiar: España +3,45 % anual
+  (caída máxima −27 %) y EE. UU. +5,49 % (−33 %) con 5 operaciones. Cambiando, 22
+  variantes: en España van de −4,1 % a +3,95 % (solo una supera a no cambiar, y nueve
+  pasan de −50 % de caída); en EE. UU. de +5,1 % a +6,3 %, parecido a no cambiar. Con 3
+  operaciones, lo mismo: España de −5,8 % a +4,2 % frente a +2,4 %; EE. UU. de +4,1 %
+  a +5,8 % frente a +4,7 %. Los resultados saltan mucho de una variante a la de al
+  lado: no hay una forma que gane con claridad.
+- La cartera está llena la mitad de los días en España y tres de cada cuatro en EE. UU.,
+  así que casi siempre hay algún candidato esperando.
+
+### Lo que hace la app
+
+El usuario pidió que la app tenga esta capacidad y decida ella en cada caso, así que
+está hecha y se puede regular (`Cartera.rotacion`: `vender`, por defecto; `avisar`;
+`no`). En `_rotar` (motor.dart), al analizar cada cierre y antes de elegir compras: con
+la cartera llena, una posición se cambia si lleva al menos 5 sesiones
+(`Riesgo.rotarDesde`), su puntuación de hoy ha bajado del umbral de compra y hay un
+candidato sin sitio con al menos 1 punto más (`Riesgo.rotarVentaja`). Se vende al
+último precio y el candidato entra por el camino normal (orden limitada), así que puede
+no llegar a comprarse. Cada venta así se mide a las 20 sesiones (`_medirRotaciones`):
+qué hizo después el valor vendido, y se apunta en el diario. Las «Compradas por mí» no
+entran: ahí la app no vende.
+
+Límites: la regla de la app (puntuación bajo el umbral) no es exactamente ninguna de
+las probadas en el histórico (que usan el ritmo y los cierres), porque la prueba con
+cartera no guarda la puntuación diaria con noticias; y vender al último precio con la
+bolsa cerrada es optimista.
