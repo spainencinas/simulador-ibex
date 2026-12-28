@@ -926,13 +926,14 @@ está hecha y se puede regular (`Cartera.rotacion`: `vender`, por defecto; `avis
 `no`). En `_rotar` (motor.dart), al analizar cada cierre y antes de elegir compras: con
 la cartera llena, una posición se cambia si lleva al menos 5 sesiones
 (`Riesgo.rotarDesde`), su puntuación de hoy ha bajado del umbral de compra y hay un
-candidato sin sitio con al menos 1 punto más (`Riesgo.rotarVentaja`). Se vende al
-último precio y el candidato entra por el camino normal (orden limitada), así que puede
-no llegar a comprarse. Cada venta así se mide a las 20 sesiones (`_medirRotaciones`):
+candidato sin sitio con al menos 1 punto más (`Riesgo.rotarVentaja`). No es un cambio directo, son dos órdenes: primero la venta (al precio del momento si
+la bolsa está abierta; si no, queda ordenada y se hace en la apertura siguiente,
+`_venderProgramadas`, antes que las compras) y después la compra del candidato por el
+camino normal (orden limitada), así que puede no llegar a comprarse. Una posición con
+la orden de venta puesta ya no ocupa sitio (`Cartera.ocupadas`). Cada venta así se mide a las 20 sesiones (`_medirRotaciones`):
 qué hizo después el valor vendido, y se apunta en el diario. Las «Compradas por mí» no
 entran: ahí la app no vende.
 
 Límites: la regla de la app (puntuación bajo el umbral) no es exactamente ninguna de
 las probadas en el histórico (que usan el ritmo y los cierres), porque la prueba con
-cartera no guarda la puntuación diaria con noticias; y vender al último precio con la
-bolsa cerrada es optimista.
+cartera no guarda la puntuación diaria con noticias.

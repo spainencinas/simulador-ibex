@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulador_ibex/analisis/estrategia.dart';
 import 'package:simulador_ibex/datos/almacen.dart';
+import 'package:simulador_ibex/datos/serie.dart';
 import 'package:simulador_ibex/datos/valores.dart';
 import 'package:simulador_ibex/simulador/modelos.dart';
 import 'package:simulador_ibex/simulador/motor.dart';
@@ -50,7 +51,8 @@ void main() {
     expect(c.posiciones, isEmpty);
     expect(c.operaciones.single.motivoSalida, Motor.motivoSinFuerza);
     expect(c.caja, greaterThan(599 + 1400));
-    expect(avisos.first.titulo, 'Cambio Repsol por Inditex');
+    expect(avisos.first.titulo, 'Vendo Repsol para comprar Inditex');
+    expect(avisos.first.texto, contains('Primero la venta'));
     expect(avisos.first.texto, contains('se compró con 6.0 puntos y hoy tiene 3.0'));
     expect(avisos.first.texto, contains('no ha dado más que esperar'));
     expect(avisos.last.titulo, startsWith('Vendido con ganancia: Repsol'));
@@ -60,6 +62,42 @@ void main() {
     final copia = Cartera.fromJson(c.toJson());
     expect(copia.rotacion, 'vender');
     expect(copia.rotaciones.single['p'], 14.2);
+  });
+
+  test('con la bolsa cerrada: orden de venta para la apertura y la compra, después', () {
+    final c = llena();
+    final noche = DateTime(2026, 11, 10, 22); // martes, bolsa cerrada
+    final tras = DateTime(2026, 11, 10);
+    final avisos = motor.probarRotacion(c, Mercado.espana, analisis, noche, tras: tras);
+    expect(avisos.single.titulo, 'Orden de venta: Repsol, para comprar Inditex');
+    expect(avisos.single.texto, contains('se vende en la apertura de la próxima sesión'));
+    // Sigue en cartera, pero su sitio ya cuenta como libre para la orden de compra
+    expect(c.posiciones.single.enVenta, isTrue);
+    expect(c.operaciones, isEmpty);
+    expect(c.ocupadas, 0);
+    expect(c.caja, 599);
+    // No se ordena dos veces
+    expect(motor.probarRotacion(c, Mercado.espana, analisis, noche, tras: tras), isEmpty);
+    // Se guarda y se lee
+    final copia = Cartera.fromJson(c.toJson());
+    expect(copia.posiciones.single.cambioTras, tras);
+    expect(copia.posiciones.single.cambioPor, 'Inditex');
+    // Sin sesión nueva no se vende
+    Serie velas(List<Vela> v) => Serie('REP.MC', v, const []);
+    final hasta = [Vela(tras, 14.0, 14.3, 13.9, 14.2, 1000)];
+    expect(motor.probarVentasProgramadas(c, {'REP.MC': velas(hasta)}, noche), isEmpty);
+    expect(c.posiciones, hasLength(1));
+    // Al abrir la sesión siguiente se vende a la apertura
+    final abre = [...hasta, Vela(DateTime(2026, 11, 11), 14.5, 14.6, 14.4, 14.55, 500)];
+    final venta = motor.probarVentasProgramadas(
+        c, {'REP.MC': velas(abre)}, DateTime(2026, 11, 11, 9, 10));
+    expect(venta.single.titulo, startsWith('Vendido con ganancia: Repsol'));
+    expect(c.posiciones, isEmpty);
+    expect(c.operaciones.single.motivoSalida, Motor.motivoSinFuerza);
+    expect(c.operaciones.single.salida, closeTo(14.5 * (1 - Riesgo.deslizamiento), 1e-9));
+    expect(c.caja, greaterThan(599 + 1400));
+    expect(c.rotaciones.single['p'], 14.5);
+    expect(c.rotaciones.single['por'], 'Inditex');
   });
 
   test('si está puesto que solo lo proponga, avisa una vez al día y no vende', () {

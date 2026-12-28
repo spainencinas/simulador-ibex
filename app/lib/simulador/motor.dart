@@ -315,6 +315,8 @@ class Motor {
       }
       final vistas = al.leerJson('noticias_vistas') ?? <String, dynamic>{};
 
+      // Primero las ventas ya ordenadas (dejan el dinero libre) y después las compras
+      _venderProgramadas(c, series, ahora, nuevos);
       _ejecutarOrdenes(c, series, ahora, nuevos);
       _ejecutarOrdenes(c, series, ahora, nuevos, sombra: true);
       _gestionarPosiciones(c, series, ahora, nuevos);
@@ -923,11 +925,49 @@ class Motor {
 
   /// El motivo de una venta, dicho en la alarma.
   /// (Para las pruebas.) El cambio de valores sin fuerza con un análisis dado a mano.
+  /// [tras]: la sesión analizada. Si se da y la bolsa está cerrada, la venta queda
+  /// ordenada para la apertura siguiente.
   List<Aviso> probarRotacion(
-      Cartera c, Mercado mercado, List<Map<String, dynamic>> analisis, DateTime ahora) {
+      Cartera c, Mercado mercado, List<Map<String, dynamic>> analisis, DateTime ahora,
+      {DateTime? tras}) {
     final nuevos = <Aviso>[];
-    _rotar(c, mercado, analisis, ahora, nuevos);
+    _rotar(c, mercado, analisis, ahora, nuevos, tras: tras);
     return nuevos;
+  }
+
+  /// (Para las pruebas.) Las ventas ordenadas por falta de fuerza, con las velas dadas.
+  List<Aviso> probarVentasProgramadas(Cartera c, Map<String, Serie> series, DateTime ahora) {
+    final nuevos = <Aviso>[];
+    _venderProgramadas(c, series, ahora, nuevos);
+    return nuevos;
+  }
+
+  /// Ventas ordenadas por falta de fuerza: se hacen en la apertura de la primera sesión
+  /// posterior a la orden. Van antes que las compras: primero se vende y, con ese
+  /// dinero ya libre, entra (si llega a su precio) la orden de compra del otro valor.
+  void _venderProgramadas(
+      Cartera c, Map<String, Serie> series, DateTime ahora, List<Aviso> nuevos) {
+    for (final p in c.posiciones.where((p) => p.enVenta).toList()) {
+      final s = series[p.simbolo];
+      if (s == null) continue;
+      Vela? apertura;
+      for (final v in s.velas) {
+        if (v.fecha.isAfter(p.cambioTras!)) {
+          apertura = v;
+          break;
+        }
+      }
+      if (apertura == null) continue;
+      _cerrar(c, p, apertura.apertura, apertura.fecha, motivoSinFuerza, series, nuevos);
+      c.posiciones.remove(p);
+      c.rotaciones.add({
+        's': p.simbolo,
+        'e': p.empresa,
+        'f': apertura.fecha.millisecondsSinceEpoch,
+        'p': apertura.apertura,
+        'por': p.cambioPor ?? 'otro valor',
+      });
+    }
   }
 
   /// Motivo de venta de un valor que se cambia por otro con más fuerza.
@@ -937,9 +977,10 @@ class Motor {
   /// se compró (ha bajado del umbral) y hay otro esperando sitio que le saca ventaja,
   /// lo vende para dejarle el hueco, o solo lo propone, según [Cartera.rotacion].
   void _rotar(Cartera c, Mercado mercado, List<Map<String, dynamic>> analisis, DateTime ahora,
-      List<Aviso> nuevos) {
+      List<Aviso> nuevos,
+      {DateTime? tras}) {
     if (c.rotacion == 'no') return;
-    final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+    final huecos = c.maxOperaciones - c.ocupadas;
     final int libres = huecos > 0 ? huecos : 0;
     final tengo = {...c.posiciones.map((p) => p.simbolo), ...c.ordenes.map((o) => o.simbolo)};
     final candidatos = [
@@ -952,6 +993,7 @@ class Motor {
     final flojas = [
       for (final p in c.posiciones)
         if (mercadoDeSimbolo(p.simbolo) == mercado &&
+            !p.enVenta &&
             deHoy[p.simbolo] != null &&
             p.sesiones >= Riesgo.rotarDesde &&
             puntos(p) < c.umbral)
@@ -984,8 +1026,22 @@ class Motor {
             '$porQue No lo vendo: en Configuración tienes puesto que solo te lo proponga. $aviso');
         continue;
       }
-      _avisar(c, nuevos, 'info', 'Cambio ${p.empresa} por ${otro['empresa']}',
-          '$porQue La vendo para dejarle el sitio. $aviso');
+      // Con la bolsa cerrada no se puede vender: la orden de venta queda puesta para la
+      // apertura, y la de compra del otro valor se pone después, por el camino de siempre
+      if (tras != null && !sesionEnMarcha(mercado, ahora)) {
+        p.cambioTras = tras;
+        p.cambioPor = otro['empresa'] as String;
+        _avisar(c, nuevos, 'info', 'Orden de venta: ${p.empresa}, para comprar ${otro['empresa']}',
+            '$porQue Primero la venta: ${p.empresa} se vende en la apertura de la próxima sesión, '
+            'al precio que abra. Después, la compra: pongo la orden de ${otro['empresa']} a su '
+            'precio, como cualquier otra; si no baja hasta ahí, no se compra y el dinero se queda '
+            'libre. $aviso');
+        continue;
+      }
+      _avisar(c, nuevos, 'info', 'Vendo ${p.empresa} para comprar ${otro['empresa']}',
+          '$porQue Primero la venta: la vendo ahora, al precio del momento. Después pongo la '
+          'orden de compra de ${otro['empresa']} a su precio, como cualquier otra; si no baja '
+          'hasta ahí, no se compra. $aviso');
       _cerrar(c, p, precio, ahora, motivoSinFuerza, const {}, nuevos);
       c.posiciones.remove(p);
       c.rotaciones.add({
@@ -1629,7 +1685,7 @@ class Motor {
       final cambio = usd ? c.cambioUsd : 1.0;
       if (cambio <= 0) continue;
       final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
-      final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+      final huecos = c.maxOperaciones - c.ocupadas;
       final enCartera = huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
       final disponible =
           enCartera ? math.min(c.importePorOperacion, c.caja) : c.importePorOperacion;
@@ -1817,7 +1873,7 @@ class Motor {
     final cambio = usd ? c.cambioUsd : 1.0;
     if (cambio <= 0) return null;
     final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
-    final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+    final huecos = c.maxOperaciones - c.ocupadas;
     final enCartera = _historicoFavorable(m) &&
         c.rupturasProbadasEn(usd) &&
         huecos > 0 &&
@@ -2284,7 +2340,7 @@ class Motor {
       final objetivo = redondearPrecio(
           entrada + Riesgo.ratioOtrasCompras * (entrada - stop),
           usd: usd);
-      final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+      final huecos = c.maxOperaciones - c.ocupadas;
       final enCartera =
           c.noticiasProbadas && huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
       final disponible =
@@ -2813,11 +2869,11 @@ class Motor {
 
     // Antes de elegir: lo que ha perdido fuerza deja sitio a lo que la tiene
     _medirRotaciones(c, mercado);
-    _rotar(c, mercado, analisis, ahora, nuevos);
+    _rotar(c, mercado, analisis, ahora, nuevos, tras: fechaRef);
 
     // Selección de compras (los huecos son comunes a las dos bolsas)
     final enCartera = c.posiciones.map((p) => p.simbolo).toSet();
-    final huecos = c.maxOperaciones - c.posiciones.length - c.ordenes.length;
+    final huecos = c.maxOperaciones - c.ocupadas;
     final elegidos = analisis
         .where((a) =>
             (a['punt'] as double) >= c.umbral &&

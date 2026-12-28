@@ -1,7 +1,7 @@
 Versión 0.7.10
 
 - La app vuelve al fondo negro de antes.
-- Nuevo: cambiar un valor que ha perdido fuerza por otro que la tiene. Con la cartera llena, si un valor que llevo ya no tiene los puntos con los que lo compré (ha bajado del mínimo que pido para comprar), lleva al menos 5 sesiones y hay otro con más puntos esperando sitio, lo vendo y dejo el hueco para el otro. Te aviso de cada cambio y del porqué.
+- Nuevo: cambiar un valor que ha perdido fuerza por otro que la tiene. Con la cartera llena, si un valor que llevo ya no tiene los puntos con los que lo compré (ha bajado del mínimo que pido para comprar), lleva al menos 5 sesiones y hay otro con más puntos esperando sitio, pongo la orden de venta. No es un cambio directo: primero se vende (ahora, si la bolsa está abierta; si no, en la apertura siguiente) y después pongo la orden de compra del otro a su precio, como cualquier otra. Si el otro no baja hasta ese precio, no se compra y el dinero queda libre. Te aviso de cada paso y del porqué.
 - Lo decides tú en Configuración: que lo venda, que solo te lo proponga o que no haga nada.
 - Lo que dice el repaso de 20 años, para que lo sepas: cambiar así de valor no ha dado más que esperar al stop o al objetivo. En Estados Unidos sale parecido; en España, peor en la mayoría de las formas probadas. Por eso mido cada cambio: a las 20 sesiones miro qué hizo el valor vendido y lo apunto en Aprender.
 

@@ -524,6 +524,13 @@ class _TarjetaPosicion extends StatelessWidget {
                       fmtPrecio(p.objetivo, mon),
                       color: verde)),
             ]),
+            if (p.enVenta) ...[
+              const SizedBox(height: 6),
+              Text(
+                  'Orden de venta puesta: ha perdido fuerza y se vende en la próxima apertura'
+                  '${p.cambioPor == null ? '' : ', para comprar ${p.cambioPor}'}.',
+                  style: const TextStyle(color: ambar, fontSize: 12)),
+            ],
             if (p.objetivoSubido) ...[
               const SizedBox(height: 6),
               Text(

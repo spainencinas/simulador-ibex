@@ -154,6 +154,12 @@ class Posicion {
   double? ventaPrecio;
   DateTime? ventaFecha;
   DateTime? ventaAvisada; // última vez que sonó la alarma de venta
+
+  /// Orden de venta puesta porque ha perdido fuerza y hay otro valor con más: se vende
+  /// en la apertura de la primera sesión posterior a [cambioTras]. [cambioPor]: el otro.
+  DateTime? cambioTras;
+  String? cambioPor;
+  bool get enVenta => cambioTras != null;
   double ultimoPrecio;
   int sesiones;
   DateTime? ultimaRevisada; // última vela completa ya procesada
@@ -208,6 +214,8 @@ class Posicion {
     this.ventaPrecio,
     this.ventaFecha,
     this.ventaAvisada,
+    this.cambioTras,
+    this.cambioPor,
   })  : cambiosStop = cambiosStop ?? <CambioStop>[],
         objetivoInicial = objetivoInicial ?? objetivo,
         cambiosObjetivo = cambiosObjetivo ?? <CambioStop>[];
@@ -289,6 +297,8 @@ class Posicion {
         if (ventaPrecio != null) 'ventaPrecio': ventaPrecio,
         if (ventaFecha != null) 'ventaFecha': ventaFecha!.millisecondsSinceEpoch,
         if (ventaAvisada != null) 'ventaAvisada': ventaAvisada!.millisecondsSinceEpoch,
+        if (cambioTras != null) 'cambioTras': cambioTras!.millisecondsSinceEpoch,
+        if (cambioPor != null) 'cambioPor': cambioPor,
       };
 
   static Posicion fromJson(Map<String, dynamic> j) {
@@ -342,6 +352,8 @@ class Posicion {
         ventaPrecio: j['ventaPrecio'] == null ? null : _d(j['ventaPrecio']),
         ventaFecha: _fn(j['ventaFecha']),
         ventaAvisada: _fn(j['ventaAvisada']),
+        cambioTras: _fn(j['cambioTras']),
+        cambioPor: j['cambioPor'] as String?,
       );
 }
 
@@ -652,6 +664,10 @@ class Cartera {
   double get valorPosiciones =>
       posiciones.fold(0.0, (a, p) => a + p.valorActual);
   double get valorTotal => caja + valorPosiciones;
+
+  /// Sitios ocupados de la cartera: lo que llevo (menos lo que ya tiene puesta la orden
+  /// de venta por falta de fuerza) y las órdenes de compra.
+  int get ocupadas => posiciones.where((p) => !p.enVenta).length + ordenes.length;
 
   /// Lo que se pagó por las operaciones abiertas (comisiones incluidas).
   double get invertido => posiciones.fold(0.0, (a, p) => a + p.coste);
