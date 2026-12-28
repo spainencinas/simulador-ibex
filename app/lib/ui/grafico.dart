@@ -171,9 +171,9 @@ class GraficoPrecio extends StatelessWidget {
           _Leyenda(verde, 'Sesión que sube'),
           _Leyenda(rojo, 'Sesión que baja'),
         ] else
-          const _Leyenda(tinta, 'Precio'),
+          const _Leyenda(Colors.white, 'Precio'),
         const _Leyenda(ambar, 'Media 14'),
-        const _Leyenda(_azul, 'Media 200'),
+        const _Leyenda(Color(0xFF6FA8FF), 'Media 200'),
       ]),
     ]);
   }
@@ -202,9 +202,8 @@ class _Etiqueta {
   _Etiqueta(this.texto, this.color, this.nivel, {this.hueca = false}) : y = nivel;
 }
 
-// Lo que va escrito dentro de una etiqueta de color, y el hueco bajo los puntos
-const _fondo = Colors.white;
-const _azul = Color(0xFF2F6FDB);
+const _fondo = Color(0xFF0E1412);
+const _azul = Color(0xFF6FA8FF);
 
 class _Pintor extends CustomPainter {
   final List<double> c;
@@ -231,7 +230,7 @@ class _Pintor extends CustomPainter {
   void _escala(Canvas canvas, Size size, double ancho, double minV, double maxV,
       double Function(double) y, List<_Etiqueta> etiquetas) {
     final rejilla = Paint()
-      ..color = const Color(0x1F16211D)
+      ..color = Colors.white10
       ..strokeWidth = 1;
     final estilo = TextStyle(color: gris, fontSize: 10, fontFamily: familia);
     for (var k = 0; k <= 4; k++) {
@@ -298,7 +297,7 @@ class _Pintor extends CustomPainter {
     _escala(canvas, size, ancho, minV, maxV, y, const []);
     _curva(canvas, m200, _azul, 1.5, x, y);
     _curva(canvas, m14, ambar, 1.2, x, y);
-    _curva(canvas, c, tinta, 1.6, x, y);
+    _curva(canvas, c, Colors.white, 1.6, x, y);
   }
 
   // -------------------------------------------------------------------------
@@ -370,7 +369,7 @@ class _Pintor extends CustomPainter {
       _Etiqueta('Entrada ${precio(op.entrada)}', gris, y(op.entrada)),
       _Etiqueta('Stop ${precio(stopFinal)}', rojo, y(stopFinal)),
       if (salida != null)
-        _Etiqueta('Salida ${precio(salida)}', tinta, y(salida)),
+        _Etiqueta('Salida ${precio(salida)}', Colors.white, y(salida)),
       if (stopSubido)
         _Etiqueta('Inicial ${precio(op.stopInicial)}', rojo, y(op.stopInicial), hueca: true),
     ];
@@ -398,7 +397,7 @@ class _Pintor extends CustomPainter {
 
     // Sesión de la compra, de la venta y fin del plazo
     final guia = Paint()
-      ..color = const Color(0x4016211D)
+      ..color = Colors.white24
       ..strokeWidth = 1;
     void vertical(double x, {bool puntos = false}) {
       if (!puntos) {
@@ -464,7 +463,7 @@ class _Pintor extends CustomPainter {
     }
 
     rayas(op.objetivo, verde, xIni, xFin);
-    rayas(op.entrada, const Color(0xB316211D), xIni, xFin);
+    rayas(op.entrada, Colors.white70, xIni, xFin);
     // Stop inicial: si se ha subido, queda apuntado dónde estaba
     if (stopSubido) {
       rayas(op.stopInicial, rojo.withOpacity(0.55), xIni, xFin, raya: 2, hueco: 4);
@@ -472,7 +471,7 @@ class _Pintor extends CustomPainter {
     // Tras la venta, los niveles siguen muy tenues: se ve qué habría pasado
     if (iS != null && xFin < ancho) {
       rayas(op.objetivo, verde.withOpacity(0.35), xFin, ancho, raya: 2, hueco: 5);
-      rayas(op.entrada, const Color(0x4D16211D), xFin, ancho, raya: 2, hueco: 5);
+      rayas(op.entrada, Colors.white30, xFin, ancho, raya: 2, hueco: 5);
       rayas(stopFinal, rojo.withOpacity(0.35), xFin, ancho, raya: 2, hueco: 5);
     }
     // Stop: una escalera que solo sube
@@ -496,7 +495,7 @@ class _Pintor extends CustomPainter {
       canvas.drawCircle(Offset(x, y(nivel)), 4, Paint()..color = color);
     }
 
-    punto(xIni, op.entrada, tinta);
+    punto(xIni, op.entrada, Colors.white);
     if (iS != null && salida != null) punto(xFin, salida, op.ganada ? verde : rojo);
 
     // Etiquetas

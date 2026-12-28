@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:simulador_ibex/ui/tema.dart';
 
 /// Carga las fuentes de verdad (en las pruebas, por defecto, las letras son cuadrados).
 Future<void> cargarFuentes() async {
@@ -22,6 +21,20 @@ Future<void> cargarFuentes() async {
   await (FontLoader('MaterialIcons')..addFont(leer('MaterialIcons-Regular.otf'))).load();
 }
 
+/// El mismo tema que la app (main.dart).
+ThemeData temaDeLaApp() => ThemeData(
+      colorScheme:
+          ColorScheme.fromSeed(seedColor: const Color(0xFF1B8A5A), brightness: Brightness.dark),
+      useMaterial3: true,
+      scaffoldBackgroundColor: const Color(0xFF0E1412),
+      cardTheme: const CardTheme(
+        color: Color(0xFF17201D),
+        elevation: 0,
+        margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      ),
+    );
+
+/// Una pestaña de la app (con su barra de título).
 Widget app(Widget pantalla, {String titulo = 'Foco'}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: temaDeLaApp(),

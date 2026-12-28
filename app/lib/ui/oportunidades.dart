@@ -73,13 +73,9 @@ class _PantallaOportunidadesState extends State<PantallaOportunidades> {
             prefixIcon: const Icon(Icons.search),
             isDense: true,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: const Color(0xFF17201D),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: linea)),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: linea)),
+                borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
           ),
           onChanged: (v) => setState(() => _busqueda = v),
         ),
@@ -148,7 +144,7 @@ class _Fila extends StatelessWidget {
         ),
         child: Text(punt.toStringAsFixed(1),
             style: TextStyle(
-                fontWeight: FontWeight.w700, color: supera ? verde : gris)),
+                fontWeight: FontWeight.w700, color: supera ? verde : Colors.white70)),
       ),
       title: Row(children: [
         Flexible(child: Text(e['empresa'] as String, overflow: TextOverflow.ellipsis)),

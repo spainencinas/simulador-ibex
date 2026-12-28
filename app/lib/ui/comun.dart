@@ -2,16 +2,10 @@ import 'package:flutter/material.dart';
 
 export '../simulador/motor.dart' show numero, euros, fmtPrecio, pct, fmtFecha;
 
-// Colores sobre fondo claro: se leen bien encima de blanco
-const verde = Color(0xFF0E9567);
-const rojo = Color(0xFFD64545);
-const ambar = Color(0xFFC98A00);
-const gris = Color(0xFF6B7873);
-
-/// Texto y trazos principales, fondo de la app y borde fino de las tarjetas.
-const tinta = Color(0xFF16211D);
-const fondoApp = Color(0xFFF4F7F5);
-const linea = Color(0xFFE1E8E4);
+const verde = Color(0xFF3DDC97);
+const rojo = Color(0xFFFF6B6B);
+const ambar = Color(0xFFFFC857);
+const gris = Color(0xFF8A9A94);
 
 Color colorDe(num x) => x > 0 ? verde : (x < 0 ? rojo : gris);
 String signo(num x) => x > 0 ? '+' : '';
