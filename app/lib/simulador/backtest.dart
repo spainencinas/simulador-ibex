@@ -384,8 +384,10 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
               ganaR(p) < rotarG)
             p
       ]..sort((a, b) => ganaR(a).compareTo(ganaR(b)));
-      final faltan = math.max(0, cand.length - math.max(0, huecos));
-      final cuantas = rotarSiempre ? flojas.length : math.min(flojas.length, faltan);
+      final int libres = huecos > 0 ? huecos : 0;
+      final int faltan = cand.length > libres ? cand.length - libres : 0;
+      final int cuantas =
+          rotarSiempre || flojas.length < faltan ? flojas.length : faltan;
       for (final p in flojas.take(cuantas)) {
         final antes = caja;
         cerrar(p, datos[p.valor].ci[g].toDouble());
@@ -394,7 +396,8 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
         posiciones.remove(p);
       }
       huecos = maxOps - posiciones.length;
-      sinHueco += math.max(0, cand.length - math.max(0, huecos));
+      final int sitio = huecos > 0 ? huecos : 0;
+      if (cand.length > sitio) sinHueco += cand.length - sitio;
     }
     if (cand.isNotEmpty) {
       cand.sort((a, b) => (b[0] as double).compareTo(a[0] as double));
