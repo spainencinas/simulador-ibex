@@ -42,6 +42,9 @@ class _Pos {
   double stop;
   int sesiones = 0;
   bool nueva = true;
+  // Para saber si ha perdido fuerza: su mejor cierre y en qué sesión lo marcó
+  double mejorCierre = 0;
+  int sesionMejor = 0;
   _Pos(this.valor, this.mascara, this.entrada, this.stopInicial, this.objetivo,
       this.coste, this.acciones,
       {this.alMomento = false})
@@ -72,6 +75,17 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
   double mediaR = 0;
   double retroceso = retrocesoInicial;
   int ordenesEjecutadas = 0, ordenesNoEjecutadas = 0;
+  // (Experimento) Vender lo que ha perdido fuerza para dejar sitio. 'rotar' =
+  // {'desde': sesiones mínimas, 'g': solo si gana menos de g × R, 'k': sesiones sin
+  // marcar un cierre mejor, 'siempre': aunque no haya otro valor esperando}. Una
+  // posición ha perdido fuerza si además no «sigue con ritmo».
+  final rotar = args['rotar'] as Map?;
+  final rotarDesde = (rotar?['desde'] as num?)?.toInt() ?? 10;
+  final rotarG = (rotar?['g'] as num?)?.toDouble() ?? 1.0;
+  final rotarK = (rotar?['k'] as num?)?.toInt() ?? 8;
+  final rotarSiempre = rotar?['siempre'] == true;
+  int rotadas = 0, sinHueco = 0, diasLlena = 0, diasTotal = 0;
+  double sumaRotadas = 0;
   // Compra al momento: si al día siguiente el valor no baja a mi precio y se va hacia
   // arriba, se compra en cuanto supera el cierre en [escapeMin] × ATR (y como mucho hasta
   // [escapeMax] × ATR). [escapeRetraso] = lo que tardo en verlo, también en ATR.
@@ -321,6 +335,10 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
         } else {
           p.stop = r.stop;
           p.objetivo = r.objetivo;
+          if (ci > p.mejorCierre) {
+            p.mejorCierre = ci;
+            p.sesionMejor = p.sesiones;
+          }
           siguen.add(p);
         }
       }
@@ -328,20 +346,55 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     posiciones = siguen;
 
     // 3) Señales al cierre para comprar mañana
-    final huecos = maxOps - posiciones.length;
+    var huecos = maxOps - posiciones.length;
+    diasTotal++;
+    if (huecos <= 0) diasLlena++;
     final cand = <List<dynamic>>[];
     for (var k = 0; k < datos.length; k++) {
       final d = datos[k];
       final ci = d.ci[g];
       if (ci.isNaN) continue;
       ultimoCierre[k] = ci;
-      if (huecos <= 0) continue;
+      if (huecos <= 0 && rotar == null) {
+        // Solo se cuenta lo que se queda fuera por no haber sitio
+        final m = d.mascara[g];
+        if (m >= 0 && !d.atr[g].isNaN && puntuacionMascara(m) >= umbral &&
+            posiciones.every((p) => p.valor != k)) {
+          sinHueco++;
+        }
+        continue;
+      }
       final m = d.mascara[g];
       if (m < 0 || d.atr[g].isNaN) continue;
       final punt = puntuacionMascara(m);
       if (punt >= umbral && posiciones.every((p) => p.valor != k)) {
         cand.add([punt, k, d.atr[g].toDouble(), m]);
       }
+    }
+    if (rotar != null) {
+      // Lo que ha perdido fuerza, de peor a mejor (lo que gana en R)
+      double ganaR(_Pos p) =>
+          (datos[p.valor].ci[g] - p.entrada) / (p.entrada - p.stopInicial);
+      final flojas = [
+        for (final p in posiciones)
+          if (!datos[p.valor].ci[g].isNaN &&
+              p.sesiones >= rotarDesde &&
+              datos[p.valor].ritmo[g] != 1 &&
+              p.sesiones - p.sesionMejor >= rotarK &&
+              ganaR(p) < rotarG)
+            p
+      ]..sort((a, b) => ganaR(a).compareTo(ganaR(b)));
+      final faltan = math.max(0, cand.length - math.max(0, huecos));
+      final cuantas = rotarSiempre ? flojas.length : math.min(flojas.length, faltan);
+      for (final p in flojas.take(cuantas)) {
+        final antes = caja;
+        cerrar(p, datos[p.valor].ci[g].toDouble());
+        sumaRotadas += (caja - antes - p.coste) / p.coste * 100;
+        rotadas++;
+        posiciones.remove(p);
+      }
+      huecos = maxOps - posiciones.length;
+      sinHueco += math.max(0, cand.length - math.max(0, huecos));
     }
     if (cand.isNotEmpty) {
       cand.sort((a, b) => (b[0] as double).compareTo(a[0] as double));
@@ -414,6 +467,10 @@ Map<String, dynamic> entrenarConHistorico(Map<String, dynamic> args) {
     'erroresDatos': erroresDatos,
     'ordenesEjecutadas': ordenesEjecutadas,
     'ordenesNoEjecutadas': ordenesNoEjecutadas,
+    'rotadas': rotadas,
+    'rotadasMediaPct': rotadas == 0 ? 0.0 : sumaRotadas / rotadas,
+    'senalesSinHueco': sinHueco,
+    'diasLlenaPct': diasTotal == 0 ? 0.0 : diasLlena / diasTotal * 100,
     'retroceso': retroceso,
     'escape': escape,
     'porEntrada': porEntrada.map((k, v) => MapEntry(k, {
