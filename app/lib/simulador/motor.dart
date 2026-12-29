@@ -84,6 +84,8 @@ class Motor {
 
   /// Operaciones cerradas en el ciclo en curso (para el diario de aprendizaje).
   final List<Operacion> _cerradas = [];
+  // De esas, las que son simulaciones extra (fuera de la cartera)
+  final Set<Operacion> _cerradasExtra = {};
 
   Cartera cargarCartera() {
     final j = al.leerJson('cartera');
@@ -289,6 +291,7 @@ class Motor {
       progreso?.call('Analizando...');
       c = cargarCartera(); // por si algo ha cambiado durante la descarga
       _cerradas.clear();
+      _cerradasExtra.clear();
       _completas.clear();
       final pesosAntes = Map<String, double>.of(c.pesos);
       final umbralAntes = c.umbral;
@@ -1549,6 +1552,7 @@ class Motor {
       cambiosObjetivo: List.of(p.cambiosObjetivo),
     );
     _cerradas.add(op);
+    if (sombra) _cerradasExtra.add(op);
     if (sombra) {
       c.operacionesSombra.insert(0, op);
       if (c.operacionesSombra.length > 500) c.operacionesSombra.removeLast();
@@ -3038,14 +3042,29 @@ class Motor {
     final partes = <String>[];
     final n = _cerradas.length;
     if (n > 0) {
-      final aciertos = _cerradas.where((o) => o.acierto).length;
-      final fallos = n - aciertos;
-      final detalle = _cerradas
-          .map((o) => '${o.empresa} ${o.resultadoPct >= 0 ? '+' : ''}${numero(o.resultadoPct, 1)} %')
-          .join(', ');
-      partes.add('He cerrado $n ${n == 1 ? 'operación' : 'operaciones'} ($detalle): '
-          '$aciertos ${aciertos == 1 ? 'acierto' : 'aciertos'} y '
-          '$fallos ${fallos == 1 ? 'fallo' : 'fallos'}.');
+      // Las de la cartera (las que salen en Historial) y, aparte, las simulaciones extra
+      void resumir(List<Operacion> ops, String una, String varias, String donde) {
+        if (ops.isEmpty) return;
+        final aciertos = ops.where((o) => o.acierto).length;
+        final fallos = ops.length - aciertos;
+        final detalle = ops
+            .map((o) =>
+                '${o.empresa} ${o.resultadoPct >= 0 ? '+' : ''}${numero(o.resultadoPct, 1)} %')
+            .join(', ');
+        partes.add('He cerrado ${ops.length} ${ops.length == 1 ? una : varias} ($detalle): '
+            '$aciertos ${aciertos == 1 ? 'acierto' : 'aciertos'} y '
+            '$fallos ${fallos == 1 ? 'fallo' : 'fallos'}. $donde');
+      }
+
+      resumir([
+        for (final o in _cerradas)
+          if (!_cerradasExtra.contains(o)) o
+      ], 'operación de la cartera', 'operaciones de la cartera', 'Están en Historial.');
+      resumir([
+        for (final o in _cerradas)
+          if (_cerradasExtra.contains(o)) o
+      ], 'simulación extra', 'simulaciones extra',
+          'No son de la cartera ni salen en Historial: están en Simulaciones.');
       for (final o in _cerradas.take(3)) {
         partes.add('${o.empresa}: ${o.leccion}');
       }
@@ -3071,7 +3090,12 @@ class Motor {
         'operaciones',
         n == 0
             ? 'Previsiones de entrada revisadas'
-            : 'Aprendido de $n ${n == 1 ? 'operación' : 'operaciones'}',
+            : (_cerradasExtra.isEmpty
+                ? 'Aprendido de $n ${n == 1 ? 'operación' : 'operaciones'}'
+                : (_cerradasExtra.length == n
+                    ? 'Aprendido de $n ${n == 1 ? 'simulación extra' : 'simulaciones extra'}'
+                    : 'Aprendido de ${n - _cerradasExtra.length} de la cartera y '
+                        '${_cerradasExtra.length} ${_cerradasExtra.length == 1 ? 'simulación extra' : 'simulaciones extra'}')),
         partes.join('\n'));
   }
 
