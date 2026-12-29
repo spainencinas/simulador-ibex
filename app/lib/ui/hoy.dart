@@ -614,7 +614,8 @@ String fraseDeLoInvertido(Cartera c) {
   if (n == 0) return 'Ahora mismo no hay nada invertido.';
   final res = c.resultadoAbierto;
   final pctAbierto = c.invertido > 0 ? res / c.invertido * 100 : 0.0;
-  return 'En ${n == 1 ? '1 valor' : '$n valores'}. Vendiéndolos ahora: ${signo(res)}${euros(res)} '
+  return '${n == 1 ? 'Tengo 1 valor comprado, sin vender. Si lo vendiera' : 'Tengo $n valores comprados, sin vender. Si los vendiera'} '
+      'ahora: ${signo(res)}${euros(res)} '
       '(${signo(pctAbierto)}${pct(pctAbierto)}), comisiones incluidas.';
 }
 

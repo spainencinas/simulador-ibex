@@ -152,7 +152,7 @@ String fraseDeLasReales(Cartera c) {
   final res = c.resultadoRealAbierto;
   final inv = c.invertidoReal;
   final p = inv > 0 ? res / inv * 100 : 0.0;
-  return '${euros(inv)} en ${n == 1 ? '1 valor' : '$n valores'}. Vendiéndolos ahora: '
+  return '${euros(inv)} en ${n == 1 ? '1 valor, sin vender. Si lo vendieras' : '$n valores, sin vender. Si los vendieras'} ahora: '
       '${signo(res)}${euros(res)} (${signo(p)}${pct(p)}), sin las comisiones de tu bróker.';
 }
 

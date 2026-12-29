@@ -545,7 +545,7 @@ void main() {
       expect(find.text('La he vendido'), findsOneWidget);
       expect(find.text('Dejar de seguirla'), findsOneWidget);
       expect(find.text('Venta subida'), findsOneWidget);
-      expect(fraseDeLasReales(c), startsWith('1.515,00 € en 1 valor. Vendiéndolos ahora: '));
+      expect(fraseDeLasReales(c), startsWith('1.515,00 € en 1 valor, sin vender. Si lo vendieras ahora: '));
       expect(tester.takeException(), isNull);
 
       // Sin nada comprado de verdad, la sección no aparece

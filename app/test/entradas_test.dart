@@ -80,7 +80,8 @@ void main() {
           'Tu cartera: 4.004,00 € invertidos en 2 valores y 5.996,00 € libres. Resultado de lo '
           'abierto: +51,94 €. Repsol -4,00 € (-0,20 %); Inditex +55,94 € (+2,79 %).');
       expect(fraseDeLoInvertido(c),
-          'En 2 valores. Vendiéndolos ahora: +51,94 € (+1,30 %), comisiones incluidas.');
+          'Tengo 2 valores comprados, sin vender. Si los vendiera ahora: +51,94 € (+1,30 %), '
+          'comisiones incluidas.');
       expect(fraseDeLoInvertido(cartera(const [])), 'Ahora mismo no hay nada invertido.');
     });
 
@@ -161,7 +162,8 @@ void main() {
       expect(find.text('4.004,00 €'), findsOneWidget);
       expect(
           find.text(sinPartir(
-              'En 2 valores. Vendiéndolos ahora: +51,94 € (+1,30 %), comisiones incluidas.')),
+              'Tengo 2 valores comprados, sin vender. Si los vendiera ahora: +51,94 € (+1,30 %), '
+          'comisiones incluidas.')),
           findsOneWidget);
       // Cada valor: lo invertido, lo que vale y su resultado
       expect(find.text('Invertido'), findsNWidgets(2));
