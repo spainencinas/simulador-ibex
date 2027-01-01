@@ -1,3 +1,3 @@
-Versión 0.7.12
+Versión 0.7.13
 
-- Más claro en la pantalla Hoy: donde ponía «En 6 valores. Vendiéndolos ahora: …» parecía que se habían vendido. Ahora dice «Tengo 6 valores comprados, sin vender. Si los vendiera ahora: …». Es lo que ganarías o perderías si se vendieran en ese momento; las ventas hechas de verdad están en Historial.
+- El dinero libre ya no se queda parado: con la cartera completa por número de operaciones, si lo que queda libre llega al menos a media operación, la app puede abrir una compra más con ese dinero cuando encuentre un valor que cumpla sus condiciones. Sigue comprando solo lo que pasa el análisis, con su precio de entrada, su stop y su precio de venta.

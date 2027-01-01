@@ -669,6 +669,16 @@ class Cartera {
   /// de venta por falta de fuerza) y las órdenes de compra.
   int get ocupadas => posiciones.where((p) => !p.enVenta).length + ordenes.length;
 
+  /// Cuántas compras más caben. Por número de operaciones; y, con ese número ya
+  /// completo, una más si el dinero libre (quitando el de las órdenes puestas) llega al
+  /// menos a media operación: así no se queda dinero parado sin invertir.
+  int get huecos {
+    final porNumero = maxOperaciones - ocupadas;
+    if (porNumero > 0) return porNumero;
+    final libre = caja - ordenes.length * importePorOperacion;
+    return libre >= importePorOperacion * 0.5 ? 1 : 0;
+  }
+
   /// Lo que se pagó por las operaciones abiertas (comisiones incluidas).
   double get invertido => posiciones.fold(0.0, (a, p) => a + p.coste);
 

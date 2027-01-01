@@ -983,7 +983,7 @@ class Motor {
       List<Aviso> nuevos,
       {DateTime? tras}) {
     if (c.rotacion == 'no') return;
-    final huecos = c.maxOperaciones - c.ocupadas;
+    final huecos = c.huecos;
     final int libres = huecos > 0 ? huecos : 0;
     final tengo = {...c.posiciones.map((p) => p.simbolo), ...c.ordenes.map((o) => o.simbolo)};
     final candidatos = [
@@ -1689,7 +1689,7 @@ class Motor {
       final cambio = usd ? c.cambioUsd : 1.0;
       if (cambio <= 0) continue;
       final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
-      final huecos = c.maxOperaciones - c.ocupadas;
+      final huecos = c.huecos;
       final enCartera = huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
       final disponible =
           enCartera ? math.min(c.importePorOperacion, c.caja) : c.importePorOperacion;
@@ -1877,7 +1877,7 @@ class Motor {
     final cambio = usd ? c.cambioUsd : 1.0;
     if (cambio <= 0) return null;
     final comisionCompra = Riesgo.comision + (usd ? Riesgo.comisionCambio : 0);
-    final huecos = c.maxOperaciones - c.ocupadas;
+    final huecos = c.huecos;
     final enCartera = _historicoFavorable(m) &&
         c.rupturasProbadasEn(usd) &&
         huecos > 0 &&
@@ -2344,7 +2344,7 @@ class Motor {
       final objetivo = redondearPrecio(
           entrada + Riesgo.ratioOtrasCompras * (entrada - stop),
           usd: usd);
-      final huecos = c.maxOperaciones - c.ocupadas;
+      final huecos = c.huecos;
       final enCartera =
           c.noticiasProbadas && huecos > 0 && c.caja >= c.importePorOperacion * 0.5;
       final disponible =
@@ -2877,7 +2877,7 @@ class Motor {
 
     // Selección de compras (los huecos son comunes a las dos bolsas)
     final enCartera = c.posiciones.map((p) => p.simbolo).toSet();
-    final huecos = c.maxOperaciones - c.ocupadas;
+    final huecos = c.huecos;
     final elegidos = analisis
         .where((a) =>
             (a['punt'] as double) >= c.umbral &&

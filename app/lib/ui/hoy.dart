@@ -64,7 +64,8 @@ class PantallaHoy extends StatelessWidget {
             const Vacio('No hay órdenes de compra. Tras el cierre de cada bolsa analizo el mercado y '
                 'fijo los precios de compra para la sesión siguiente.'),
           for (final o in c.ordenes) _TarjetaOrden(o, c, almacen, motor, alCambiar),
-          Seccion('Operaciones abiertas (${c.posiciones.length}/${c.maxOperaciones})'),
+          Seccion('Operaciones abiertas (${c.posiciones.length}/'
+              '${c.posiciones.length > c.maxOperaciones ? c.posiciones.length : c.maxOperaciones})'),
           if (c.posiciones.isEmpty) const Vacio('Ninguna operación abierta.'),
           for (final p in c.posiciones) _TarjetaPosicion(p, almacen, c, motor, alCambiar),
           const Seccion('Avisos'),

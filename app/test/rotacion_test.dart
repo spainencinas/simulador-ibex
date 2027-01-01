@@ -75,6 +75,7 @@ void main() {
     expect(c.posiciones.single.enVenta, isTrue);
     expect(c.operaciones, isEmpty);
     expect(c.ocupadas, 0);
+    expect(c.huecos, 1);
     expect(c.caja, 599);
     // No se ordena dos veces
     expect(motor.probarRotacion(c, Mercado.espana, analisis, noche, tras: tras), isEmpty);
@@ -108,6 +109,19 @@ void main() {
     expect(avisos.single.titulo, 'Propongo cambiar Repsol por Inditex');
     expect(motor.probarRotacion(c, Mercado.espana, analisis, ahora), isEmpty);
     expect(Cartera.fromJson(c.toJson()).rotacion, 'avisar');
+  });
+
+  test('con la cartera completa, el dinero libre da para una compra más', () {
+    // Completa y con poco dinero: no cabe nada
+    expect(llena().huecos, 0);
+    // Completa, pero queda libre más de media operación: cabe una más
+    final conDinero = llena()..caja = 1200;
+    expect(conDinero.huecos, 1);
+    // Ese dinero ya está comprometido en una orden puesta
+    conDinero.maxOperaciones = 2;
+    expect(conDinero.huecos, 1);
+    final justo = llena()..caja = 999;
+    expect(justo.huecos, 0);
   });
 
   test('no cambia nada si no toca', () {
